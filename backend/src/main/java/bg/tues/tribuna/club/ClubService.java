@@ -1,0 +1,44 @@
+package bg.tues.tribuna.club;
+
+import bg.tues.tribuna.common.ConflictException;
+import bg.tues.tribuna.common.ResourceNotFoundException;
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class ClubService {
+
+    private final ClubRepository clubRepository;
+
+    public ClubService(ClubRepository clubRepository) {
+        this.clubRepository = clubRepository;
+    }
+
+    @Transactional
+    public ClubResponse create(CreateClubRequest request) {
+        String trimmedName = request.name().trim();
+        if (clubRepository.existsByNameIgnoreCase(trimmedName)) {
+            throw new ConflictException("Club already exists: " + trimmedName);
+        }
+        String logoUrl = request.logoUrl() == null || request.logoUrl().isBlank()
+                ? null
+                : request.logoUrl().trim();
+        Club club = new Club(trimmedName, request.city().trim(), logoUrl);
+        return ClubResponse.from(clubRepository.save(club));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ClubResponse> getAll() {
+        return clubRepository.findAll().stream()
+                .map(ClubResponse::from)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ClubResponse getById(Long id) {
+        Club club = clubRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Club not found: " + id));
+        return ClubResponse.from(club);
+    }
+}
