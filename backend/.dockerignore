@@ -1,0 +1,10 @@
+target/
+bin/
+obj/
+node_modules/
+.git/
+.idea/
+*.iml
+*.log
+*.md
+.env*
