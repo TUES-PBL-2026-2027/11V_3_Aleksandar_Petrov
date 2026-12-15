@@ -1,0 +1,23 @@
+export const COLORS = {
+  sky: '#22304f',
+  /** the grass far away: the fog fades to it, and the mountains rise out of it */
+  land: '#2b3a34',
+  concrete: '#b9bdc2',
+  nosing: '#c4202a',
+  roof: '#5d6470',
+  underside: '#a3acb8',
+  flood: '#f3f6ff',
+  glow: '#e11d2e',
+  deckTop: '#656c75',
+  steel: '#aeb5be',
+  plant: '#b7bec6',
+  ground: '#06080c',
+  accent: '#c4577f',
+  sold: '#565a61',
+  held: '#ffcf19',
+  mine: '#ffffff',
+  selected: '#ec8db1',
+  dim: '#5f666e',
+  free: '#951226',
+  available: '#3d7be0',
+}

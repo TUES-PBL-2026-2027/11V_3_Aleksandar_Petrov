@@ -1,0 +1,221 @@
+import { rng } from '../rng'
+import { AISLE_HALF, VOMITORY, inVomitory, isCorner, nextSlot, overPortal, ownsPortal, pathPoint, rowDepth, rowHeight, slotLength, stairAt } from './geometry'
+import type { Block, BowlShape, Cutout, Dressing, Seat, SeatStatus, SlotId, Stadium, Stand, TierProfile } from './types'
+
+/** one block along a slot: stand id, label, width (relative to its neighbours), premium block */
+export type Cut = [stand: string, label: number, weight: number, central?: boolean, kind?: Block['kind']]
+
+/** a run of blocks on one terrace; a slot can stack several (a stand with a hospitality level has two) */
+export interface Deck {
+  tier: number
+  start?: number
+  end?: number
+  standingCapacity?: number
+  entryClearance?: { rows: number; width: number }
+  vomitories?: boolean | 'middle' | number[]
+  /** defaults to spec.tiers[tier] */
+  profile?: TierProfile
+  priceFactor: number
+  cuts: Cut[]
+  /** metres the lowest rows stop short of the run's two outer ends, front row first */
+  endInset?: number[]
+  /** an opening in the middle of the run, down to the ground: half widths in metres at the front wall and at the back of its rows */
+  notch?: { front: number; back: number; rows: number }
+}
+
+/** the stepped strips a diagonal end or a slanted notch takes out of a block's concrete, in slot order */
+function cutoutsOf(length: number, s0: number, s1: number, inset: Block['inset'], notch: Deck['notch'], mid: number): Cutout[] | undefined {
+  if (inset) {
+    const side = inset.at === s0 ? 1 : -1
+    const strips = inset.rows.map((far, r) => {
+      const [a, b] = [inset.rows[r + 1] ?? 0, far].map((m) => inset.at + side * m / length)
+      return { s0: Math.min(a, b), s1: Math.max(a, b), rows: r + 1 }
+    })
+    return side > 0 ? strips.reverse() : strips
+  }
+  if (!notch) return
+  // each row takes the slanted side's width at its own middle
+  const half = Array.from({ length: notch.rows }, (_, r) => (notch.front - (notch.front - notch.back) * (r + 0.5) / notch.rows) / length)
+  const side = half.slice(1).map((inner, r) => ({ from: inner, to: half[r], rows: r + 1 }))
+  const all = [
+    ...side.map((c) => ({ s0: mid - c.to, s1: mid - c.from, rows: c.rows })),
+    { s0: mid - half[notch.rows - 1], s1: mid + half[notch.rows - 1], rows: notch.rows, open: true },
+    ...side.reverse().map((c) => ({ s0: mid + c.from, s1: mid + c.to, rows: c.rows })),
+  ]
+  // a block takes the part of the opening that lies in it
+  return all.filter((c) => c.s0 < s1 && c.s1 > s0).map((c) => ({ ...c, s0: Math.max(c.s0, s0), s1: Math.min(c.s1, s1) }))
+}
+
+export interface SeatContext {
+  blockId: string
+  blockPosition: number
+  depth: number
+  stand: string
+  slot: SlotId
+  row: number
+  /** metres from the middle of the slot, growing left to right as seen from the pitch */
+  along: number
+  rand: () => number
+}
+
+export interface StadiumSpec {
+  id: string
+  name: string
+  city: string
+  seed: number
+  shape: BowlShape
+  roof: Stadium['roof']
+  tiers: TierProfile[]
+  seatWidth: number
+  stands: { id: string; name: string; price: number }[]
+  ring: Partial<Record<SlotId, Deck[]>>
+  soldOut: string[]
+  logo?: string
+  dressing?: Partial<Dressing>
+  /** the paint colour of a seat */
+  paint: (c: SeatContext) => number
+  omitSeat?: (seat: Omit<SeatContext, 'rand'>) => boolean
+  ticketPrice?: (stand: string, label: number, base: number, kind?: Block['kind']) => number
+}
+
+export function buildStadium(spec: StadiumSpec): Stadium {
+  const rand = rng(spec.seed)
+  const blocks: Block[] = []
+  let admission = 0
+  const deckOpens = (deck: Deck, profile: TierProfile) => {
+    const standing = deck.standingCapacity !== undefined
+    const portals = !standing && deck.vomitories !== false && profile.rows >= VOMITORY.minRows
+    return deck.cuts.map((_, i) => portals && (
+      Array.isArray(deck.vomitories) ? deck.vomitories.includes(i) : deck.vomitories === 'middle' ? 'middle' as const : i % 2 === 1
+    ))
+  }
+
+  for (const [slot, decks] of Object.entries(spec.ring) as [SlotId, Deck[]][]) {
+    const following = spec.ring[nextSlot(spec.shape, slot)] ?? []
+    for (const deck of decks) {
+      const profile = deck.profile ?? spec.tiers[deck.tier]
+      const total = deck.cuts.reduce((sum, cut) => sum + cut[2], 0)
+      const start = deck.start ?? 0
+      const end = deck.end ?? 1
+      let s0 = start
+      const standing = deck.standingCapacity !== undefined
+      const capacityAt = (s: number) => Math.round((deck.standingCapacity ?? 0) * (s - start) / (end - start))
+      const opens = deckOpens(deck, profile)
+      const nextHasStartPortal = end >= 1 && following.some((d) =>
+        d.tier === deck.tier && (d.start ?? 0) === 0 && deckOpens(d, d.profile ?? spec.tiers[d.tier])[0] === true,
+      )
+      for (const [index, [standId, label, weight, central, kind]] of deck.cuts.entries()) {
+        const s1 = s0 + (end - start) * weight / total
+        const id = kind ? `${standId}-${kind}-${label}` : `${standId}-${label}`
+        const base = spec.stands.find((s) => s.id === standId)!.price
+        const raw = base * deck.priceFactor + (central ? 15 : 0) - (isCorner(slot) ? 5 : 0)
+        const places = standing ? { count: capacityAt(s1) - capacityAt(s0), offset: admission } : undefined
+        const vomitoryAtEnd = opens[index + 1] === true || (index === deck.cuts.length - 1 && nextHasStartPortal)
+        const seats = buildSeats(spec, id, standId, profile, slot, s0, s1, rand, central ? 0.5 : 0.3,
+          opens[index], vomitoryAtEnd, deck.entryClearance, places)
+        if (places) admission += places.count
+        if (spec.soldOut.includes(id)) for (const s of seats) s.status = 'sold'
+        const mid = pathPoint(spec.shape, slot, (s0 + s1) / 2, rowDepth(profile, profile.rows / 2))
+        blocks.push({
+          id,
+          label: String(label),
+          kind,
+          standId,
+          tier: deck.tier,
+          profile,
+          price: spec.ticketPrice?.(standId, label, base, kind) ?? Math.round(raw / 5) * 5,
+          standing,
+          vomitory: opens[index],
+          slot,
+          s0,
+          s1,
+          seats,
+          centroid: [mid.x, rowHeight(profile, profile.rows / 2), mid.z],
+          normal: [mid.nx, mid.nz],
+        })
+        const block = blocks[blocks.length - 1]
+        const at = index === 0 ? block.s0 : index === deck.cuts.length - 1 ? s1 : undefined
+        if (deck.endInset && at !== undefined) block.inset = { at, rows: deck.endInset }
+        block.cutouts = cutoutsOf(slotLength(spec.shape, slot, profile.d0), block.s0, s1, block.inset, deck.notch, (start + end) / 2)
+        s0 = s1
+      }
+    }
+  }
+
+  const stands: Stand[] = spec.stands.map((s) => ({
+    id: s.id,
+    name: s.name,
+    blockIds: blocks.filter((b) => b.standId === s.id).map((b) => b.id),
+  }))
+
+  return { id: spec.id, name: spec.name, city: spec.city, shape: spec.shape, tiers: spec.tiers, roof: spec.roof, stands, blocks, logo: spec.logo, dressing: spec.dressing }
+}
+
+function buildSeats(
+  spec: StadiumSpec,
+  blockId: string,
+  stand: string,
+  tier: TierProfile,
+  slot: SlotId,
+  s0: number,
+  s1: number,
+  rand: () => number,
+  demand: number,
+  vomitory: Block['vomitory'],
+  vomitoryAtEnd: boolean,
+  entryClearance?: Deck['entryClearance'],
+  places?: { count: number; offset: number },
+): Seat[] {
+  const seats: Seat[] = []
+  const width = spec.seatWidth
+  let prevSold = false
+  for (let r = 0; r < tier.rows; r++) {
+    const d = rowDepth(tier, r) + tier.rowDepth * 0.55
+    const whole = slotLength(spec.shape, slot, d)
+    const len = whole * (s1 - s0)
+    const extra = entryClearance && r < entryClearance.rows ? entryClearance.width : 0
+    const [edge, far] = [vomitory === true, vomitoryAtEnd].map((entrance) => stairAt(tier, r, entrance)[1] + extra)
+    const usable = len - (edge + far)
+    // standing tickets only need evenly spaced viewpoints, not a physical chair footprint
+    const count = places
+      ? Math.round(places.count * (r + 1) / tier.rows) - Math.round(places.count * r / tier.rows)
+      : Math.floor(usable / width)
+    if (count < 1) continue
+    const spacing = places ? usable / count : width
+    const start = edge + (usable - count * spacing) / 2 + spacing / 2
+    const rowDemand = demand + 0.25 * (1 - r / tier.rows)
+    let number = places ? places.offset + seats.length : 0
+    const row = Array.from({ length: count }, (_, i) => start + i * spacing)
+    // the seats over an open slot, in metres from the edge the slot is on
+    const n = overPortal(tier, r) ? Math.floor(2 * tier.portal!.half / width) : 0
+    const over = Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * width)
+    if (vomitory === true && ownsPortal(s0, false)) row.unshift(...over)
+    if (vomitoryAtEnd && ownsPortal(s1, true)) row.push(...over.map((m) => len + m))
+    for (const along of row) {
+      const centre = Math.abs(along - len / 2)
+      if (vomitory === 'middle' && (centre < AISLE_HALF + width / 2 || inVomitory(tier, r, centre, width))) continue
+      if (!tier.portal && ((vomitory === true && inVomitory(tier, r, along, width)) || (vomitoryAtEnd && inVomitory(tier, r, len - along, width)))) continue
+      const s = s0 + (along / len) * (s1 - s0)
+      const context = { stand, slot, row: r + 1, along: (s - 0.5) * whole, blockId, blockPosition: along / len, depth: d }
+      if (spec.omitSeat?.(context)) continue
+      const p = pathPoint(spec.shape, slot, s, d)
+      const roll = rand()
+      let status: SeatStatus = 'free'
+      if (roll < (prevSold ? 0.6 : rowDemand * 0.55)) status = 'sold'
+      else if (roll > 0.985) status = 'held'
+      prevSold = status === 'sold'
+      seats.push({
+        id: `${blockId}-R${r + 1}-N${++number}`,
+        row: r + 1,
+        number,
+        x: p.x,
+        y: rowHeight(tier, r),
+        z: p.z,
+        rotY: Math.atan2(-p.nx, -p.nz),
+        status,
+        color: spec.paint({ ...context, rand }),
+      })
+    }
+  }
+  return seats
+}
