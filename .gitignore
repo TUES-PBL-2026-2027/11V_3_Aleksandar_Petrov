@@ -10,6 +10,16 @@ hs_err_pid*
 !mvnw.cmd
 !.mvn/wrapper/maven-wrapper.properties
 
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+coverage/
+test-results/
+playwright-report/
+
 # IDE / OS
 .idea/
 *.iml
