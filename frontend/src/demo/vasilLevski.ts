@@ -1,0 +1,102 @@
+import type { Cut, Deck, StadiumSpec } from '../stadium/build'
+
+const open = { d0: 0, h0: 0.75, rows: 42, rowDepth: 0.84, rise: 0.36, fascia: 0.75 }
+const lower = { ...open, rows: 19 }
+const upper = { d0: 18.5, h0: 8.6, rows: 18, rowDepth: 0.92, rise: 0.39, fascia: 1.2 }
+const vipStart = 0.2
+const centreStart = 0.4
+const centreEnd = 1 - centreStart
+const vipEnd = 1 - vipStart
+const terrace = (cuts: Cut[], vomitories: number[]): Deck[] => [{ tier: 0, priceFactor: 1, cuts, vomitories }]
+
+// traced from gh-14; orthophoto crops establish each panel's facing.
+const lion = [
+  '...........####.............',
+  '..........#######...........',
+  '........###########....###..',
+  '.####..###########.....###..',
+  '...##.############....###...',
+  '...##..#################....',
+  '...##..################..##.',
+  '...##..#############....###.',
+  '...##...###################.',
+  '...##....################...',
+  '...##....##############.....',
+  '...##.....########..........',
+  '...##....#######............',
+  '....###..#######............',
+  '.....###############........',
+  '........############........',
+  '.......###############......',
+  '.......######..#######......',
+  '.......####......#####......',
+  '......#####........######...',
+  '......######........######..',
+  '......######........######..',
+]
+// each corner lion is centred inside its own corner block, facing towards the nearest straight stand
+const lionFacing = new Map([
+  ['B-17', 1], ['B-26', -1], ['G-35', 1], ['G-44', -1],
+])
+const trackCut = { block: 'G-44', from: 0, step: 0.15 }
+
+export const vasilLevski: StadiumSpec = {
+  id: 'vasil-levski',
+  name: '„Васил Левски“',
+  city: 'София',
+  seed: 1953,
+  shape: { a: 38, b: 0, r0: 54 },
+  roof: { inner: 15.3, outer: 39.9, hInner: 20.5, hOuter: 23.5 },
+  tiers: [open, lower, upper],
+  seatWidth: 0.497,
+  stands: [
+    { id: 'A', name: 'Сектор А', price: 35 },
+    { id: 'B', name: 'Сектор Б', price: 20 },
+    { id: 'V', name: 'Сектор В', price: 30 },
+    { id: 'G', name: 'Сектор Г', price: 20 },
+  ],
+  ring: {
+    N: [
+      { tier: 1, priceFactor: 1, vomitories: [2], cuts: [['A', 14, vipStart], ['A', 13, 0.5 - vipStart], ['A', 12, 0.5 - vipStart], ['A', 11, vipStart]] },
+      { tier: 2, end: vipStart, priceFactor: 1.25, cuts: [['A', 8, 1]] },
+      { tier: 2, start: vipStart, end: centreStart, priceFactor: 1.5, vomitories: false, cuts: [['A', 3, 1, true, 'lodge']] },
+      { tier: 2, start: centreStart, end: centreEnd, priceFactor: 1.75, vomitories: false, cuts: [['A', 2, 1, true, 'lodge']] },
+      { tier: 2, start: centreEnd, end: vipEnd, priceFactor: 1.5, vomitories: false, cuts: [['A', 1, 1, true, 'lodge']] },
+      { tier: 2, start: vipEnd, priceFactor: 1.25, cuts: [['A', 9, 1]] },
+    ],
+    NE: terrace([['A', 10, 1], ['G', 44, 1], ['G', 42, 1], ['G', 40, 1]], [1, 2, 3]),
+    SE: terrace([['G', 38, 1], ['G', 36, 1], ['G', 35, 1], ['V', 32, 1]], [1, 2, 3]),
+    S: terrace([['V', 31, 1], ['V', 30, 1]], [0, 1]),
+    SW: terrace([['V', 29, 1], ['B', 26, 1], ['B', 24, 1], ['B', 22, 1]], [0, 1, 2, 3]),
+    NW: terrace([['B', 20, 1], ['B', 18, 1], ['B', 17, 1], ['A', 15, 1]], [1, 2, 3]),
+  },
+  soldOut: ['B-22', 'G-40'],
+  logo: '/assets/logos/bulgaria.svg',
+  dressing: {
+    openAir: true,
+    boxStand: 'A',
+    tunnelSlot: 'N',
+    ribbonSlots: [],
+    videoCorners: ['W'],
+    gates: [
+      { slot: 'NE', s: 0.5 }, { slot: 'SE', s: 0.5 },
+      { slot: 'SW', s: 0.5 }, { slot: 'NW', s: 0.5 },
+    ],
+    awayBlocks: [],
+    dugoutLength: 7.5,
+    trackCut,
+  },
+  omitSeat: ({ slot, blockId, blockPosition, along, row, depth }) =>
+    (slot === 'N' && depth < 4.2 && Math.abs(along) < 2.2)
+    || (slot === 'S' && row <= 12 && Math.abs(along) < 7)
+    || (blockId === trackCut.block && row <= 3 && blockPosition >= trackCut.from && blockPosition < trackCut.from + trackCut.step * (4 - row)),
+  paint: ({ stand, blockId, blockPosition, row }) => {
+    const facing = lionFacing.get(blockId)
+    const stripe = lion[34 - row]
+    if (facing && stripe) {
+      const position = 0.5 + facing * (blockPosition - 0.5) / 0.78
+      if (stripe[Math.floor(position * stripe.length)] === '#') return 0xbc993d
+    }
+    return stand === 'A' || row <= 6 || row >= 41 ? 0x244779 : 0x528989
+  },
+}
