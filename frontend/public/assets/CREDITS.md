@@ -26,6 +26,6 @@ The dark weathered concrete of the old open-air stands (`src/scene/concrete.ts`)
 | --- | --- | --- | --- |
 | `logos/cska-sofia.svg` | PFC CSKA Sofia crest | https://commons.wikimedia.org/wiki/File:CSKA_Sofia_logo.svg (unchanged download) | listed on Commons as CC BY-SA 3.0 and marked trademarked; the crest is a club trademark, used here only to show the home club on the demo's video screens |
 | `logos/levski.svg` | PFC Levski Sofia crest | https://commons.wikimedia.org/wiki/File:PFC_Levski_Sofia_Logo.svg (unchanged download) | listed on Commons as public domain (simple shapes); the crest is a club trademark, used here only to show the home club on the home page, the scoreboard and the crest on the grass |
-| `logos/bulgaria.svg` | bulgarian national flag | https://commons.wikimedia.org/wiki/File:Flag_of_Bulgaria.svg | public domain |
+| `logos/septemvri.svg` | FC Septemvri Sofia crest | https://en.wikipedia.org/wiki/File:PFC_Septemvri_Sofia_logo.svg | club trademark, used here only to show the home club on the home page, boards and banners |
 | `logos/botev-plovdiv.svg` | PFC Botev Plovdiv crest | https://commons.wikimedia.org/wiki/File:PFC_Botev_Plovdiv_logo.svg (unchanged download) | club trademark, used here only to show the home club on the home page, screens, flags and facade |
 | `logos/ludogorets.svg` | PFC Ludogorets Razgrad crest | https://en.wikipedia.org/wiki/File:PFC_Ludogorets.svg (unchanged download) | non-free on Wikipedia, club trademark; used here only to show the home club on the home page, screens, boards and flags |
