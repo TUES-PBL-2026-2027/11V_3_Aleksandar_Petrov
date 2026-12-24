@@ -1,0 +1,45 @@
+import { useEffect, useMemo } from 'react'
+import { DoubleSide } from 'three'
+import { noRaycast } from './band'
+import { Pile, type Piles } from './ivayloMainKit'
+import { buildRoof } from './ivayloMainRoof'
+import { buildStand } from './ivayloMainStand'
+import { shellTexture, signTexture } from './ivayloMainTex'
+import { buildTunnel } from './ivayloMainTunnel'
+import { useCrest } from './useCrest'
+
+function build() {
+  const piles: Piles = { solid: new Pile(), rear: new Pile(), glass: new Pile(), shell: new Pile(), signs: new Pile() }
+  buildRoof(piles)
+  buildStand(piles)
+  buildTunnel(piles)
+  return { solid: piles.solid.build(), rear: piles.rear.build(), glass: piles.glass.build(), shell: piles.shell.build(), signs: piles.signs.build() }
+}
+
+/** the main stand of „Ивайло“: the canopy, the rooms, the entrances, the central box, the way out and the street behind */
+export function IvayloMain() {
+  const g = useMemo(build, [])
+  const crest = useCrest()
+  const shell = useMemo(shellTexture, [])
+  const signs = useMemo(() => signTexture(crest), [crest])
+  useEffect(() => () => signs.dispose(), [signs])
+
+  return <group>
+    <mesh geometry={g.solid} raycast={noRaycast} receiveShadow>
+      <meshLambertMaterial vertexColors emissive="#1d1c22" side={DoubleSide} />
+    </mesh>
+    {/* the street side faces away from the low sun */}
+    <mesh geometry={g.rear} raycast={noRaycast}>
+      <meshLambertMaterial vertexColors emissive="#4b4850" side={DoubleSide} />
+    </mesh>
+    <mesh geometry={g.glass} raycast={noRaycast}>
+      <meshStandardMaterial vertexColors roughness={0.25} metalness={0.3} side={DoubleSide} />
+    </mesh>
+    <mesh geometry={g.shell} raycast={noRaycast}>
+      <meshLambertMaterial map={shell} emissive="#ffffff" emissiveMap={shell} emissiveIntensity={0.3} side={DoubleSide} />
+    </mesh>
+    <mesh geometry={g.signs} raycast={noRaycast}>
+      <meshLambertMaterial map={signs} emissive="#ffffff" emissiveMap={signs} emissiveIntensity={0.25} side={DoubleSide} />
+    </mesh>
+  </group>
+}
