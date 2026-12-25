@@ -1,6 +1,7 @@
 import { MAST_HEIGHT, MASTS } from '../demo/bistritsa'
 import { BistritsaFar } from './BistritsaFar'
 import { BistritsaMain } from './BistritsaMain'
+import { BistritsaOuter } from './BistritsaOuter'
 import { PoleMasts } from './PoleMasts'
 import { Surroundings } from './Surroundings'
 
@@ -16,5 +17,6 @@ export function Bistritsa() {
     <PoleMasts masts={POLES} height={MAST_HEIGHT} head={HEAD} />
     <BistritsaMain />
     <BistritsaFar />
+    <BistritsaOuter />
   </>
 }

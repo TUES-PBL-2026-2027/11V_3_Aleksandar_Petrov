@@ -102,7 +102,7 @@ function sprintCut(bag: ClubBag) {
   }
   // tall green framed gate closing the east end of the sprint straight (sdb05, z-ne)
   bag.quad('fence', [70.35, 0.05, -46.8], [68.45, 0.05, -41.4], [68.45, 3.25, -41.4], [70.35, 3.25, -46.8], [0, 0, 2.2, 1])
-  bag.quad('board', [70.05, 0.5, -46.2], [68.6, 0.5, -42.0], [68.6, 2.95, -42.0], [70.05, 2.95, -46.2], uvOf('boardLeft'))
+  bag.quad('board', [69.8, 0.5, -45.48], [68.85, 0.5, -42.72], [68.85, 2.95, -42.72], [69.8, 2.95, -45.48], uvOf('boardLeft'))
   for (const [x, z] of [[70.35, -46.8], [69.4, -44.1], [68.45, -41.4]]) bag.beam('greenSteel', [x, 0, z], [x, 3.32, z], 0.1)
   for (const y of [0.2, 1.65, 3.28]) bag.beam('greenSteel', [70.35, y, -46.8], [68.45, y, -41.4], 0.085)
 }

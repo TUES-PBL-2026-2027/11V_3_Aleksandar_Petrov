@@ -37,6 +37,7 @@ export function LokomotivV() {
     roof.cofferPanels.dispose()
     fins.fins.dispose()
     ext.rearConcrete.dispose()
+    ext.innerWall.dispose()
     ext.clerestory.dispose()
     ext.pressGlass.dispose()
     ext.annexWindows.dispose()
@@ -58,7 +59,7 @@ export function LokomotivV() {
   return <>
     {/* bare curved end terraces & non-seated vomitories (P1, P2, P8, P9) */}
     <mesh geometry={ends.concrete} raycast={noRaycast}>
-      <meshLambertMaterial {...concrete.maps} normalScale={normalScale} color={concrete.color} vertexColors side={2} />
+      <meshLambertMaterial {...concrete.maps} normalScale={normalScale} color="#fff4dc" emissive="#6a6252" vertexColors side={2} />
     </mesh>
     <mesh geometry={ends.yellowStairs} raycast={noRaycast}>
       <meshStandardMaterial color="#d8b818" emissive="#c4a210" emissiveIntensity={0.22} roughness={0.9} side={2} />
@@ -78,16 +79,16 @@ export function LokomotivV() {
       <meshStandardMaterial {...concrete.maps} normalScale={normalScale} color="#c9c5bc" emissive="#908d86" emissiveIntensity={0.24} roughness={0.95} side={2} />
     </mesh>
     <mesh geometry={roof.roofTop} raycast={noRaycast}>
-      <meshStandardMaterial {...concrete.maps} normalScale={normalScale} color="#636569" emissive="#3a3d42" emissiveIntensity={0.22} roughness={0.96} side={2} />
+      <meshStandardMaterial color="#b4b9bd" emissive="#6d7278" emissiveIntensity={0.42} roughness={0.96} side={2} />
     </mesh>
     <mesh geometry={roof.roofPatch} raycast={noRaycast}>
-      <meshStandardMaterial color="#3c3f44" emissive="#25282c" emissiveIntensity={0.16} roughness={0.98} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} side={2} />
+      <meshStandardMaterial color="#a4a9ae" emissive="#62676d" emissiveIntensity={0.42} roughness={0.98} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} side={2} />
     </mesh>
     <mesh geometry={roof.cofferPanels} raycast={noRaycast}>
-      <meshStandardMaterial color="#34383d" emissive="#26292e" emissiveIntensity={0.45} roughness={0.96} side={2} />
+      <meshStandardMaterial color="#6c6f70" emissive="#45484a" emissiveIntensity={0.45} roughness={0.96} side={2} />
     </mesh>
     <Members matrices={roof.beams}>
-      <meshStandardMaterial color="#9e9b93" emissive="#6d6b65" emissiveIntensity={0.38} roughness={0.94} />
+      <meshStandardMaterial color="#ded6b8" emissive="#8a8266" emissiveIntensity={0.45} roughness={0.94} />
     </Members>
 
     {/* 34 tapered white radial concrete fins & paired diagonal steel stay cables */}
@@ -101,12 +102,16 @@ export function LokomotivV() {
       <meshStandardMaterial color="#9aa4b0" emissive="#6b7480" emissiveIntensity={0.35} metalness={0.65} roughness={0.4} />
     </Members>
 
+    <mesh geometry={ext.innerWall} raycast={noRaycast}>
+      <meshStandardMaterial color="#ecdc9e" emissive="#8c7c48" emissiveIntensity={0.45} roughness={0.9} side={2} />
+    </mesh>
+
     {/* rear concrete wall, barred clerestory windows & central press/VIP box */}
     <mesh geometry={ext.rearConcrete} raycast={noRaycast}>
       <meshStandardMaterial {...concrete.maps} normalScale={normalScale} color="#a6a198" emissive="#5c5952" emissiveIntensity={0.2} roughness={0.96} side={2} />
     </mesh>
     <mesh geometry={ext.clerestory} raycast={noRaycast}>
-      <meshStandardMaterial map={maps.clerestory} emissive="#c6ced4" emissiveMap={maps.clerestory} emissiveIntensity={0.38} roughness={0.45} side={2} />
+      <meshStandardMaterial map={maps.clerestory} emissive="#c6ced4" emissiveMap={maps.clerestory} emissiveIntensity={0.4} roughness={0.45} side={2} />
     </mesh>
     <Members matrices={ext.boxCladdingMatrices}>
       <meshStandardMaterial map={maps.redClad} emissive="#6c1c1e" emissiveIntensity={0.36} roughness={0.82} />
@@ -129,7 +134,7 @@ export function LokomotivV() {
       <meshStandardMaterial map={maps.annexWin} emissive="#485058" emissiveMap={maps.annexWin} emissiveIntensity={0.25} roughness={0.4} side={2} />
     </mesh>
     <mesh geometry={ext.annexRoof} raycast={noRaycast}>
-      <meshStandardMaterial {...concrete.maps} normalScale={normalScale} color="#585b60" emissive="#303338" emissiveIntensity={0.18} roughness={0.97} side={2} />
+      <meshStandardMaterial {...concrete.maps} normalScale={normalScale} color="#9a9ea3" emissive="#55595f" emissiveIntensity={0.3} roughness={0.97} side={2} />
     </mesh>
     <Members matrices={ext.railMatrices}>
       <meshStandardMaterial color="#2a2e34" metalness={0.35} roughness={0.55} />

@@ -8,10 +8,13 @@ import { useConcrete } from './concrete'
 import { concreteLight } from './extrude'
 import { Members } from './Members'
 import { Handrails } from './Barriers'
+import { signFont } from './signFont'
 
 const { shape, blocks } = stadium
 const OPEN_HALF = VOMITORY.opening / 2
-const OUTER = OPEN_HALF + VOMITORY.wall
+// the national stadium's entrances are broad cream boxes with solid parapets in place of the rails
+const WALL = nationalStadium ? 0.75 : VOMITORY.wall
+const OUTER = OPEN_HALF + WALL
 // the passage drops below the aisle step so the box only stands a little above the stairs; the sign hangs on its front rail
 const OPEN_TOP = VOMITORY.height - VOMITORY.sink
 const TOP = VOMITORY_TOP
@@ -46,7 +49,7 @@ function prism(to: Shaded, at: ReturnType<typeof frame>, outline: Pt[], x0: numb
     const inside = Math.abs(x) <= OPEN_HALF + 0.01 && y <= OPEN_TOP + 0.01 && z >= 0
     const p = at(x, y, z)
     const recess = Math.min(1, z / BACK)
-    const shade = (inside ? 0.58 - 0.34 * recess : y < 0 ? 0.49 : y === TOP && z <= 0 ? 1.15 : 0.94) * concreteLight(p.x, p.y, p.z)
+    const shade = (inside ? 0.58 - 0.34 * recess : y < 0 ? (nationalStadium ? 0.85 : 0.49) : y === TOP && z <= 0 ? 1.15 : 0.94) * concreteLight(p.x, p.y, p.z)
     if (horizontal) to.uv.push(x, z)
     else to.uv.push(x + z, y)
     to.color.push(shade, shade, shade)
@@ -74,7 +77,7 @@ function labelAtlas(labels: string[]) {
   const g = cv.getContext('2d')!
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = `800 ${CELL.h * 0.78}px Arial, sans-serif`
+  g.font = signFont(800, CELL.h * 0.78)
   labels.forEach((label, i) => {
     const [x, y] = [(i % CELL.cols) * CELL.w, Math.floor(i / CELL.cols) * CELL.h]
     g.fillStyle = nationalStadium ? "#ece9df" : koleja ? '#181a1f' : look.club
@@ -110,7 +113,9 @@ function build() {
     const slope = t.rise / t.rowDepth
     const ground = (z: number) => z * slope
     const flank = VOMITORY.flank * t.rowDepth
-    const wallOutline: Pt[] = [[-flank, ground(-flank) - 0.3], [BACK, FLOOR], [BACK, TOP], [0, TOP], [-flank, ground(-flank) + RAIL]]
+    const crown = nationalStadium ? TOP + RAIL : TOP
+    const wallOutline: Pt[] = [[-flank, ground(-flank) - 0.3], [BACK, FLOOR], [BACK, crown], [0, crown], [-flank, ground(-flank) + RAIL]]
+    if (nationalStadium) prism(concrete, at, [[0, TOP], [0.16, TOP], [0.16, crown], [0, crown]], -OPEN_HALF, OPEN_HALF)
     for (const side of [-1, 1]) prism(concrete, at, wallOutline, side * OPEN_HALF, side * OUTER)
     prism(concrete, at, [[0, OPEN_TOP], [BACK, OPEN_TOP], [BACK, TOP], [0, TOP]], -OUTER, OUTER)
 
@@ -131,8 +136,9 @@ function build() {
     signUv.push(u0, v0, u1, v0, u1, v1, u0, v0, u1, v1, u0, v1)
 
     // railings on the sloping tops of the side walls and across the front of the box top
+    if (nationalStadium) continue
     for (const side of [-1, 1]) {
-      const x = side * (OPEN_HALF + VOMITORY.wall / 2)
+      const x = side * (OPEN_HALF + WALL / 2)
       const lowTop = ground(-flank) + RAIL
       const post = (z: number, top: number) => {
         steel.push(beamMatrix(at(x, top, z), at(x, top + RAIL, z), 0.03))
@@ -163,7 +169,9 @@ export function Vomitories() {
   return (
     <group>
       <mesh geometry={concrete} raycast={noRaycast} castShadow receiveShadow>
-        <meshStandardMaterial {...maps} color={color} vertexColors roughness={0.95} side={2} />
+        {nationalStadium
+          ? <meshStandardMaterial color="#efe9da" emissive="#3d3a32" vertexColors roughness={0.95} side={2} />
+          : <meshStandardMaterial {...maps} color={color} vertexColors roughness={0.95} side={2} />}
       </mesh>
       <mesh geometry={dark} raycast={noRaycast}>
         <meshBasicMaterial color="#05060a" side={2} />

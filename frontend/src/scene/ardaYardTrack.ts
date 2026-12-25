@@ -89,7 +89,7 @@ function greenStrip(bag: ClubBag, side: -1 | 1, x0: number, x1: number) {
 
 /** low sunken team shelter on the west track: white concrete pit rim, clear curved canopy, 14 white seats */
 function shelter(bag: ClubBag, x0: number, x1: number, seats: number) {
-  const [zb, zf] = [-49.25, -47.75]
+  const [zb, zf] = [-48.35, -46.85]
   const [px0, px1] = [x0 - 0.55, x1 + 0.55]
   // sunken white concrete frame around the pit (as seen in p/n1-3.jpg)
   bag.box('pitWhite', [(px0 + px1) / 2, 0.04, zb - 0.14], px1 - px0 + 0.28, 0.08, 0.24)

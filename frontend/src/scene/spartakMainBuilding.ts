@@ -10,6 +10,9 @@ const FOOT = -0.2
 /** teal wall under the glazing, glass, teal beam */
 const GLASS = { from: 3.56, sill: 5.6, head: 8.1, beam: 8.55 }
 
+/** width / height of the placards' picture */
+const PLACARD = 400 / 110
+
 function groundFloor(bag: Bag) {
   const { x0, x1, back, front, top } = GROUND
   // lower under the lounge, whose floor is below the roof of this block
@@ -22,7 +25,7 @@ function groundFloor(bag: Bag) {
   for (const [a, b, c, d] of [[x0, x1, back, back + 0.15], [x0, x0 + 0.15, back, front], [x1 - 0.15, x1, back, front]]) bag.span('stucco', a, b, top, top + 0.22, c, d)
   // three dark placards on the wing beside the lift, scaled from the rear photo
   for (const [x, w] of [[5.8, 2.7], [9.6, 1.8], [13.1, 2.9]]) {
-    bag.card('rearSigns', [x, 4.25, back - 0.08], w, 0.86, Math.PI)
+    bag.card('rearSigns', [x, 4.25, back - 0.08], w, w / PLACARD, Math.PI)
   }
   for (const x of [5.8, 9.6, 13.1]) {
     bag.span('frame', x - 0.8, x + 0.8, 3.75, 4.85, back - 0.05, back)

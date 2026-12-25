@@ -81,7 +81,7 @@ export function DruzhbaYard() {
     techTurf: mottled('#2d8638', ['#247430', '#389442', '#2b7d35'], 520, 24, 19),
     asphalt: mottled('#848078', ['#726f68', '#969188', '#7d7870'], 540, 34, 23),
     plaza: mottled('#8e8d89', ['#7b7a76', '#a1a09b', '#868581'], 520, 36, 29),
-    bank: mottled('#3b5426', ['#2e431c', '#4b6532', '#4c5234'], 900, 30, 31),
+    bank: mottled('#4c6433', ['#3f5629', '#5c7540', '#5b5f3c'], 900, 30, 31),
   }), [])
 
   useEffect(() => () => boards.dispose(), [boards])
@@ -90,7 +90,7 @@ export function DruzhbaYard() {
 
   return <>
     <Solid pieces={pieces.bank}>
-      <meshLambertMaterial map={tex.bank} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+      <meshLambertMaterial map={tex.bank} emissive="#ffffff" emissiveMap={tex.bank} emissiveIntensity={0.14} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
     </Solid>
     <Solid pieces={pieces.asphalt}>
       <meshLambertMaterial map={tex.asphalt} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />

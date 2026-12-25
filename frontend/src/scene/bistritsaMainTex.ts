@@ -1,13 +1,14 @@
 import { RepeatWrapping } from 'three'
 import { paint } from './canvasTextures'
+import { fillFit, signFont } from './signFont'
 
 function drawLogo(g: CanvasRenderingContext2D, logo: HTMLImageElement | null, cx: number, cy: number, size: number) {
   if (!logo) {
     g.fillStyle = '#f2f3f5'
-    g.font = `900 ${Math.round(size * 0.36)}px Arial, sans-serif`
+    g.font = signFont(900, Math.round(size * 0.36))
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.fillText('1948', cx, cy)
+    fillFit(g, '1948', cx, cy, size)
     return
   }
   const scale = Math.min(size / logo.naturalWidth, size / logo.naturalHeight)
@@ -67,26 +68,26 @@ export function mainBoardTexture(logo: HTMLImageElement | null) {
     g.textBaseline = 'middle'
 
     drawLogo(g, logo, 86, h / 2, 76)
-    g.font = '800 50px Arial, sans-serif'
+    g.font = signFont(800, 50)
     g.fillText('ЦСКА 1948', 300, h / 2 + 2)
 
     drawLogo(g, logo, 512, h / 2, 76)
-    g.font = '800 30px Arial, sans-serif'
-    g.fillText('ЧЕСТТА ПРЕДИ ВСИЧКО', 748, h / 2 + 1)
+    g.font = signFont(800, 30)
+    fillFit(g, 'ЧЕСТТА ПРЕДИ ВСИЧКО', 748, h / 2 + 1, 350)
 
     g.fillStyle = '#f2f3f5'
     g.fillRect(944, 24, 3, h - 48)
-    g.font = '900 40px Arial, sans-serif'
-    g.fillText('1948', 984, h / 2 + 2)
+    g.font = signFont(900, 40)
+    fillFit(g, '1948', 985, h / 2 + 2, 60)
   })
   t.wrapS = t.wrapT = RepeatWrapping
-  t.repeat.set(6, 1)
+  t.repeat.set(2, 1)
   return t
 }
 
 /** dark-red crest wrap for the curved dugout roofs */
 export function dugoutWrapTexture(logo: HTMLImageElement | null, mode: 'team' | 'booth') {
-  const w = mode === 'team' ? 1024 : 512
+  const w = mode === 'team' ? 1290 : 512
   const h = 256
   const t = paint(w, h, (g) => {
     g.fillStyle = '#6f161f'
@@ -101,11 +102,11 @@ export function dugoutWrapTexture(logo: HTMLImageElement | null, mode: 'team' | 
       drawLogo(g, logo, w / 2, h / 2, 168)
       return
     }
-    g.font = '800 38px Arial, sans-serif'
-    g.fillText('ЧЕСТТА ПРЕДИ ВСИЧКО', 295, h / 2)
-    drawLogo(g, logo, 665, h / 2, 152)
-    g.font = '900 64px Arial, sans-serif'
-    g.fillText('1948', 875, h / 2 + 2)
+    g.font = signFont(800, 46)
+    fillFit(g, 'ЧЕСТТА ПРЕДИ ВСИЧКО', 370, h / 2, 640)
+    drawLogo(g, logo, 836, h / 2, 152)
+    g.font = signFont(900, 64)
+    g.fillText('1948', 1090, h / 2 + 2)
   })
   return t
 }

@@ -15,8 +15,8 @@ const VIDEO_GAIN = 1.15
 const BOARD_RED = '#8f1c20'
 
 function Scoreboard() {
-  const screenMap = useScoreScreen()
   const { x, z, width, height, bottom } = SCOREBOARD
+  const screenMap = useScoreScreen(width - 0.16, height - 0.16)
   const yaw = Math.atan2(-x, -z)
   const frameThick = 0.24
   const depth = 0.42
@@ -90,8 +90,8 @@ export function LokomotivA() {
   return (
     <group>
       {/* main hall & canopy */}
-      <Solid pieces={hall.blackWall}><meshStandardMaterial color="#181a1f" emissive="#0d0e12" emissiveIntensity={0.25} roughness={0.9} side={DoubleSide} /></Solid>
-      <Solid pieces={hall.roofTar}><meshStandardMaterial color="#2a2d33" roughness={0.95} side={DoubleSide} /></Solid>
+      <Solid pieces={hall.blackWall}><meshStandardMaterial color="#d9d6cc" emissive="#77746a" emissiveIntensity={0.25} roughness={0.9} side={DoubleSide} /></Solid>
+      <Solid pieces={hall.roofTar}><meshStandardMaterial color="#8b9096" emissive="#43474d" emissiveIntensity={0.35} roughness={0.95} side={DoubleSide} /></Solid>
       <Solid pieces={hall.paleConcrete}><meshStandardMaterial {...concrete.maps} color="#d6d0c4" emissive="#8f897c" emissiveIntensity={0.22} roughness={0.92} side={DoubleSide} /></Solid>
       <Solid pieces={hall.stucco}><meshStandardMaterial color="#d4d4cf" emissive="#b8b8b0" emissiveIntensity={0.14} roughness={0.85} side={DoubleSide} /></Solid>
       <Solid pieces={hall.redTrim}><meshStandardMaterial color="#a61e26" emissive="#701318" emissiveIntensity={0.18} roughness={0.78} side={DoubleSide} /></Solid>
@@ -105,11 +105,11 @@ export function LokomotivA() {
       <Solid pieces={hall.tunnelArt}><meshStandardMaterial map={maps.tunnel} emissive="#ffffff" emissiveMap={maps.tunnel} emissiveIntensity={0.2} roughness={0.82} /></Solid>
 
       {/* pitch surround, weathered grey track, turf patches & open curves */}
-      <Solid pieces={grounds.track}><meshStandardMaterial map={maps.track} color="#bcc0c4" emissive="#4d5054" emissiveIntensity={0.22} roughness={0.96} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} /></Solid>
+      <Solid pieces={grounds.track}><meshStandardMaterial map={maps.track} color="#e4e5e2" emissive="#66686a" emissiveIntensity={0.3} roughness={0.96} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} /></Solid>
       <Solid pieces={grounds.turf}><meshStandardMaterial color="#3c732e" emissive="#1c3815" emissiveIntensity={0.16} roughness={0.95} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></Solid>
       <Solid pieces={grounds.wallConcrete}><meshLambertMaterial {...concrete.maps} color="#96948e" side={DoubleSide} /></Solid>
       <Solid pieces={grounds.banner}><meshStandardMaterial map={maps.banner} emissive="#ffffff" emissiveMap={maps.banner} emissiveIntensity={0.2} roughness={0.8} side={DoubleSide} /></Solid>
-      <Solid pieces={grounds.embankment}><meshLambertMaterial color="#1d2f18" side={DoubleSide} /></Solid>
+      <Solid pieces={grounds.embankment}><meshLambertMaterial color="#5f8c40" emissive="#1f3413" side={DoubleSide} /></Solid>
       <Solid pieces={grounds.steel}><meshStandardMaterial color="#3a4048" roughness={0.7} metalness={0.3} side={DoubleSide} /></Solid>
       <Solid pieces={grounds.wireFence}><meshStandardMaterial map={maps.wire} color="#c4ccd4" emissive="#2a3038" roughness={0.8} transparent depthWrite={false} side={DoubleSide} /></Solid>
       <Solid pieces={grounds.gateYellow}><meshStandardMaterial color="#d8b818" emissive="#a88c0e" emissiveIntensity={0.18} roughness={0.8} side={DoubleSide} /></Solid>

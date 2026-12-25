@@ -7,7 +7,7 @@ import { stadium } from '../store'
 import { useCladding } from './architecture'
 import { type Path, along, band, beamMatrix, boxMatrix, noRaycast, segPaths } from './band'
 import { GLASS_BAY, glassTexture } from './canvasTextures'
-import { SIDE, TUNNEL_OPENING, WALKWAY, boxDecks, koleja, nationalStadium, openAir } from './layout'
+import { SIDE, TUNNEL_OPENING, WALKWAY, boxDecks, koleja, look, nationalStadium, openAir } from './layout'
 import { Members } from './Members'
 
 const { shape } = stadium
@@ -50,7 +50,7 @@ function Glazing() {
         <meshStandardMaterial color="#0d1218" roughness={0.18} metalness={0.5} emissive="#ffffff" emissiveMap={g.tex} emissiveIntensity={0.85} envMapIntensity={0.8} side={2} />
       </mesh>
       <mesh geometry={g.slab} raycast={noRaycast} receiveShadow>
-        <meshStandardMaterial color={COLORS.concrete} roughness={0.95} side={2} {...paved({ world: true, bay: [4, 4] })} />
+        <meshStandardMaterial color={look.concrete ?? COLORS.concrete} roughness={0.95} side={2} {...paved({ world: true, bay: [4, 4] })} />
       </mesh>
       <mesh geometry={g.balustrade} raycast={noRaycast}>
         <meshStandardMaterial color="#a9d2dc" roughness={0.08} metalness={0.2} transparent opacity={0.16} depthWrite={false} side={2} />

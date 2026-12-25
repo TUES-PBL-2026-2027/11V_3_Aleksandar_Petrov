@@ -3,7 +3,7 @@
 /** the central yellow stairs and every other painted stair of Сектор А, by x */
 export const A_STAIRS = [-51.4, -31.5, -11.6, -2.7, 2.1, 11.3, 31.1, 51.6]
 export const A_TUNNEL = { x: -0.3, half: 1.9, rows: 8, stair: 1.1 }
-export const A_HALL = { x: [-25.4, 25.6], z: [-98.8, -64.8], soffit: 10.5, fascia: 0.75 }
+export const A_HALL = { x: [-25.4, 25.6], z: [-98.8, -64.8], soffit: 10.5, fascia: 1.2 }
 export const A_ANNEXES = [{ x: [-52.5, -26], z: [-81.4, -74], height: 5 }, { x: [27, 52.5], z: [-81.5, -74], height: 5 }]
 export const A_HOSPITALITY = { x: [-11.6, 11.3], dividerY: 4.5 }
 

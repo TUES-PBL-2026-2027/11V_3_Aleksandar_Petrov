@@ -85,7 +85,8 @@ export function buildGround(bag: Bag) {
     [-EDGE.x, EDGE.south], [-EDGE.x, SLOPE.to], [-EDGE.x, SLOPE.from], [-EDGE.x, EDGE.north]]
   for (let i = 1; i < rim.length; i++) {
     const [[x0, z0], [x1, z1]] = [rim[i - 1], rim[i]]
-    bag.quad(bank, [x0, -0.7, z0], [x1, -0.7, z1], [x1, rise(z1), z1], [x0, rise(z0), z0])
+    const foot = (x: number, z: number): V => [x + Math.sign(x) * 20, -0.62, z === EDGE.north ? z - 20 : z === EDGE.south ? z + 20 : z]
+    bag.quad(bank, foot(x0, z0), foot(x1, z1), [x1, rise(z1), z1], [x0, rise(z0), z0])
     const length = Math.hypot(x1 - x0, z1 - z0)
     const n = Math.ceil(length / 2.5)
     const point = (k: number, y: number): V => {

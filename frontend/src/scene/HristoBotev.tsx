@@ -2,8 +2,9 @@ import { useMemo } from 'react'
 import { ClampToEdgeWrapping } from 'three'
 import { pathPoint } from '../stadium/geometry'
 import { stadium } from '../store'
+import { useCladding } from './architecture'
 import { noRaycast } from './band'
-import { crestTexture, glassTexture, paint, ribTexture } from './canvasTextures'
+import { glassTexture, paint, ribTexture } from './canvasTextures'
 import { buildExterior } from './hristoBotevExterior'
 import { buildRoofAndTrusses } from './hristoBotevRoof'
 import { OUTER_D } from './hristoBotevShared'
@@ -11,41 +12,34 @@ import { buildCentralSkybox } from './hristoBotevSkybox'
 import { Members } from './Members'
 import { Surroundings } from './Surroundings'
 import { useCrest } from './useCrest'
+import { LampBank } from './Floodlights'
+import { fillSpread, signFont } from './signFont'
 
 const { shape } = stadium
 
 const TRUSS_YELLOW = '#e0ac18'
-const ROOF_SLATE = '#3d4752'
+const ROOF_SILVER = '#d3d8dd'
 const ROOF_UNDERSIDE = '#b4babf'
-const CONCRETE_CORE = '#6e726e'
+const CONCRETE_CORE = '#c4c3bc'
 const SKYBOX_PLASTER = '#c6c4bc'
-const LAMELLA_SILVER = '#9ba1a8'
+const LAMELLA_SILVER = '#dfe4ea'
 const GOLD_GLOW = '#e8a820'
 
-/** vertical warm golden-amber uplight gradient for the concourse gallery bays behind the yellow X-braces */
-function uplightTexture() {
+/** open concourse bays between the concrete slabs and columns, one repeat per two levels */
+function bayTexture() {
   const t = paint(256, 256, (g) => {
     const { width: w, height: h } = g.canvas
-    g.fillStyle = '#080502'
+    g.fillStyle = '#c9c8c1'
     g.fillRect(0, 0, w, h)
-    // two concourse tiers in one vertical repeat
-    for (const [y0, y1] of [[0, h * 0.5], [h * 0.5, h]]) {
-      const grad = g.createLinearGradient(0, y1, 0, y0)
-      grad.addColorStop(0, 'rgba(255, 198, 72, 0.95)')
-      grad.addColorStop(0.28, 'rgba(232, 168, 32, 0.65)')
-      grad.addColorStop(0.7, 'rgba(130, 82, 18, 0.28)')
-      grad.addColorStop(1, 'rgba(30, 18, 6, 0.08)')
-      g.fillStyle = grad
-      g.fillRect(0, y0 + 4, w, y1 - y0 - 8)
-    }
-    // subtle vertical structural bay shadows
-    for (let k = 0; k < 4; k++) {
-      const x = (k * w) / 4
-      g.fillStyle = 'rgba(0, 0, 0, 0.42)'
-      g.fillRect(x, 0, 10, h)
+    for (const y of [0, h / 2]) {
+      g.fillStyle = '#34383d'
+      g.fillRect(14, y + 16, w - 28, h / 2 - 30)
+      g.fillStyle = '#9a9c9a'
+      g.fillRect(14, y + h / 2 - 44, w - 28, 4)
+      for (let x = 22; x < w - 14; x += 14) g.fillRect(x, y + h / 2 - 44, 2, 30)
     }
   })
-  t.repeat.set(1 / 26, 1 / 15.6)
+  t.repeat.set(1 / 6.5, 1 / 13.2)
   return t
 }
 
@@ -55,15 +49,15 @@ function silverLouverTexture() {
   const sh = 32
   const t = paint(128, slats * sh, (g) => {
     const { width: w, height: h } = g.canvas
-    g.fillStyle = '#1b2028'
+    g.fillStyle = '#8d949e'
     g.fillRect(0, 0, w, h)
     for (let k = 0; k < slats; k++) {
       const y = k * sh
       const grad = g.createLinearGradient(0, y, 0, y + 21)
-      grad.addColorStop(0, '#cfd5dc')
-      grad.addColorStop(0.35, '#a4abb4')
-      grad.addColorStop(0.85, '#737a84')
-      grad.addColorStop(1, '#4c525c')
+      grad.addColorStop(0, '#f4f7fa')
+      grad.addColorStop(0.35, '#d3d9e0')
+      grad.addColorStop(0.85, '#aab1ba')
+      grad.addColorStop(1, '#8a919b')
       g.fillStyle = grad
       g.fillRect(0, y, w, 21)
       g.fillStyle = 'rgba(255, 255, 255, 0.28)'
@@ -79,63 +73,68 @@ function silverLouverTexture() {
 
 /** golden-yellow frieze lettering on the central stand skybox building */
 function mottoTexture() {
-  const t = paint(2048, 128, (g) => {
+  const t = paint(8192, 104, (g) => {
     const { width: w, height: h } = g.canvas
     g.clearRect(0, 0, w, h)
-    g.font = '800 84px Arial, sans-serif'
+    g.font = signFont(800, 68)
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    const text = 'К Р А С О Т А     В Я Р А     Б О Р Б А'
+    const text = 'КРАСОТА   ВЯРА   БОРБА'
     g.fillStyle = 'rgba(24, 18, 8, 0.55)'
-    g.fillText(text, w / 2 + 3, h / 2 + 5)
+    fillSpread(g, text, w / 2 + 3, h / 2 + 4, w * 0.6)
     g.fillStyle = '#e6b31e'
-    g.fillText(text, w / 2, h / 2 + 2)
+    fillSpread(g, text, w / 2, h / 2 + 1, w * 0.6)
   })
   t.wrapS = ClampToEdgeWrapping
   t.wrapT = ClampToEdgeWrapping
   return t
 }
 
-/** giant Botev Plovdiv crest centered on the Central Stand street-front glass atrium */
+/** giant Botev Plovdiv crest mounted straight on the Central Stand street-front glass atrium */
 function FacadeCrest() {
   const logo = useCrest()
-  const tex = useMemo(() => logo && crestTexture(logo, TRUSS_YELLOW), [logo])
-  if (!tex) return null
+  const tex = useMemo(
+    () => logo && paint(Math.round((1024 * logo.naturalWidth) / logo.naturalHeight), 1024, (g) => g.drawImage(logo, 0, 0, g.canvas.width, 1024)),
+    [logo],
+  )
+  if (!logo || !tex) return null
   const p = pathPoint(shape, 'N', 0.5, OUTER_D + 0.24)
   return (
-    <mesh position={[p.x, 12.6, p.z]} rotation-y={Math.atan2(p.nx, p.nz)} raycast={noRaycast}>
-      <circleGeometry args={[4.8, 48]} />
-      <meshBasicMaterial map={tex} color={[1.1, 1.1, 1.1]} />
+    <mesh position={[p.x, 12.4, p.z]} rotation-y={Math.atan2(p.nx, p.nz)} raycast={noRaycast}>
+      <planeGeometry args={[(11 * logo.naturalWidth) / logo.naturalHeight, 11]} />
+      <meshBasicMaterial map={tex} transparent alphaTest={0.5} />
     </mesh>
   )
 }
 
 function RoofShell({ data }: { data: ReturnType<typeof buildRoofAndTrusses> }) {
+  const clad = useCladding()
   const ribTex = useMemo(ribTexture, [])
   return (
     <>
       {/* roof deck, underside and bright yellow oculus fascia */}
       <mesh geometry={data.deck} castShadow receiveShadow raycast={noRaycast}>
-        <meshStandardMaterial map={ribTex} color={ROOF_SLATE} roughness={0.68} metalness={0.22} envMapIntensity={0.55} side={2} />
+        <meshStandardMaterial map={ribTex} color={ROOF_SILVER} roughness={0.55} metalness={0.2} envMapIntensity={0.9} emissive={ROOF_SILVER} emissiveIntensity={0.07} side={2} {...clad({ bay: [4.8, 5], edge: 0.15 })} />
       </mesh>
       <mesh geometry={data.underside} castShadow receiveShadow raycast={noRaycast}>
-        <meshStandardMaterial map={ribTex} color={ROOF_UNDERSIDE} roughness={0.7} metalness={0.18} envMapIntensity={0.5} side={2} />
+        <meshStandardMaterial map={ribTex} color={ROOF_UNDERSIDE} roughness={0.64} metalness={0.22} envMapIntensity={0.5} side={2} vertexColors {...clad({ bay: [4.8, 6], rib: 1.2 })} />
       </mesh>
       <mesh geometry={data.fascia} raycast={noRaycast}>
-        <meshStandardMaterial color={TRUSS_YELLOW} roughness={0.42} metalness={0.25} side={2} />
+        <meshStandardMaterial color={TRUSS_YELLOW} roughness={0.42} metalness={0.25} side={2} {...clad({ bay: [3, 40], edge: 0.55, dark: [1.9], wear: 0.7 })} />
       </mesh>
     </>
   )
 }
 
 function Skybox({ data }: { data: ReturnType<typeof buildCentralSkybox> }) {
+  const clad = useCladding()
   const skyboxGlassTex = useMemo(() => glassTexture(2.8), [])
   const mottoTex = useMemo(mottoTexture, [])
   return (
     <>
       {/* central stand 2-story glazed skybox building */}
       <Members matrices={data.plaster}>
-        <meshStandardMaterial color={SKYBOX_PLASTER} roughness={0.88} envMapIntensity={0.4} />
+        <meshStandardMaterial color={SKYBOX_PLASTER} roughness={0.88} envMapIntensity={0.4} {...clad({ world: true, bay: [3.6, 1.6], lip: true, scan: 0.4 })} />
       </Members>
       <mesh geometry={data.glass} raycast={noRaycast}>
         <meshStandardMaterial color="#0d1218" roughness={0.16} metalness={0.5} emissive="#ffffff" emissiveMap={skyboxGlassTex} emissiveIntensity={0.65} envMapIntensity={0.8} side={2} />
@@ -152,36 +151,37 @@ function Skybox({ data }: { data: ReturnType<typeof buildCentralSkybox> }) {
 }
 
 function Exterior({ data }: { data: ReturnType<typeof buildExterior> }) {
-  const atriumGlassTex = useMemo(() => glassTexture(15), [])
+  const clad = useCladding()
+  const paved = useCladding('paving')
   const groundGlassTex = useMemo(() => glassTexture(5.2), [])
-  const uplightTex = useMemo(uplightTexture, [])
+  const bayTex = useMemo(bayTexture, [])
   const louverTex = useMemo(silverLouverTexture, [])
   return (
     <>
-      {/* closed exterior concrete core, gallery slabs, golden night uplight bays & street facade */}
+      {/* closed exterior concrete core, gallery slabs, concourse bays & street facade */}
       <mesh geometry={data.coreWall} receiveShadow raycast={noRaycast}>
-        <meshStandardMaterial color={CONCRETE_CORE} roughness={0.92} envMapIntensity={0.35} side={2} />
+        <meshStandardMaterial color={CONCRETE_CORE} roughness={0.92} envMapIntensity={0.35} side={2} {...clad({ bay: [4.8, 3.3], scan: 0.5 })} />
       </mesh>
       <mesh geometry={data.gallerySlabs} receiveShadow raycast={noRaycast}>
-        <meshStandardMaterial color="#5e6360" roughness={0.9} side={2} />
+        <meshStandardMaterial color="#b4b4ad" roughness={0.95} side={2} {...paved({ world: true, bay: [6, 6] })} />
       </mesh>
-      <mesh geometry={data.uplightWall} raycast={noRaycast}>
-        <meshStandardMaterial color="#26282a" roughness={0.85} emissive={GOLD_GLOW} emissiveMap={uplightTex} emissiveIntensity={0.85} side={2} />
+      <mesh geometry={data.bayWall} raycast={noRaycast}>
+        <meshStandardMaterial map={bayTex} roughness={0.85} emissive="#ffffff" emissiveMap={bayTex} emissiveIntensity={0.16} side={2} />
       </mesh>
       <mesh geometry={data.groundBays} raycast={noRaycast}>
-        <meshStandardMaterial color="#14171c" roughness={0.85} emissive={GOLD_GLOW} emissiveIntensity={0.08} side={2} />
+        <meshStandardMaterial color="#8d929a" roughness={0.7} metalness={0.2} emissive="#8d929a" emissiveIntensity={0.08} side={2} />
       </mesh>
       <mesh geometry={data.atriumGlass} raycast={noRaycast}>
-        <meshStandardMaterial color="#0d141d" roughness={0.16} metalness={0.55} emissive="#ffffff" emissiveMap={atriumGlassTex} emissiveIntensity={0.55} envMapIntensity={0.85} side={2} />
+        <meshStandardMaterial color="#5a7694" roughness={0.1} metalness={0.6} emissive="#41607f" emissiveIntensity={0.55} envMapIntensity={1.6} side={2} />
       </mesh>
       <mesh geometry={data.louverWall} raycast={noRaycast}>
-        <meshStandardMaterial map={louverTex} color={LAMELLA_SILVER} roughness={0.48} metalness={0.42} envMapIntensity={0.75} side={2} />
+        <meshStandardMaterial map={louverTex} color={LAMELLA_SILVER} roughness={0.5} metalness={0.25} envMapIntensity={1} emissive={LAMELLA_SILVER} emissiveMap={louverTex} emissiveIntensity={0.34} side={2} {...clad({ bay: [6.4, 5], dark: [0], scan: 0.6 })} />
       </mesh>
       <mesh geometry={data.nGroundGlass} raycast={noRaycast}>
-        <meshStandardMaterial color="#0d1218" roughness={0.18} metalness={0.5} emissive="#ffffff" emissiveMap={groundGlassTex} emissiveIntensity={0.95} envMapIntensity={0.8} side={2} />
+        <meshStandardMaterial color="#0d1218" roughness={0.18} metalness={0.5} emissive="#ffffff" emissiveMap={groundGlassTex} emissiveIntensity={0.64} envMapIntensity={0.8} side={2} />
       </mesh>
       <mesh geometry={data.nSoffit} raycast={noRaycast}>
-        <meshStandardMaterial color="#2a2d32" roughness={0.78} emissive={GOLD_GLOW} emissiveIntensity={0.14} side={2} />
+        <meshStandardMaterial color="#2a2d32" roughness={0.78} emissive={GOLD_GLOW} emissiveIntensity={0.14} side={2} {...clad({ world: true, bay: [2.4, 2.4] })} />
       </mesh>
     </>
   )
@@ -203,13 +203,13 @@ export function HristoBotev() {
 
   return (
     <group>
-      <Surroundings reach={26.5} glow={GOLD_GLOW} />
+      <Surroundings reach={26.5} glow={GOLD_GLOW} paved={14} />
 
       <RoofShell data={roofData} />
 
       {/* yellow tubular steel space-frame trusses, corner video frames & exterior X-bracing */}
       <Members matrices={allYellowTubes} tube>
-        <meshStandardMaterial color={TRUSS_YELLOW} roughness={0.4} metalness={0.32} envMapIntensity={0.7} />
+        <meshStandardMaterial color={TRUSS_YELLOW} roughness={0.4} metalness={0.2} envMapIntensity={0.8} emissive={TRUSS_YELLOW} emissiveIntensity={0.16} />
       </Members>
       <Members matrices={allDarkMetal}>
         <meshStandardMaterial color="#2c333c" roughness={0.5} metalness={0.4} />
@@ -217,9 +217,7 @@ export function HristoBotev() {
       <Members matrices={roofData.housings}>
         <meshStandardMaterial color="#2a313b" roughness={0.58} metalness={0.32} />
       </Members>
-      <Members matrices={roofData.lamps}>
-        <meshBasicMaterial color={[5.2, 5.6, 6.4]} toneMapped={false} />
-      </Members>
+      <LampBank matrices={roofData.lamps} />
 
       <Skybox data={skybox} />
       <Exterior data={exterior} />

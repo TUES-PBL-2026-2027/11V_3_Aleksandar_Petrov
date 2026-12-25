@@ -31,8 +31,8 @@ export function buildHouse(bag: ClubBag) {
   bag.quad('eave', [0, 10, 0], [0, 10, LENGTH], [4.5, ROOF + 0.12, LENGTH], [4.5, ROOF + 0.12, 0])
   bag.quad('soffit', [0, 9.9, LENGTH], [0, 9.9, 0], [4.5, 10, 0], [4.5, 10, LENGTH])
   for (let z = 0.4; z < LENGTH; z += 0.8) bag.beam('eave', [0.05, 10.04, z], [4.45, ROOF + 0.15, z], 0.12, 0.06)
-  block('fascia', -0.12, 0, 9.75, 10.08, -0.15, LENGTH + 0.15)
-  for (const z of [-0.06, LENGTH + 0.06]) bag.beam('fascia', [0, 9.95, z], [4.5, ROOF, z], 0.12, 0.3)
+  block('edge', -0.12, 0, 9.75, 10.08, -0.15, LENGTH + 0.15)
+  for (const z of [-0.06, LENGTH + 0.06]) bag.beam('edge', [0, 9.95, z], [4.5, ROOF, z], 0.12, 0.3)
 
   // balcony: slab edge, rail, thin yellow posts, windows behind
   block('fascia', FRONT - 0.15, 3.8, 7, 7.15, 0, LENGTH)

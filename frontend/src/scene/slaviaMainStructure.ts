@@ -4,6 +4,7 @@ import { tierBack, tierFront, tierTop } from '../stadium/geometry'
 import { RIBBON } from './layout'
 import { paint } from './canvasTextures'
 import { kit } from './standKit'
+import { signFont } from './signFont'
 
 const [left, right] = SLAVIA_MAIN.buildingX
 const frame = kit('N')
@@ -33,11 +34,11 @@ export const slaviaSurfaces = {
   concrete: '#b5b4af',
   facade: fasciaColor,
   plinth: '#575a5e',
-  steel: '#303238',
+  steel: '#1c1d21',
   window: '#34404a',
   mullion: '#aeb4b6',
   roof: '#555b65',
-  soffit: '#c4c0af',
+  soffit: '#a9a596',
   paving: '#88847e',
   grass: '#46503d',
   apron: '#506844',
@@ -74,44 +75,38 @@ export type SlaviaMainParts = ReturnType<typeof slaviaMainParts>
 
 function canopy(parts: SlaviaMainParts) {
   const { prism, span, box } = parts
-  const yAt = (d: number) => noseY + (rearY - noseY) * (d - roofFront) / (roofBack - roofFront)
-  prism('roof', [[roofFront, noseY], [roofBack, rearY], [roofBack, soffit], [roofFront, noseY - 0.2]], left, width)
-  prism('soffit', [[roofFront + 0.1, yAt(roofFront + 0.1) - 0.19], [roofBack - 0.12, yAt(roofBack - 0.12) - 0.19],
-    [roofBack - 0.12, yAt(roofBack - 0.12) - 0.25], [roofFront + 0.1, yAt(roofFront + 0.1) - 0.25]], left, width)
-  box('roof', center, noseY - 0.1, roofFront, width, 0.29, 0.16)
-
-  for (let i = 0; i <= bayCount; i++) {
-    const x = bayX(i)
-    const edge = i === 0 || i === bayCount
-    const w = edge ? wall : 0.34
-    const at = edge ? (i === 0 ? x : x - w) : x - w / 2
-    // a tapered cantilever flares where it bends down into the rear pier
-    const knee = rearWalk - 2.4
-    prism(edge ? 'facade' : 'steel', [
-      [roofFront + 0.13, yAt(roofFront + 0.13) - 0.17], [roofBack - 0.1, yAt(roofBack - 0.1) - 0.17],
-      [roofBack - 0.1, soffit - 0.57], [rearWalk + 0.3, upperEdge + 0.12],
-      [rearWalk - 0.35, upperEdge + 0.12], [rearWalk - 0.64, upperEdge + 1.52],
-      [rearWalk - 1.28, yAt(rearWalk) - 1.03], [knee, yAt(knee) - 0.62], [roofFront + 0.13, noseY - 0.37],
-    ], at, w)
+  // the deck sweeps up to its tip; the black ribs leave the rear wall steeply and flatten under it
+  const top: [number, number][] = [[roofBack, rearY], [rearWalk, rearY + 0.9], [roofFront, noseY]]
+  const panel: [number, number][] = [[roofFront + 0.05, noseY - 0.22], [rearWalk - 6, 16.75], [rearWalk - 3.5, 16.35], [rearWalk - 1.4, 15.7], [rearWalk + 0.12, 15.05]]
+  const rib: [number, number][] = [[roofFront + 0.1, noseY - 0.42], [rearWalk - 6, 15.95], [rearWalk - 3.8, 15.45], [rearWalk - 1.9, 14.6], [rearWalk - 0.75, 13.3], [rearWalk - 0.4, upperEdge + 0.1], [rearWalk + 0.12, upperEdge + 0.1]]
+  prism('roof', [...top, [roofBack, soffit], ...[...panel].reverse()], left, width)
+  prism('soffit', [...panel.map(([d, y]): [number, number] => [d, y - 0.02]), ...[...panel].reverse().map(([d, y]): [number, number] => [d, y - 0.08])], left, width)
+  const ribs = 11
+  for (let i = 0; i <= ribs; i++) {
+    const w = 0.62
+    const at = Math.min(right - w, Math.max(left, left + (width * i) / ribs - w / 2))
+    prism('steel', [...panel.map(([d, y]): [number, number] => [d, y - 0.05]), ...[...rib].reverse()], at + (i === 0 ? 0.02 : i === ribs ? -0.02 : 0), w)
   }
 
   span('concrete', center, width, upperEdge - upper.fascia, upperEdge, tierBack(upper), rearWalk + 0.2)
-  span('concrete', center, width - 2 * wall, upperEdge, upperEdge + 0.84, rearWalk + 0.015, rearWalk + 0.29)
+  span('concrete', center, width - 2 * wall, upperEdge, upperEdge + 0.84, rearWalk + 0.115, rearWalk + 0.39)
+  // the cream wall behind the windows, up to the ribs
+  span('facade', center, width - 2 * wall, upperEdge + 0.84, 15.2, rearWalk + 0.21, rearWalk + 0.33)
   for (let i = 0; i < bayCount; i++) {
     const x = bayX(i + 0.5)
     const w = bay - 0.44
     const bottom = upperEdge + 0.84
-    const top = yAt(rearWalk) - 0.35
-    span('window', x, w, bottom, top, rearWalk + 0.035, rearWalk + 0.1)
-    for (const offset of [-w / 2, 0, w / 2]) span('mullion', x + offset, 0.048, bottom, top, rearWalk, rearWalk + 0.065)
-    for (const y of [bottom, top]) box('mullion', x, y, rearWalk + 0.024, w, 0.055, 0.064)
+    const top = 14.6
+    span('window', x, w, bottom, top, rearWalk + 0.135, rearWalk + 0.1)
+    for (const offset of [-w / 2, 0, w / 2]) span('mullion', x + offset, 0.048, bottom, top, rearWalk + 0.1, rearWalk + 0.165)
+    for (const y of [bottom, top]) box('mullion', x, y, rearWalk + 0.124, w, 0.055, 0.064)
   }
-  box('ribbon', center, upperEdge + 0.45, rearWalk - 0.025, width * 0.26, 0.42, RIBBON.depth)
+  box('ribbon', center, upperEdge + 0.45, rearWalk + 0.075, width * 0.26, 0.42, RIBBON.depth)
 
   const upperFront = tierFront(upper)
   const outerFace = 0.025
   for (const x of [left - outerFace, right - wall + outerFace]) {
-    prism('facade', [[upperFront, 0], [street, 0], [street, soffit], [rearWalk + 0.15, yAt(rearWalk) - 0.6],
+    prism('facade', [[upperFront, 0], [street, 0], [street, soffit], [rearWalk + 0.15, 15],
       [rearWalk + 0.15, upperEdge + 0.6], [tierBack(upper), upperEdge + 0.48], [upperFront, upper.h0 + 0.62]], x, wall)
   }
 }
@@ -179,11 +174,11 @@ export function buildSlaviaBuilding(parts: SlaviaMainParts) {
 }
 
 export function slaviaFasciaText() {
-  return paint(2048, 128, (g) => {
+  return paint(4056, 128, (g) => {
     g.fillStyle = '#303137'
-    g.font = '700 84px Arial, sans-serif'
+    g.font = signFont(700, 134)
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    Array.from('СЛАВИЯ').forEach((letter, i) => g.fillText(letter, 1024 + (i - 2.5) * 167, 69))
+    Array.from('СЛАВИЯ').forEach((letter, i) => g.fillText(letter, 2028 + (i - 2.5) * 440, 68))
   })
 }

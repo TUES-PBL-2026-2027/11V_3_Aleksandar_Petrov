@@ -39,6 +39,12 @@ export function buildVExterior() {
     { paths: [vContinuousPath(wallD, topRowY + 0.1)], y: 0 },
   ])
 
+  // the cream wall seen from the pitch, 3 cm behind the windows
+  const innerWall = band([
+    { paths: [vContinuousPath(V_BACK_D - 0.01, topRowY + 0.1)], y: 0 },
+    { paths: [vContinuousPath(V_BACK_D - 0.01, soffit - 0.15)], y: 0 },
+  ])
+
   // 2. barred steel-grid clerestory windows between structural fin bays (wiki-2007-2.jpg)
   const winInner = band([
     { paths: [vContinuousPath(V_BACK_D - 0.04, 10.65)], y: 0 },
@@ -177,6 +183,7 @@ export function buildVExterior() {
 
   return {
     rearConcrete: mergeGeometries([rearWall, rearOverhang, topWalk])!,
+    innerWall,
     clerestory,
     pressGlass,
     boxCladdingMatrices,

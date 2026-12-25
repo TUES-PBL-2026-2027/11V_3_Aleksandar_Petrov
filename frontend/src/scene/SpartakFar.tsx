@@ -50,7 +50,7 @@ export function SpartakFar() {
   useEffect(() => () => Object.values(shells).forEach((g) => g.dispose()), [shells])
   const concrete = useConcrete()
   const crest = useCrest()
-  const scoreMap = useScoreScreen()
+  const scoreMap = useScoreScreen(SCREEN.w, SCREEN.h)
   const textures = useMemo(() => {
     const tarpHeight = Math.hypot(TARP.d1 - TARP.d0, nosing(TARP.d1) - nosing(TARP.d0))
     const rad = Math.PI / 180

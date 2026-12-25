@@ -1,15 +1,17 @@
 import { useMemo } from 'react'
-import { Path as Hole, Shape, ShapeGeometry, type Matrix4, Vector3 } from 'three'
+import { Path as Hole, Shape, ShapeGeometry, type Matrix4, Vector3, type WebGLProgramParametersWithUniforms } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { SLOTS, pathPoint, rowDepth, rowHeight } from '../stadium/geometry'
 import { stadium } from '../store'
 import { band, beamMatrix, noRaycast, segPaths, whole, type Path } from './band'
 import { Members } from './Members'
-import { AREA, SURROUND, useGrass } from './grass'
+import { AREA, GRASS_NORMAL_SCALE, SURROUND, useGrass } from './grass'
 import { NATIONAL_TRACK, trackCut, trackCutSteps } from './layout'
+import { useSurface } from './surfaces'
 
 const { lanes: LANES, width: WIDTH, runoff: RUNOFF } = NATIONAL_TRACK
 const PAINT = 0.05
+const PAINT_COLOR = '#dedad0'
 // the lanes run concentric with the bowl, so the gap to the stands is the same all round
 const A = stadium.shape.a
 const KERB = stadium.shape.r0 - RUNOFF - LANES * WIDTH
@@ -39,6 +41,27 @@ const surface = (outer: [number, number][], hole: [number, number][]) => {
   const shape = toShape(new Shape(), outer)
   shape.holes.push(toShape(new Hole(), hole))
   return new ShapeGeometry(shape, 1).rotateX(-Math.PI / 2)
+}
+
+// wear in the running lanes, measured out from the kerb round the straights and both bends
+function addLaneWear(shader: WebGLProgramParametersWithUniforms) {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec2 vTrack;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTrack = position.xz;')
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec2 vTrack;')
+    .replace('#include <map_fragment>', `
+      #include <map_fragment>
+      {
+        float r = length( vec2( max( abs( vTrack.x ) - ${A.toFixed(3)}, 0.0 ), vTrack.y ) ) - ${KERB.toFixed(3)};
+        float lanes = step( 0.0, r ) * step( r, ${(LANES * WIDTH).toFixed(3)} );
+        float fade = 1.0 - smoothstep( 0.2, 0.6, fwidth( r ) );
+        // the trodden middle of each lane is paler, and the inner lanes are used the most
+        float trodden = pow( 0.5 - 0.5 * cos( r * ${((2 * Math.PI) / WIDTH).toFixed(4)} ), 2.0 ) * fade;
+        float used = exp( -max( r, 0.0 ) / 4.0 );
+        diffuseColor.rgb *= 1.0 + lanes * ( trodden * ( 0.1 + 0.2 * used ) - 0.16 * used );
+      }
+    `)
 }
 
 function build() {
@@ -114,21 +137,22 @@ function build() {
 
 export function NationalTrack() {
   const g = useMemo(build, [])
+  const rubber = useSurface('rubber')
   // shape uvs are (x, -z) in metres; shift the tiles so they continue the pitch plane's
   const { normal, addGrassDetail } = useGrass([1, 1], [(AREA.x / 4) % 1, (AREA.z / 4) % 1])
   return (
     <group>
       <mesh geometry={g.infield} receiveShadow raycast={noRaycast}>
-        <meshLambertMaterial color={SURROUND} normalMap={normal} onBeforeCompile={addGrassDetail} normalScale={[0.36, 0.36]} />
+        <meshLambertMaterial color={SURROUND} normalMap={normal} onBeforeCompile={addGrassDetail} normalScale={GRASS_NORMAL_SCALE} />
       </mesh>
       <mesh geometry={g.track} receiveShadow raycast={noRaycast}>
-        <meshLambertMaterial color="#864043" />
+        <meshLambertMaterial map={rubber.map} normalMap={rubber.normalMap} normalScale={[0.28, 0.28]} color="#b95a48" onBeforeCompile={addLaneWear} />
       </mesh>
       <mesh geometry={g.markings} raycast={noRaycast}>
-        <meshLambertMaterial color="#dedad0" side={2} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+        <meshLambertMaterial color={PAINT_COLOR} side={2} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
       </mesh>
       <Members matrices={g.retaining}><meshLambertMaterial color="#e4e4de" /></Members>
-      <Members matrices={g.paint}><meshLambertMaterial color="#dedad0" polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></Members>
+      <Members matrices={g.paint}><meshLambertMaterial color={PAINT_COLOR} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></Members>
     </group>
   )
 }

@@ -10,6 +10,7 @@ import { GRASS, mainBag, type Name } from './tichaMainKit'
 import { buildLeft } from './tichaMainLeft'
 import { buildRoof, roofTexture } from './tichaMainRoof'
 import { buildYard } from './tichaMainYard'
+import { signFont } from './signFont'
 
 // flat colours; the glow stands in for the bounce light of a night match
 const FLAT: [Name, string, number][] = [
@@ -28,16 +29,16 @@ function build() {
   return { pieces: bag.pieces, lamps }
 }
 
-const banner = () => paint(2048, 128, (g) => {
+const banner = () => paint(2480, 128, (g) => {
   g.fillStyle = '#eef0ec'
-  g.fillRect(0, 0, 2048, 128)
+  g.fillRect(0, 0, 2480, 128)
   g.fillStyle = '#12814f'
-  g.fillRect(0, 0, 2048, 12)
-  g.fillRect(0, 116, 2048, 12)
-  g.font = '800 72px Arial, sans-serif'
+  g.fillRect(0, 0, 2480, 12)
+  g.fillRect(0, 116, 2480, 12)
+  g.font = signFont(800, 72)
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  for (const x of [512, 1536]) g.fillText('ЧЕРНО МОРЕ  1913', x, 66)
+  for (const x of [620, 1860]) g.fillText('ЧЕРНО МОРЕ  1913', x, 66)
 })
 
 /** Сектор А: the vaulted roof, what stands behind the top row and the two ends */

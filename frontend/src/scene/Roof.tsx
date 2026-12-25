@@ -1,19 +1,20 @@
 import { useMemo } from 'react'
-import { Matrix4, Vector3 } from 'three'
+import { type BufferGeometry, Matrix4, Vector3 } from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { COLORS } from '../colors'
-import { SLOTS, pathPoint, slotLength, tierBack, tierTop } from '../stadium/geometry'
+import { SLOTS, pathPoint, rowDepth, rowHeight, slotLength, tierBack, tierTop } from '../stadium/geometry'
 import { stadium } from '../store'
 import { standLit, useCladding } from './architecture'
 import { band, beamMatrix, boxMatrix, noRaycast, segPaths, whole } from './band'
 import { panelTexture, ribTexture } from './canvasTextures'
 import { ringGeometry } from './extrude'
-import { DECK, FASCIA_DROP, STRIP, WALL, deckTop, deckUnderside, parapetTop, rear } from './layout'
+import { DECK, FASCIA_DROP, STRIP, WALL, boxSlots, deckTop, deckUnderside, look, parapetTop, rear } from './layout'
 import { IBEAM, Members } from './Members'
 import { LampBank } from './Floodlights'
 
 const ROOF_STEEL = { color: '#9aa3ad', emissive: '#202833', metalness: 0.35, roughness: 0.5, envMapIntensity: 0.6 }
 
-const { roof, shape } = stadium
+const { roof, shape, blocks } = stadium
 const { inner, outer, hInner, hOuter } = roof
 const span = outer - inner
 const postDepth = tierBack(rear) + 0.15
@@ -22,6 +23,34 @@ const LAMP_AT = 0.14
 // rafter centre line under the deck, and the catwalk behind the lamp row with its floor level
 const RAFTER = -0.48
 const WALK = { at: 0.24, y: -1.9, width: 0.9, rail: 1.05 }
+const DIVIDER = 2.5
+
+/** tall glass screens up the aisle wherever one sector ends and the next begins */
+function buildDividers() {
+  // one terrace per boundary: the single deck of the neighbour, as the main stand's two decks stop short of it
+  const ring = blocks.filter((b) => !boxSlots.includes(b.slot) || b.s0 === 0 || b.s1 === 1)
+    .sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || a.s0 - b.s0)
+  const panes: BufferGeometry[] = []
+  const frame: Matrix4[] = []
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length]
+    if (a.standId === b.standId) return
+    const [block, s] = boxSlots.includes(a.slot) ? [b, b.s0] : [a, a.s1]
+    const t = block.profile
+    const points = Array.from({ length: t.rows }, (_, r) => {
+      const p = pathPoint(shape, block.slot, s, rowDepth(t, r))
+      return new Vector3(p.x, rowHeight(t, r), p.z)
+    })
+    const path = points.map((p): [number, number, number] => [p.x, p.z, p.y])
+    panes.push(band([{ paths: [path], y: 0.1 }, { paths: [path], y: DIVIDER }]))
+    points.forEach((p, r) => {
+      const up = new Vector3(0, DIVIDER, 0)
+      if (r % 2 === 0 || r === t.rows - 1) frame.push(boxMatrix(p.x, p.y + DIVIDER / 2, p.z, 0, 0.1, DIVIDER, 0.1))
+      if (r) frame.push(beamMatrix(points[r - 1].clone().add(up), p.clone().add(up), 0.06))
+    })
+  })
+  return { panes: mergeGeometries(panes), frame }
+}
 
 function buildRoof() {
   const sheet = (d0: number, d1: number) => {
@@ -173,6 +202,7 @@ export function Roof() {
   const clad = useCladding()
   const ribTex = useMemo(ribTexture, [])
   const panelTex = useMemo(panelTexture, [])
+  const dividers = useMemo(buildDividers, [])
   const { deck, underside, strip, fascia, steel, girders, tubes, ribs, housings, lamps, wall, cladding, ledge, mullions, eaves } = useMemo(buildRoof, [])
   return (
     <group>
@@ -204,7 +234,7 @@ export function Roof() {
         <meshStandardMaterial color="#3b4551" roughness={0.6} metalness={0.3} />
       </Members>
       <mesh geometry={wall} receiveShadow raycast={noRaycast}>
-        <meshStandardMaterial color="#50545b" roughness={0.95} envMapIntensity={0.4} side={2} vertexColors {...clad({ bay: [3.2, 1.2], dark: [0, eaves.wall], scan: 0.6 })} />
+        <meshStandardMaterial color={look.concrete} roughness={0.95} envMapIntensity={0.4} side={2} vertexColors {...clad({ bay: [3.2, 1.2], dark: [0, eaves.wall], scan: 0.6 })} />
       </mesh>
       <mesh geometry={cladding} receiveShadow raycast={noRaycast}>
         <meshStandardMaterial color="#3a414c" roughness={0.6} metalness={0.3} side={2} vertexColors {...clad({ bay: [2.2, 2.6], rib: 0.55, dark: [0, eaves.cladding] })} />
@@ -216,6 +246,12 @@ export function Roof() {
         <meshStandardMaterial color="#59626e" roughness={0.5} metalness={0.4} />
       </Members>
       <LampBank matrices={lamps} />
+      <mesh geometry={dividers.panes} raycast={noRaycast}>
+        <meshStandardMaterial color="#cfe4ea" roughness={0.08} metalness={0.2} transparent opacity={0.22} depthWrite={false} side={2} />
+      </mesh>
+      <Members matrices={dividers.frame}>
+        <meshStandardMaterial color="#c3cad1" metalness={0.3} roughness={0.45} />
+      </Members>
     </group>
   )
 }

@@ -1,4 +1,5 @@
 import { CanvasTexture, ClampToEdgeWrapping, SRGBColorSpace } from 'three'
+import { fillFit, signFont } from './signFont'
 
 function makeCanvas(w: number, h: number) {
   const cv = document.createElement('canvas')
@@ -17,7 +18,7 @@ function toTex(cv: HTMLCanvasElement) {
 
 /** „ОБЩИНА РУСЕ“ banner with waving blue-white ribbons and simplified Ruse coat of arms */
 export function bannerTexture() {
-  const [w, h] = [1024, 256]
+  const [w, h] = [1382, 256]
   const { cv, g } = makeCanvas(w, h)
 
   const bg = g.createLinearGradient(0, 0, 0, h)
@@ -95,9 +96,9 @@ export function bannerTexture() {
   g.fillStyle = '#11224d'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = 'italic 900 94px Arial, sans-serif'
-  g.fillText('ОБЩИНА', w * 0.24, h * 0.47, w * 0.4)
-  g.fillText('РУСЕ', w * 0.74, h * 0.47, w * 0.36)
+  g.font = signFont(900, 94, true)
+  fillFit(g, 'ОБЩИНА', w * 0.24, h * 0.47, w * 0.4)
+  fillFit(g, 'РУСЕ', w * 0.74, h * 0.47, w * 0.36)
 
   return toTex(cv)
 }
@@ -142,10 +143,10 @@ export function scoreboardTextures(crest: HTMLImageElement | null, clockText: st
       g.fill()
     }
     g.fillStyle = '#1b2f66'
-    g.font = '900 42px Arial, sans-serif'
+    g.font = signFont(900, 42)
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.fillText('РУСЕ', x + sideW / 2, pad + innerH - 42, sideW - 24)
+    fillFit(g, 'РУСЕ', x + sideW / 2, pad + innerH - 42, sideW - 24)
   }
   drawEndPanel(pad)
   drawEndPanel(w - pad - sideW)
@@ -179,9 +180,9 @@ export function scoreboardTextures(crest: HTMLImageElement | null, clockText: st
     ctx.fillText(clockText, w / 2, pad + 56)
 
     ctx.fillStyle = glow ? '#ff2b22' : '#ff3d33'
-    ctx.font = '800 44px Arial, sans-serif'
-    ctx.fillText('ДУНАВ', ledX + ledW * 0.27, pad + 132, ledW * 0.44)
-    ctx.fillText('ГОСТИ', ledX + ledW * 0.73, pad + 132, ledW * 0.44)
+    ctx.font = signFont(800, 44)
+    fillFit(ctx, 'ДУНАВ', ledX + ledW * 0.27, pad + 132, ledW * 0.44)
+    fillFit(ctx, 'ГОСТИ', ledX + ledW * 0.73, pad + 132, ledW * 0.44)
 
     ctx.font = '800 68px "Consolas", "Courier New", monospace'
     ctx.fillText('–  :  –', w / 2, pad + 206)

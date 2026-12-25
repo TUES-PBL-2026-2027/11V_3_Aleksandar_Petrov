@@ -156,7 +156,7 @@ function terraceShell(bag: ClubBag) {
     bag.quad('graffiti', barePt(t0, D_BACK - 0.08, Y_TOP + 0.04), barePt(t1, D_BACK - 0.08, Y_TOP + 0.04), barePt(t1, D_BACK - 0.08, Y_TOP + 1.02), barePt(t0, D_BACK - 0.08, Y_TOP + 1.02), [t0, 0, t1, 1])
   }
   // upper back wall strip: printed club panels
-  const topPanels: BoardRect[] = ['club', 'town', 'year', 'crestBar', 'club', 'town']
+  const topPanels: BoardRect[] = ['club', 'town', 'year', 'crestBar', 'darkBar', 'club', 'town']
   topPanels.forEach((name, i) => {
     const [t0, t1] = [i / topPanels.length, (i + 1) / topPanels.length]
     const [u0, v0, u1, v1] = uvOf(name)

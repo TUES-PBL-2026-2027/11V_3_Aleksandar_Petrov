@@ -119,9 +119,8 @@ export function createClockTextures(seconds: number) {
   g.lineTo(c, c + dialR)
   g.stroke()
 
-  // evening kickoff 20:00 + elapsed match seconds
   const minute = (seconds / 60) % 60
-  const hour = (20 + seconds / 3600) % 12
+  const hour = (seconds / 3600) % 12
   const hourA = (hour / 12) * Math.PI * 2 - Math.PI / 2
   const minA = (minute / 60) * Math.PI * 2 - Math.PI / 2
 

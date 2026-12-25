@@ -43,13 +43,15 @@ export const MAST_TOP = { y: 30.2, z: 55 }
 const AZURE = 0x3a93d4
 const SKY = 0x7db8de
 const PALE = 0xa6c0de
-const TAN = 0xdfa468
+const TAN = 0xe4c092
 const ROYAL = 0x24489f
 const PURPLE = 0x5f5c93
 const ORANGE = 0xd9973f
+/** the same seats bleached by the sun outside the roofs */
+const SAND = 0xe2c08a
 const GREEN = 0x1f4d3c
 const SOUTH_PAINT = [AZURE, ORANGE, GREEN, ORANGE, ORANGE, GREEN, ORANGE, AZURE]
-const PAINT: Record<string, number> = { 'A-1': TAN, 'A-2': PALE, 'A-8': PALE, 'A-9': TAN, 'V-1': ORANGE, 'V-2': SKY, 'V-3': ORANGE, 'V-4': SKY, 'G-1': SKY, 'G-2': ORANGE, 'G-3': GREEN, 'G-4': ORANGE }
+const PAINT: Record<string, number> = { 'A-1': TAN, 'A-2': PALE, 'A-8': PALE, 'A-9': TAN, 'V-1': SAND, 'V-2': SKY, 'V-3': SAND, 'V-4': SKY, 'G-1': SKY, 'G-2': SAND, 'G-3': GREEN, 'G-4': SAND }
 
 /** a little sun and age on every seat */
 const worn = (colour: number, rand: () => number) => {

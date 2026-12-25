@@ -113,7 +113,7 @@ export function DunavYard() {
     infieldGrass: mottled('#64943a', ['#52802e', '#76a648', '#5b8934'], 620, 28, 23),
     asphalt: mottled('#7c7d80', ['#68696d', '#908f92', '#74726e'], 540, 36, 29),
     paving: mottled('#8d8b86', ['#797772', '#a19e96', '#84827d'], 580, 32, 31),
-    bank: mottled('#45602d', ['#364d22', '#57703c', '#585c3d'], 920, 30, 37),
+    bank: mottled('#4f6c34', ['#415a29', '#607b43', '#626644'], 920, 30, 37),
   }), [])
 
   useEffect(() => () => boards.dispose(), [boards])
@@ -121,7 +121,7 @@ export function DunavYard() {
 
   return <>
     <Solid pieces={pieces.bank}>
-      <meshLambertMaterial map={tex.bank} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+      <meshLambertMaterial map={tex.bank} emissive="#ffffff" emissiveMap={tex.bank} emissiveIntensity={0.14} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
     </Solid>
     <Solid pieces={pieces.asphalt}>
       <meshLambertMaterial map={tex.asphalt} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />

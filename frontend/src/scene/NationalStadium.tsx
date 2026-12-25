@@ -2,18 +2,22 @@ import { useMemo } from 'react'
 import { Matrix4, Vector3 } from 'three'
 import { SLOTS, rowDepth, rowHeight, slotLength, tierBack, tierTop } from '../stadium/geometry'
 import { stadium } from '../store'
+import { useCladding } from './architecture'
 import { along, band, beamMatrix, boxMatrix, noRaycast, segPaths, whole } from './band'
 import { paint } from './canvasTextures'
 import { useConcrete } from './concrete'
-import { boxDecks, deckTop, frontOf, rear, serviceDepth, serviceWidth } from './layout'
+import { boxDecks, frontOf, rear, serviceDepth, serviceWidth } from './layout'
 import { Members } from './Members'
 import { NationalTrack } from './NationalTrack'
+import { fillSpread, signFont } from './signFont'
+import { SHELL, canopyShell, ribX, ribY, sectorFences, topBand, topBandTexture } from './nationalBowl'
+import { useCrest } from './useCrest'
 import { useScoreScreen } from './useScoreScreen'
 import { Surroundings } from './Surroundings'
+import { FloodRig, LampBank } from './Floodlights'
 
 const FACADE = 37
 const SPOTS = [[-82.8, -80.2], [-78.8, 85.5], [79.8, 86.7], [82.4, -86.3]]
-const CANOPY = { width: 94.2, centre: -1 }
 const point = (x: number, y: number, z: number) => new Vector3(x, y, z)
 
 function buildShell() {
@@ -76,92 +80,93 @@ function buildShell() {
     box(lights, x + 2.43, 3.18, -95, 1.7, 0.1, 0.12)
   }
   for (let y = 0.85; y < 16; y += 0.72) box(openings, -1, y, -94.76, 93.8, 0.03, 0.04)
-  box(stone, 0, 9.1, 93.2, 76, 18.9, 8)
-  for (let x = -36; x <= 36; x += 4.5) {
+  // the far side block, with the press cabin on short pillars above it
+  box(stone, 0, 8.3, 93.6, 50, 17.2, 7.2)
+  for (let x = -22.5; x <= 22.5; x += 4.5) {
     box(piers, x, 7.7, 97.4, 0.55, 16, 0.45)
+    box(lights, x, 3.48, 97.51, 2.6, 0.09, 0.2)
+    if (x === 22.5) continue
     box(glass, x + 2.25, 8.5, 97.3, 3.8, 4.2, 0.21)
     box(openings, x + 2.25, 1.8, 97.3, 3.7, 3.3, 0.25)
-    box(lights, x + 2.25, 3.48, 97.51, 2.6, 0.09, 0.2)
   }
-  box(trim, 0, 20.25, 91.4, 76.6, 0.45, 10.1)
-  box(glass, 0, 18.77, 86.38, 74, 2.5, 0.22)
-  box(glass, 0, 18.77, 97.31, 74, 2.5, 0.22)
-  box(stone, 0, 17.17, 91.4, 76, 0.9, 10)
-  box(openings, 0, 17.25, 86.31, 40, 0.45, 0.12)
-  for (let x = -36; x <= 36; x += 2) {
-    box(rail, x, 18.8, 86.24, 0.08, 2.7, 0.14)
-    box(rail, x, 18.8, 97.42, 0.08, 2.7, 0.14)
-  }
+  for (let x = -22; x <= 22; x += 5.5) box(pale, x, 17.6, 90.2, 0.5, 1.5, 0.5)
+  box(pale, 0, 19.8, 93.4, 50, 3, 7.6)
+  box(trim, 0, 21.45, 93.2, 50.8, 0.3, 8.4)
+  box(openings, -3, 19.85, 89.52, 41, 1.35, 0.12)
+  for (let x = -23.5; x <= 17.5; x += 2.05) box(rail, x, 19.85, 89.42, 0.14, 1.4, 0.1)
 
-  const x = (side: number) => CANOPY.centre + side * CANOPY.width / 2
-  const roofPath = (d: number) => [[[x(-1), -shape.r0 - d], [x(1), -shape.r0 - d]] as [number, number][]]
-  const canopy = band([
-    { paths: roofPath(roof.inner), y: roof.hInner - 0.28 },
-    { paths: roofPath(roof.inner), y: roof.hInner + 0.17 },
-    { paths: roofPath(roof.outer), y: roof.hOuter + 0.17 },
-    { paths: roofPath(roof.outer), y: roof.hOuter - 0.25 },
-    { paths: roofPath(roof.inner), y: roof.hInner - 0.28 },
-  ])
+  const canopy = canopyShell()
   const ribs: Matrix4[] = []
-  const skylines: Matrix4[] = []
-  const curve = Array.from({ length: 10 }, (_, i) => i / 9)
-  for (let i = 0; i < 23; i++) {
-    const cx = x(-1) + 2 + i * 4.1
-    const rib = (t: number) => {
-      const d = roof.inner + (roof.outer - roof.inner) * t
-      return point(cx, deckTop(d) - 0.43 - 4.4 * t ** 4, -shape.r0 - d)
-    }
-    curve.slice(1).forEach((t, j) => ribs.push(beamMatrix(rib(curve[j]), rib(t), 0.27, 0.42 + t * 0.56)))
-    skylines.push(beamMatrix(point(cx, roof.hInner + 0.23, -shape.r0 - roof.inner), point(cx, roof.hOuter + 0.23, -shape.r0 - roof.outer), 0.095))
-    box(lights, cx, roof.hInner - 0.48, -shape.r0 - roof.inner - 0.9, 0.75, 0.12, 0.27)
-  }
-  for (const d of [roof.inner + 3.5, roof.inner + 8.4, roof.outer - 8, roof.outer - 2]) {
-    box(ribs, CANOPY.centre, deckTop(d) - 0.43, -shape.r0 - d, CANOPY.width, 0.2, 0.2)
+  const curve = Array.from({ length: 13 }, (_, i) => i / 12)
+  const onRib = (i: number, t: number) => point(ribX(i), ribY(t) - 0.05, -shape.r0 - roof.inner - (roof.outer - roof.inner) * t)
+  for (let i = 0; i <= SHELL.bays; i++) {
+    curve.slice(1).forEach((t, j) => ribs.push(beamMatrix(onRib(i, curve[j]), onRib(i, t), 0.3, 0.3 + t * 0.6)))
+    if (i < SHELL.bays) box(lights, ribX(i) + 2, ribY(0.04) - 0.12, -shape.r0 - roof.inner - 0.9, 0.75, 0.12, 0.27)
   }
   // the canopy is cantilevered off the rear wall: the wall rises into its underside and each rib lands on a pilaster
-  const backing = { front: -90.65, base: 13.4, top: roof.hOuter - 0.28 }
+  const backing = { front: -90.65, base: 13.4, top: ribY(1) + 0.6 }
   const back = -shape.r0 - roof.outer
-  box(stone, CANOPY.centre, (backing.base + backing.top) / 2, (backing.front + back) / 2, CANOPY.width - 0.2, backing.top - backing.base, backing.front - back)
-  for (let i = 0; i < 23; i++) {
-    const cx = x(-1) + 2 + i * 4.1
-    const t = (-backing.front - shape.r0 - roof.inner) / (roof.outer - roof.inner)
-    const seat = deckTop(-backing.front - shape.r0) - 0.43 - 4.4 * t ** 4
+  box(stone, SHELL.centre, (backing.base + backing.top) / 2, (backing.front + back) / 2, SHELL.width - 0.2, backing.top - backing.base, backing.front - back)
+  for (let i = 0; i <= SHELL.bays; i++) {
+    const head = ribY((-backing.front - shape.r0 - roof.inner) / (roof.outer - roof.inner)) + 0.24
     const base = tierTop(boxDecks.get('N')!.upper)
-    const head = seat + 0.24
-    box(trim, cx, (base + head) / 2, backing.front + 0.16, 0.58, head - base, 0.86)
+    box(trim, ribX(i), (base + head) / 2, backing.front + 0.16, 0.58, head - base, 0.86)
   }
-  const title = paint(2048, 96, (g) => {
+  const title = paint(4508, 96, (g) => {
     g.fillStyle = '#36352e'
     g.font = '600 52px Georgia, serif'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.fillText('Н А Ц И О Н А Л Е Н   С Т А Д И О Н   В А С И Л   Л Е В С К И', 1024, 50)
+    fillSpread(g, 'НАЦИОНАЛЕН СТАДИОН ВАСИЛ ЛЕВСКИ', 2254, 50, 3700)
   })
 
-  return { wall, deck, canopy, piers, stone, pale, floor, glass, rail, openings, lights, trim, ribs, skylines, title }
+  const board = paint(2200, 70, (g) => {
+    g.fillStyle = '#e8c73c'
+    g.fillRect(0, 0, 2200, 70)
+    g.fillStyle = '#1d2a33'
+    g.font = signFont(800, 50)
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    fillSpread(g, 'ПФК СЕПТЕМВРИ СОФИЯ', 1100, 38, 1700)
+  })
+
+  return { wall, deck, canopy, piers, stone, pale, floor, glass, rail, openings, lights, trim, ribs, title, board, fences: sectorFences(), band: topBand() }
 }
 
 function Shell() {
+  const clad = useCladding()
   const g = useMemo(buildShell, [])
-  const { maps, color } = useConcrete()
+  const crest = useCrest()
+  const bandMap = useMemo(() => topBandTexture(crest), [crest])
+  const { maps } = useConcrete()
   return (
     <>
       {[g.wall, g.deck].map((geometry) => <mesh key={geometry.id} geometry={geometry} raycast={noRaycast} receiveShadow>
-        <meshStandardMaterial {...maps} color={color} roughness={0.96} side={2} />
+        <meshStandardMaterial {...maps} color="#f2ead8" emissive="#605a4d" roughness={0.96} side={2} {...clad({ bay: [4.65, 3.4], dark: [0], scan: 0, wear: 0.4 })} />
       </mesh>)}
-      <mesh geometry={g.canopy} raycast={noRaycast} castShadow receiveShadow>
-        <meshStandardMaterial color="#777974" roughness={0.86} side={2} />
+      <mesh geometry={g.canopy.under} raycast={noRaycast} castShadow receiveShadow>
+        <meshStandardMaterial color="#e9e8e1" emissive="#3a3c3e" roughness={0.8} side={2} />
       </mesh>
-      <Members matrices={g.piers}><meshStandardMaterial color="#777873" roughness={0.94} /></Members>
-      <Members matrices={g.stone}><meshStandardMaterial color="#a6a6a0" roughness={0.94} /></Members>
-      <Members matrices={g.trim}><meshStandardMaterial color="#beb8a9" roughness={0.91} /></Members>
-      <Members matrices={g.pale}><meshStandardMaterial color="#e4e4de" roughness={0.9} /></Members>
-      <Members matrices={g.floor}><meshStandardMaterial color="#c8c8c1" roughness={0.95} /></Members>
+      <mesh geometry={g.canopy.top} raycast={noRaycast} castShadow>
+        <meshStandardMaterial color="#c6c8c2" emissive="#26282a" roughness={0.8} side={2} />
+      </mesh>
+      <Members matrices={g.piers}><meshStandardMaterial color="#cbc6b8" emissive="#56524a" roughness={0.94} {...clad({ world: true, bay: [40, 2.4], dark: [0], lip: true, scan: 0.5, wear: 0.4 })} /></Members>
+      <Members matrices={g.stone} receiveShadow><meshStandardMaterial color="#e6ddc8" emissive="#645d4d" roughness={0.94} {...clad({ world: true, bay: [3.2, 1.6], dark: [0, 16.7], lip: true, scan: 0.3, wear: 0.4 })} /></Members>
+      <Members matrices={g.trim}><meshStandardMaterial color="#efe7d3" emissive="#686153" roughness={0.91} {...clad({ world: true, bay: [4.9, 40], lip: true, scan: 0.3, wear: 0.4 })} /></Members>
+      <Members matrices={g.pale}><meshStandardMaterial color="#ecece6" emissive="#38383a" roughness={0.9} {...clad({ world: true, bay: [2, 0.9], lip: true, scan: 0.4, wear: 0.4 })} /></Members>
+      <Members matrices={g.floor}><meshStandardMaterial color="#c8c8c1" roughness={0.95} {...clad({ world: true, bay: [2, 2], scan: 0.4 })} /></Members>
       <Members matrices={g.glass}><meshStandardMaterial color="#233943" roughness={0.22} metalness={0.55} emissive="#152125" /></Members>
       <Members matrices={g.openings}><meshStandardMaterial color="#272929" roughness={0.86} /></Members>
       <Members matrices={g.rail}><meshStandardMaterial color="#a3a99f" roughness={0.67} /></Members>
-      <Members matrices={g.ribs}><meshStandardMaterial color="#626a66" roughness={0.92} /></Members>
-      <Members matrices={g.skylines}><meshStandardMaterial color="#81847f" roughness={0.89} /></Members>
+      <Members matrices={g.ribs}><meshStandardMaterial color="#f1f0ea" emissive="#46484a" roughness={0.72} /></Members>
+      <Members matrices={g.fences}><meshStandardMaterial color="#eef0ec" emissive="#4a4d50" roughness={0.6} /></Members>
+      <mesh geometry={g.band} raycast={noRaycast}>
+        <meshBasicMaterial map={bandMap} color={[0.9, 0.9, 0.9]} side={2} />
+      </mesh>
+      <mesh position={[0, 22.2, 89.5]} rotation-y={Math.PI} raycast={noRaycast}>
+        <planeGeometry args={[40, 1.27]} />
+        <meshBasicMaterial map={g.board} side={2} />
+      </mesh>
       <Members matrices={g.lights}><meshBasicMaterial color="#cbd2c8" /></Members>
       <mesh position={[-1, 5.16, -95.49]} rotation-y={Math.PI} raycast={noRaycast}>
         <planeGeometry args={[62, 1.32]} />
@@ -218,28 +223,14 @@ function Towers() {
     <>
       <Members matrices={g.posts}><meshStandardMaterial color="#a6aca7" metalness={0.3} roughness={0.59} /></Members>
       <Members matrices={g.mounts}><meshStandardMaterial color="#525b57" roughness={0.82} /></Members>
-      <Members matrices={g.lamps} tube><meshBasicMaterial color={[3.15, 3.25, 3.45]} /></Members>
-      {SPOTS.map(([x, z], i) => <spotLight
-        key={x}
-        position={[x, 43, z]}
-        color="#f0f3ff"
-        intensity={i === 0 ? 1.8 : 1.45}
-        decay={0}
-        angle={0.86}
-        penumbra={0.8}
-        castShadow={i === 0}
-        shadow-mapSize={[2048, 2048]}
-        shadow-normalBias={0.055}
-        shadow-bias={-0.00015}
-        shadow-camera-near={20}
-        shadow-camera-far={260}
-      />)}
+      <LampBank matrices={g.lamps} mast tube />
+      <FloodRig positions={[0, 2, 1, 3].map((i) => [SPOTS[i][0], 43, SPOTS[i][1]])} />
     </>
   )
 }
 
 function WestBoard() {
-  const texture = useScoreScreen()
+  const texture = useScoreScreen(10, 5.7)
   const z = stadium.shape.b
   const x = -stadium.shape.a - stadium.shape.r0 - 35.6
   return (
@@ -263,7 +254,7 @@ function WestBoard() {
 export function NationalStadium() {
   return (
     <>
-      <Surroundings reach={FACADE + 3} />
+      <Surroundings reach={FACADE + 3} paved={14} />
       <NationalTrack />
       <Shell />
       <Towers />

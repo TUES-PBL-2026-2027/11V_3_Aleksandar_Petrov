@@ -3,6 +3,7 @@ import { DoubleSide } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { SLAVIA_MAST_HEIGHT, SLAVIA_MASTS } from '../demo/aleksandarShalamanov'
 import { noRaycast } from './band'
+import { meshTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
 import { BENCH_SIDE } from './layout'
 import { Members } from './Members'
@@ -32,6 +33,7 @@ function build() {
 export function SlaviaBowl() {
   const { bag, tower, wings, stand } = useMemo(build, [])
   const concrete = useConcrete()
+  const mesh = useMemo(meshTexture, [])
   const { seed, seconds } = useMatchClock()
   const [homeGoals, awayGoals] = scoreFromSeed(seed)
 
@@ -66,6 +68,7 @@ export function SlaviaBowl() {
     stand.concreteGeo?.dispose()
     stand.whiteWallGeo?.dispose()
     stand.embankment.dispose()
+    stand.fence.mesh.dispose()
   }, [stripTex, tower, wings, stand])
 
   return (
@@ -84,9 +87,21 @@ export function SlaviaBowl() {
       )}
       {stand.whiteWallGeo && (
         <mesh geometry={stand.whiteWallGeo} raycast={noRaycast} receiveShadow>
-          <meshStandardMaterial {...concrete.maps} color="#ece9e2" roughness={0.9} side={DoubleSide} />
+          <meshStandardMaterial color="#e6e1d2" emissive="#e6e1d2" emissiveIntensity={0.22} roughness={0.9} side={DoubleSide} />
         </mesh>
       )}
+      <mesh geometry={stand.fence.mesh} raycast={noRaycast}>
+        <meshStandardMaterial map={mesh} color="#4f8a62" emissive="#1d3a28" transparent opacity={0.6} depthWrite={false} side={DoubleSide} />
+      </mesh>
+      <Members matrices={stand.fence.green}>
+        <meshStandardMaterial color="#35684a" emissive="#35684a" emissiveIntensity={0.25} roughness={0.7} />
+      </Members>
+      <Members matrices={stand.fence.panels}>
+        <meshStandardMaterial color="#17191b" roughness={0.8} />
+      </Members>
+      <Members matrices={stand.nosings}>
+        <meshStandardMaterial color="#c9a63f" emissive="#c9a63f" emissiveIntensity={0.3} roughness={0.8} />
+      </Members>
       <mesh geometry={stand.embankment} raycast={noRaycast} receiveShadow>
         <meshStandardMaterial color="#46503d" emissive="#46503d" emissiveIntensity={0.15} roughness={0.92} side={DoubleSide} />
       </mesh>
@@ -125,7 +140,7 @@ export function SlaviaBowl() {
       )}
       {bag.plate.length > 0 && (
         <Members matrices={bag.plate}>
-          <meshStandardMaterial color="#85817b" roughness={0.88} metalness={0.18} />
+          <meshStandardMaterial color="#b9b7b2" roughness={0.9} />
         </Members>
       )}
 

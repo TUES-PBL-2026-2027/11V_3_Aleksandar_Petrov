@@ -1,6 +1,7 @@
 import { ClampToEdgeWrapping } from 'three'
 import { ROOF } from '../demo/beroe'
 import { paint } from './canvasTextures'
+import { fillFit, signFont } from './signFont'
 
 const ATLAS_W = 4096
 const ATLAS_ROWS = 8
@@ -24,10 +25,10 @@ export function atlasTexture(crest: HTMLImageElement | null) {
       g.translate(x, y)
       g.scale(sx, 1)
       g.fillStyle = fill
-      g.font = `800 ${size}px Arial, sans-serif`
+      g.font = signFont(800, size)
       g.textAlign = 'center'
       g.textBaseline = 'middle'
-      if (maxW) g.fillText(s, 0, 0, maxW)
+      if (maxW) fillFit(g, s, 0, 0, maxW)
       else g.fillText(s, 0, 0)
       g.restore()
     }
@@ -44,7 +45,7 @@ export function atlasTexture(crest: HTMLImageElement | null) {
       g.save()
       g.translate(frac * w, 66)
       g.scale(kx, 1)
-      g.font = '900 104px Arial, sans-serif'
+      g.font = signFont(900, 104)
       g.textAlign = 'center'
       g.textBaseline = 'middle'
       g.lineWidth = 7
@@ -99,8 +100,8 @@ export function atlasTexture(crest: HTMLImageElement | null) {
       g.fillRect(0, y, w, ROW_H)
       for (let k = 0; k < 4; k++) {
         const cx = (k + 0.5) * (w / 4)
-        text(label, cx + 40, y + 66, 56, fg, 780)
-        badge(cx - 390, y + 64, 92)
+        text(label, cx + 40, y + 66, 56, fg, 940, 0.84)
+        badge(cx - 390, y + 64, 92, 0.84)
       }
     })
 
@@ -166,15 +167,15 @@ export function entranceTexture(crest: HTMLImageElement | null) {
 
     // glowing green printed letters: "ЕДИН ГРАД ЕДИН ОТБОР"
     g.save()
-    g.font = '900 72px Arial, sans-serif'
+    g.font = signFont(900, 72)
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     g.shadowColor = '#28ff7c'
     g.shadowBlur = 28
     g.fillStyle = '#48ff92'
-    for (let i = 0; i < 3; i++) g.fillText('ЕДИН ГРАД ЕДИН ОТБОР', w / 2, h * 0.87, w - 70)
+    for (let i = 0; i < 3; i++) fillFit(g, 'ЕДИН ГРАД ЕДИН ОТБОР', w / 2, h * 0.87, w - 70)
     g.fillStyle = '#d4ffe6'
-    g.fillText('ЕДИН ГРАД ЕДИН ОТБОР', w / 2, h * 0.87, w - 70)
+    fillFit(g, 'ЕДИН ГРАД ЕДИН ОТБОР', w / 2, h * 0.87, w - 70)
     g.restore()
   })
   t.wrapS = t.wrapT = ClampToEdgeWrapping

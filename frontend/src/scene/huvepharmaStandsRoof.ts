@@ -1,5 +1,6 @@
 import { ROOF } from '../demo/huvepharmaArena'
-import { COLUMN, FALL, type Kit, type Parts, type Stand, axes, roofY } from './huvepharmaStandsKit'
+import { COLUMN, FALL, type Parts, type Stand, axes, roofY } from './huvepharmaStandsKit'
+import type { Kit } from './standKit'
 
 const OVERHANG = 0.7
 const FASCIA = { h: ROOF.top - ROOF.underside, panel: 1.7, joint: 0.03 }

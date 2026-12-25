@@ -1,4 +1,5 @@
 import { paint } from './canvasTextures'
+import { fillFit, signFont } from './signFont'
 
 const BLUE = '#1b4f9c'
 const LIGHT = '#6fb0dc'
@@ -24,8 +25,8 @@ export function boardTexture(crest: HTMLImageElement | null) {
     const panel = (name: Board, bg: string) => { g.fillStyle = bg; g.fillRect(...(RECTS[name] as [number, number, number, number])) }
     const text = (s: string, x: number, y: number, px: number, color: string, room: number) => {
       g.fillStyle = color
-      g.font = `800 ${px}px Arial, sans-serif`
-      g.fillText(s, x, y, room)
+      g.font = signFont(800, px)
+      fillFit(g, s, x, y, room)
     }
     const badge = (x: number, y: number, size: number) => { if (crest) g.drawImage(crest, x - size / 2, y - size / 2, size, size) }
     const wide: [Board, string, string, string][] = [['club', 'ЧЕРНОМОРЕЦ', BLUE, WHITE], ['town', 'БУРГАС', LIGHT, WHITE], ['year', '1919', WHITE, BLUE], ['ground', 'ЛАЗУР', BLUE, WHITE]]

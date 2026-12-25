@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useGLTF, useTexture } from '@react-three/drei'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { BufferGeometry, Color, ExtrudeGeometry, Float32BufferAttribute, InstancedMesh, Matrix4, Mesh, Object3D, Shape, SRGBColorSpace, type Texture, Vector2, Vector3 } from 'three'
 import { cornerStand } from '../demo/georgiAsparuhov'
 import { AISLE_HALF, pathPoint, rowDepth, rowHeight, slotLength } from '../stadium/geometry'
@@ -8,6 +9,8 @@ import { type Path, along, band, beamMatrix, boxMatrix, noRaycast, segPaths } fr
 import { meshTexture } from './canvasTextures'
 import { SEAT_MODEL } from './Bowl'
 import { useConcrete } from './concrete'
+import { SeatMaterial } from './SeatMaterial'
+import { seatLight } from './bowlLight'
 import { endCaps, blockGeometry, terraceDetails } from './extrude'
 import { BANK, CORNER, CREST, HOARDING, PLATEAU, profileY } from './gerenaSite'
 import { hoardingTexture } from './gerenaTextures'
@@ -22,25 +25,28 @@ const v = (x: number, y: number, z: number) => new Vector3(x, y, z)
 const polygon = (points: number[][]) => new Shape(points.map(([x, y]) => new Vector2(x, y)))
 const SEAT_WIDTH = 0.5
 
-const BASE = { width: 28, top: 3.3, depth: 5 }
-const BOARD = { width: 15.4, height: 8.6, frame: 0.7 }
+// the board hangs this high on the two legs of one big Л
+const LEGS = 3.6
+const BOARD = { width: 13.6, height: 9.4, frame: 0.7 }
+/** one leg, [x, y] on the -x side: it runs on behind the board */
+const LEG = [[-7.7, 0], [-4.9, 0], [-3.5, LEGS + 0.6], [-6.1, LEGS + 0.6]]
 const SIGN = [[-3.8, 0], [-0.44, 0], [0.37, 1.6], [1.1, 0], [4, 0], [2.07, 4.6], [-3.65, 4.6]]
-const sign = (grow: number, depth: number, z: number) => {
-  const [cx, cy] = [0.1, 2.3]
-  const s = polygon(SIGN.map(([x, y]) => [cx + (x - cx) * grow, cy + (y - cy) * grow]))
+const grown = (points: number[][], grow: number, depth: number, z: number) => {
+  const [cx, cy] = [0, 1].map((k) => points.reduce((sum, p) => sum + p[k], 0) / points.length)
+  const s = polygon(points.map(([x, y]) => [cx + (x - cx) * grow, cy + (y - cy) * grow]))
   return new ExtrudeGeometry(s, { depth, bevelEnabled: false }).translate(0, 0, z)
 }
 
 function Scoreboard() {
-  const screen = useScoreScreen()
+  const screen = useScoreScreen(BOARD.width - 2 * BOARD.frame, BOARD.height - 2 * BOARD.frame)
   const g = useMemo(() => {
-    const y0 = BASE.top + 0.15
+    const y0 = LEGS
     const top = y0 + BOARD.height
-    const base = new ExtrudeGeometry(polygon([[-14, 0], [14, 0], [11, BASE.top], [-11, BASE.top]]), { depth: BASE.depth, bevelEnabled: false }).translate(0, 0, -BASE.depth / 2)
+    const legs = [1, -1].map((s) => LEG.map(([x, y]) => [s * x, y]))
     const f = BOARD.frame
     return {
-      base,
-      lip: [boxMatrix(0, BASE.top + 0.075, 0, 0, BASE.width - 4, 0.15, BASE.depth + 0.4)],
+      legs: mergeGeometries(legs.map((leg) => grown(leg, 0.86, 1.2, -0.6))),
+      legOutline: mergeGeometries(legs.map((leg) => grown(leg, 1, 1, -0.55))),
       casing: [boxMatrix(0, y0 + BOARD.height / 2, -0.3, 0, BOARD.width, BOARD.height, 1.4)],
       rails: [
         boxMatrix(0, top - f / 2, 0.55, 0, BOARD.width, f, 0.3),
@@ -48,8 +54,8 @@ function Scoreboard() {
         ...[-1, 1].map((s) => boxMatrix(s * (BOARD.width / 2 - f / 2), y0 + BOARD.height / 2, 0.55, 0, f, BOARD.height, 0.3)),
         boxMatrix(2.4, top + 6.2, -0.1, 0, 0.06, 3.4, 0.06),
       ],
-      white: sign(0.88, 0.7, -0.2),
-      outline: sign(1, 0.8, -0.5),
+      white: grown(SIGN, 0.88, 0.7, -0.2),
+      outline: grown(SIGN, 1, 0.8, -0.5),
       y0,
       top,
     }
@@ -71,8 +77,8 @@ function Scoreboard() {
   }, [])
   return <>
     <group position={[FRONT + (PLATEAU.from + PLATEAU.to) / 2 + 0.2, PLATEAU.y, 0]} rotation-y={-Math.PI / 2}>
-      <mesh geometry={g.base} raycast={noRaycast}><meshStandardMaterial color="#d7d9d6" roughness={0.9} /></mesh>
-      <Members matrices={g.lip}><meshStandardMaterial color="#e2e4e1" roughness={0.9} /></Members>
+      <mesh geometry={g.legs} raycast={noRaycast}><meshStandardMaterial color="#e9ecef" emissive="#2a2f36" roughness={0.8} /></mesh>
+      <mesh geometry={g.legOutline} raycast={noRaycast}><meshStandardMaterial color="#1b4c9c" emissive="#07204c" /></mesh>
       <Members matrices={g.casing}><meshStandardMaterial color="#12306e" emissive="#07204c" /></Members>
       <Members matrices={g.rails}><meshStandardMaterial color="#1b4c9c" emissive="#07204c" /></Members>
       <mesh geometry={g.outline} position-y={g.top} raycast={noRaycast}><meshStandardMaterial color="#1b4c9c" emissive="#07204c" /></mesh>
@@ -182,7 +188,7 @@ export function CornerStand() {
           o.rotation.set(0, Math.atan2(-p.nx, -p.nz), 0)
           o.updateMatrix()
           matrices.push(o.matrix.clone())
-          colours.push(shades[matrices.length % shades.length])
+          colours.push(shades[matrices.length % shades.length].clone().multiplyScalar(seatLight(p.x, o.position.y, p.z)))
         }
       }
     }
@@ -202,7 +208,7 @@ export function CornerStand() {
     return {
       matrices,
       colours,
-      concrete: blockGeometry(shape, t, 'NE', CORNER.s0, CORNER.s1),
+      concrete: blockGeometry(shape, t, 'NE', CORNER.s0, CORNER.s1, null, false, () => true),
       caps: endCaps(shape, [CORNER.s0, CORNER.s1].map((s) => ({ tier: t, slot: 'NE' as const, s }))),
       details: terraceDetails(shape, parts, () => null, true),
       fence: band([{ paths: fence, y: t.h0 }, { paths: fence, y: t.h0 + 2.4 }]),
@@ -221,19 +227,19 @@ export function CornerStand() {
     m.computeBoundingSphere()
   }, [g])
   return <>
-    <mesh geometry={g.concrete} raycast={noRaycast} receiveShadow><meshLambertMaterial {...concrete.maps} color={concrete.color} side={2} /></mesh>
-    <mesh geometry={g.caps} raycast={noRaycast}><meshLambertMaterial {...concrete.maps} color={concrete.color} side={2} /></mesh>
-    <mesh geometry={g.details.steps} raycast={noRaycast}><meshLambertMaterial {...concrete.maps} color={concrete.color} side={2} /></mesh>
-    <mesh geometry={g.details.edges} raycast={noRaycast}><meshLambertMaterial color={look.aisle('N')} side={2} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></mesh>
-    <mesh geometry={g.details.panels} raycast={noRaycast}><meshStandardMaterial color={look.club} roughness={0.69} side={2} /></mesh>
+    <mesh geometry={g.concrete} raycast={noRaycast} receiveShadow><meshLambertMaterial {...concrete.maps} color={concrete.color} vertexColors side={2} /></mesh>
+    <mesh geometry={g.caps} raycast={noRaycast}><meshLambertMaterial {...concrete.maps} color={concrete.color} vertexColors side={2} /></mesh>
+    <mesh geometry={g.details.steps} raycast={noRaycast}><meshLambertMaterial {...concrete.maps} color={concrete.color} vertexColors side={2} /></mesh>
+    <mesh geometry={g.details.edges} raycast={noRaycast}><meshLambertMaterial color={look.aisle('N')} vertexColors side={2} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></mesh>
+    <mesh geometry={g.details.panels} raycast={noRaycast}><meshStandardMaterial color={look.club} vertexColors roughness={0.69} side={2} /></mesh>
     <mesh geometry={g.details.trim} raycast={noRaycast}><meshStandardMaterial color="#89939e" metalness={0.35} side={2} /></mesh>
     <mesh geometry={g.fence} raycast={noRaycast}>
       <meshStandardMaterial map={meshMap} color="#b9c0c8" metalness={0.5} roughness={0.5} alphaToCoverage side={2} />
     </mesh>
     <Members matrices={g.steel}><meshStandardMaterial color="#b6bdc5" metalness={0.15} roughness={0.5} /></Members>
     <Members matrices={g.yellow}><meshStandardMaterial color={look.aisle('N')} roughness={0.55} /></Members>
-    <instancedMesh ref={seatsRef} args={[chair, undefined, g.matrices.length]} raycast={noRaycast}>
-      <meshStandardMaterial vertexColors roughness={0.52} envMapIntensity={3.5} side={2} />
+    <instancedMesh ref={seatsRef} args={[chair, undefined, g.matrices.length]} raycast={noRaycast} receiveShadow>
+      <SeatMaterial />
     </instancedMesh>
   </>
 }

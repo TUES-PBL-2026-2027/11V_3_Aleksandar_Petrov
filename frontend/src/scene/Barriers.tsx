@@ -36,7 +36,10 @@ function aisles() {
       const s = wraps ? 0 : edge
       const key = `${b.tier}|${slot}|${s.toFixed(4)}`
       const vomitory = b.vomitory === 'middle' ? edge === middle : edge === b.s0 ? b.vomitory : b.edges?.[1] === 'portal'
-      found.set(key, { profile: b.profile, slot, s, vomitory: vomitory || (found.get(key)?.vomitory ?? false), inset: b.inset?.at === edge ? { ...b.inset, side: edge === b.s0 ? 1 : -1 } : found.get(key)?.inset })
+      // the stair ends with the concrete where the highest rows are left out
+      const cut = b.cutouts?.find((c) => c.top && (c.s0 === edge || c.s1 === edge))
+      const profile = cut ? { ...b.profile, rows: b.profile.rows - cut.rows } : b.profile
+      found.set(key, { profile, slot, s, vomitory: vomitory || (found.get(key)?.vomitory ?? false), inset: b.inset?.at === edge ? { ...b.inset, side: edge === b.s0 ? 1 : -1 } : found.get(key)?.inset })
     }
   }
   return [...found.values()]
@@ -211,7 +214,7 @@ export function Barriers() {
           : <meshStandardMaterial color="#a9d2dc" roughness={0.08} metalness={0.2} transparent opacity={0.1} depthWrite={false} side={2} />}
       </mesh>}
       {nationalStadium && <Members matrices={pickets}><meshStandardMaterial color="#303837" roughness={0.69} /></Members>}
-      {nationalStadium && <Members matrices={pale}><meshStandardMaterial color="#e4e6e2" roughness={0.5} metalness={0.2} /></Members>}
+      {nationalStadium && <Members matrices={pale}><meshStandardMaterial color="#262e2c" roughness={0.6} metalness={0.2} /></Members>}
       <Members matrices={trim}>
         <meshStandardMaterial color={nationalStadium ? "#414c50" : "#a8b8c2"} emissive={nationalStadium ? "#20282c" : "#404c57"} roughness={0.38} metalness={0.25} />
       </Members>

@@ -1,12 +1,13 @@
 import { RepeatWrapping } from 'three'
 import { paint } from './canvasTextures'
+import { fillFit, panelUv, signFont } from './signFont'
 
 const BLUE = '#1f5fc4'
 const DARK = '#1b2f66'
 const WHITE = '#edf0f4'
 
 const W = 1024
-const H = 1024
+const H = 1450
 
 /** pixel rectangles of the club panel atlas: low front-fence boards and tall rear-stand boards */
 const RECTS = {
@@ -20,16 +21,18 @@ const RECTS = {
   tall1: [512, 490, 512, 260],
   tall2: [0, 758, 512, 260],
   tall3: [512, 758, 512, 260],
+  // for boards too short for a word beside the crest
+  lowCrest: [0, 1024, 340, 160],
+  lowYear: [340, 1024, 340, 160],
+  tallCrest: [0, 1188, 340, 260],
+  tallYear: [340, 1188, 340, 260],
 } as const
 
 export type PanelKey = keyof typeof RECTS
-export const LOW_PANELS: PanelKey[] = ['low0', 'low1', 'low2', 'low3', 'low4', 'low5']
-export const TALL_PANELS: PanelKey[] = ['tall0', 'tall1', 'tall2', 'tall3']
-
-export const uvOf = (name: PanelKey): [number, number, number, number] => {
-  const [x, y, w, h] = RECTS[name]
-  return [x / W, 1 - (y + h) / H, (x + w) / W, 1 - y / H]
-}
+const SHEET = { w: W, h: H, rects: RECTS }
+/** the picture of the `i`th board; `board` is its width / height */
+export const lowUv = (i: number, board: number) => panelUv(SHEET, ['low0', 'low1', 'low2', 'low3', 'low4', 'low5'], ['lowCrest', 'lowYear'], i, board)
+export const tallUv = (i: number, board: number) => panelUv(SHEET, ['tall0', 'tall1', 'tall2', 'tall3'], ['tallCrest', 'tallYear'], i, board)
 
 export function boardTexture(crest: HTMLImageElement | null) {
   return paint(W, H, (g) => {
@@ -45,8 +48,8 @@ export function boardTexture(crest: HTMLImageElement | null) {
     }
     const text = (s: string, x: number, y: number, px: number, color: string, room: number) => {
       g.fillStyle = color
-      g.font = `800 ${px}px Arial, sans-serif`
-      g.fillText(s, x, y, room)
+      g.font = signFont(800, px)
+      fillFit(g, s, x, y, room)
     }
     const badge = (x: number, y: number, size: number) => {
       if (crest) g.drawImage(crest, x - size / 2, y - size / 2, size, size)
@@ -63,11 +66,8 @@ export function boardTexture(crest: HTMLImageElement | null) {
     for (const [key, label, bg, fg, showCrest] of lows) {
       const [x, y, w, h] = RECTS[key]
       fill(key, bg)
-      text(label, x + w / 2, y + h / 2 + 3, label.length > 8 ? 58 : 78, fg, showCrest ? w - 180 : w - 40)
-      if (showCrest) {
-        badge(x + 62, y + h / 2, 102)
-        badge(x + w - 62, y + h / 2, 102)
-      }
+      text(label, x + w / 2 + (showCrest ? 56 : 0), y + h / 2 + 3, label.length > 8 ? 58 : 78, fg, showCrest ? 270 : 390)
+      if (showCrest) badge(x + 108, y + h / 2, 108)
     }
 
     const talls: [PanelKey, string, string, string, string][] = [
@@ -79,9 +79,20 @@ export function boardTexture(crest: HTMLImageElement | null) {
     for (const [key, top, sub, bg, fg] of talls) {
       const [x, y, w, h] = RECTS[key]
       fill(key, bg)
-      text(top, x + w / 2 + 58, y + h * 0.37, 72, fg, w - 196)
-      text(sub, x + w / 2 + 58, y + h * 0.72, 56, fg, w - 196)
-      badge(x + 82, y + h / 2, 126)
+      text(top, x + w / 2 + 66, y + h * 0.37, 72, fg, 226)
+      text(sub, x + w / 2 + 66, y + h * 0.72, 56, fg, 226)
+      badge(x + 138, y + h / 2, 126)
+    }
+
+    for (const [key, size] of [['lowCrest', 116], ['tallCrest', 190]] as const) {
+      const [x, y, w, h] = RECTS[key]
+      fill(key, WHITE)
+      badge(x + w / 2, y + h / 2, size)
+    }
+    for (const [key, px] of [['lowYear', 64], ['tallYear', 68]] as const) {
+      const [x, y, w, h] = RECTS[key]
+      fill(key, DARK)
+      text('1949', x + w / 2, y + h / 2 + 3, px, WHITE, 200)
     }
   })
 }

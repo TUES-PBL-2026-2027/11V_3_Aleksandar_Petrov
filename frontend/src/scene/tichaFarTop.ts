@@ -4,6 +4,7 @@ import type { SlotId } from '../stadium/types'
 import { band, type Path } from './band'
 import { paint } from './canvasTextures'
 import { type Bag, FOOT, type Name, type V, localBasis, railing, uprightCard } from './tichaFarKit'
+import { signFont } from './signFont'
 
 const { shape } = ticha
 const FRONT = tierFront(farTerrace)
@@ -16,17 +17,17 @@ const BANK = 6
 
 /** canvas texture for the low white "1913" board before the halfway camera cabin */
 export function board1913Texture() {
-  return paint(512, 128, (g) => {
+  return paint(632, 128, (g) => {
     g.fillStyle = '#eceee9'
-    g.fillRect(0, 0, 512, 128)
+    g.fillRect(0, 0, 632, 128)
     g.strokeStyle = '#12814f'
     g.lineWidth = 10
-    g.strokeRect(5, 5, 502, 118)
+    g.strokeRect(5, 5, 622, 118)
     g.fillStyle = '#12814f'
-    g.font = '800 84px Arial, sans-serif'
+    g.font = signFont(800, 84)
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.fillText('1913', 256, 68)
+    g.fillText('1913', 316, 68)
   })
 }
 

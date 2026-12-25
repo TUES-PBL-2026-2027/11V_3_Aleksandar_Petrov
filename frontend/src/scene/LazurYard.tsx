@@ -43,7 +43,7 @@ function build() {
 export function LazurYard() {
   const { pieces, painted, flat } = useMemo(build, [])
   const crest = useCrest()
-  const screen = useScoreScreen()
+  const screen = useScoreScreen(6.9, 4.9)
   const boards = useMemo(() => boardTexture(crest), [crest])
   const tex = useMemo(() => ({
     fence: fenceTexture(),

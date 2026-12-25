@@ -3,7 +3,7 @@ import { type BufferGeometry, DoubleSide } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { noRaycast } from './band'
 import { buildCurveStand } from './bistritsaFarCurve'
-import { buildEneSide } from './bistritsaFarEne'
+import { buildEneSide, ENE_SCREEN } from './bistritsaFarEne'
 import { FLAT_MATS, MESH_MATS, farBag } from './bistritsaFarKit'
 import { buildNnwEnd } from './bistritsaFarNnw'
 import { buildMastHeads, buildSseEnd } from './bistritsaFarSse'
@@ -56,7 +56,7 @@ function build() {
 export function BistritsaFar() {
   const g = useMemo(build, [])
   const crest = useCrest()
-  const scoreMap = useScoreScreen()
+  const scoreMap = useScoreScreen(...ENE_SCREEN)
   const concrete = useConcrete()
 
   const meshMap = useMemo(() => meshTexture([0.22, 0.22]), [])

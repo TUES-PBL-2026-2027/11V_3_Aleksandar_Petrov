@@ -63,8 +63,12 @@ export function buildTrack(bag: Bag, boards: Sheet) {
 
   // grass to 25 m past the wall, with the asphalt yard round the hall and the south end
   bag.flat('land|#4f6238', [[-122, -131], [122, -131], [122, 78], [-122, 78]], -0.03, lawn)
-  const skirt: P[] = [[-122, -131], [122, -131], [122, 78], [-122, 78], [-122, -131]]
-  for (let i = 1; i < skirt.length; i++) face(bag, 'land|#4f6238', skirt[i - 1], skirt[i], -0.65, -0.03)
+  const corners: P[] = [[-122, -131], [122, -131], [122, 78], [-122, 78]]
+  corners.forEach((c, i) => {
+    const d = corners[(i + 1) % 4]
+    const out = ([x, z]: P): [number, number, number] => [x + Math.sign(x) * 20, -0.62, z + Math.sign(z) * 20]
+    bag.quad('land|#4f6238', [c[0], -0.03, c[1]], [d[0], -0.03, d[1]], out(d), out(c))
+  })
   bag.flat('land|#54555a', [[-92, -105], [40, -105], [40, -62.8], [-64, -62.8], [-64, -30], [-91, -30], [-92, -72]], -0.015)
   bag.flat('land|#77736a', [[87, -40], [95, -40], [95, -16], [87, -16]], -0.012)
 }

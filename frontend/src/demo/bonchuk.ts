@@ -21,7 +21,7 @@ const main: TierProfile = { d0: 1, apron: 0.6, h0: 0.75, fascia: 0.75, rows: 9, 
 const side: TierProfile = { d0: 0.9, apron: 0.6, h0: 1, fascia: 1, rows: 10, rowDepth: 0.86, rise: 0.3, aisle: 0.7, openBack: true }
 const bare: TierProfile = { ...side, rows: 12 }
 /** opposite, the rows start behind a walk 3.6 m wide */
-const far: TierProfile = { d0: 4.4, apron: 0.8, h0: 1.9, fascia: 0.9, rows: 13, rowDepth: 0.86, rise: 0.33, aisle: 0.8, aislePaint: YELLOW, openBack: true }
+const far: TierProfile = { d0: 4.4, apron: 0.8, h0: 1.9, fascia: 0.9, rows: 13, rowDepth: 0.86, rise: 0.33, aisle: 0.8, aislePaint: YELLOW, openBack: true, stagger: true }
 const long: TierProfile = { ...far, seat: 0.7 }
 const steps: TierProfile = { ...far, aislePaint: undefined }
 const deep: TierProfile = { ...steps, rows: 17, rise: 0.26 }
@@ -47,9 +47,9 @@ const lawn = [LAWN.right, LAWN.left].flatMap((x, side) => Array.from({ length: 3
   return [x + LAWN.r * Math.cos(t), LAWN.z + LAWN.r * Math.sin(t)]
 }))
 
-const RED = 0xd3182c
+const RED = 0xe2162a
 const WHITE = 0xeff1f1
-const BLUE = 0x1f3a9c
+const BLUE = 0x212a78
 const worn = (colour: number, rand: () => number) => {
   const f = 0.93 + rand() * 0.1
   return [16, 8, 0].reduce((c, bit) => c | Math.min(255, Math.round((colour >> bit & 255) * f)) << bit, 0)

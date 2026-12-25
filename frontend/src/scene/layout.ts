@@ -100,13 +100,13 @@ export const trackCut = cutBlock && {
 }
 export const serviceWidth = 14
 export const serviceDepth = 12
-export const frontRecesses: Cut[] = nationalStadium ? [
+export const frontRecesses: Cut[] = custom.frontRecesses ?? (nationalStadium ? [
   { slot: 'S', s: 0.5, width: serviceWidth },
   ...(trackCut ? [{
     slot: trackCut.slot, s: (trackCut.s0 + trackCut.s1) / 2,
     width: (trackCut.s1 - trackCut.s0) * slotLength(shape, trackCut.slot, -0.3),
   }] : []),
-] : []
+] : [])
 export const GOAL_GAPS: Cut[] = (['E', 'W'] as const).map((slot) => ({ slot, s: 0.5, width: 16 }))
 
 /** the front of a stand as a frame: x runs along the wall, z from the wall face towards the pitch */
@@ -216,11 +216,4 @@ export const facadeD = (y: number) => {
 }
 /** how far out the pillow reaches at its widest */
 export const FACADE_REACH = Math.max(...Array.from({ length: 41 }, (_, i) => facadeD(SKIN.ground + ((SKIN.top - SKIN.ground) * i) / 40)))
-/** the glazed lobby on the main entrance side: width of the bay and the part of the slot it spans */
-export const LOBBY = mainSlot && (() => {
-  const width = Math.min(44, slotLength(shape, mainSlot, SKIN.glass) * 0.45)
-  const half = width / 2 / slotLength(shape, mainSlot, SKIN.glass)
-  return { slot: mainSlot, width, s0: 0.5 - half, s1: 0.5 + half, front: SKIN.glass + SKIN.porch }
-})()
-
 export const awayBlocks = blocks.filter((b) => custom.awayBlocks ? custom.awayBlocks.includes(b.id) : b.standId === 'B' && (b.label === '6' || b.label === '7'))

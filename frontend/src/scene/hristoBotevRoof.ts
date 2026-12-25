@@ -2,6 +2,7 @@ import { Matrix4, Vector3 } from 'three'
 import { SLOTS, pathPoint, slotLength, tierTop } from '../stadium/geometry'
 import type { SlotId } from '../stadium/types'
 import { stadium } from '../store'
+import { standLit } from './architecture'
 import { band, segPaths, whole } from './band'
 import { ringGeometry } from './extrude'
 import { LIP_DROP, OUTER_D, bayCount, beam } from './hristoBotevShared'
@@ -48,12 +49,12 @@ function buildRoofSkin() {
   const deck = band([{ paths: at(inner), y: deckTop(inner) }, ...lipRows])
 
   // light silver-grey ribbed underside closing cleanly back to the outer lip
-  const underside = band([
+  const underside = standLit(band([
     { paths: at(outer + LIP_OUT), y: hOuter - LIP_DROP },
     { paths: at(OUTER_D), y: hOuter - LIP_DROP },
     { paths: at(OUTER_D), y: deckUnderside(OUTER_D) },
     { paths: at(inner), y: deckUnderside(inner) },
-  ])
+  ]))
 
   // bright yellow inner fascia ring around the oculus
   const fascia = ringGeometry(shape, [

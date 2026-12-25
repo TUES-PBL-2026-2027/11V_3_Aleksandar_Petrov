@@ -66,7 +66,8 @@ function terraceParts(block: Block): Part[] {
   if (profile.portal) return portalParts(block)
   // an inset edge has its own stair, drawn once along the diagonal
   const whole = { ...block, hole: tunnelHole(block), inset: undefined, bare: false, originalEdges: [s0, s1].filter((s) => s !== inset?.at) }
-  const raise = ({ s0, s1, rows, open }: Cutout) => {
+  const raise = ({ s0, s1, rows, open, top }: Cutout) => {
+    if (top) return { ...whole, s0, s1, profile: { ...profile, rows: profile.rows - rows } }
     const h0 = rowHeight(profile, rows)
     return {
       ...whole, s0, s1, hole: open ? { s0, s1, top: h0 } : null, bare: !!block.cutouts,

@@ -3,6 +3,7 @@ import { rng } from '../rng'
 import { stadium } from '../store'
 import { paint } from './canvasTextures'
 import { AREA, SURROUND } from './grass'
+import { fillFit, signFont } from './signFont'
 
 const { a, b } = stadium.shape
 const BOARD_GREEN = '#0e4a2f'
@@ -68,6 +69,10 @@ export function floorTexture() {
     // behind G: paving along the foot of the stand and under the gates
     fill('#6f716d', 77.5, -38, 85, 40)
     for (const z of [-33, 0]) fill(paving, 94.5, z - 3, 99.5, z + 3)
+    // expansion joints behind G and a drain along the foot of the concrete strip
+    for (let z = -38; z <= 40; z += 4) line('rgba(28,28,26,0.55)', 0.12, [[77.5, z], [85, z]])
+    line('rgba(28,28,26,0.55)', 0.12, [[81.25, -38], [81.25, 40]])
+    line('rgba(20,20,20,0.7)', 0.3, [[57.9, -frontA], [57.9, b]])
     g.setTransform(1, 0, 0, 1, 0, 0)
 
     // fine grain only, and the edge thinning out into the plain grass
@@ -101,8 +106,8 @@ const word = (g: CanvasRenderingContext2D, text: string, x: number, y: number, s
   g.fillStyle = '#f4f6f4'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = `800 ${size}px Arial, sans-serif`
-  g.fillText(text, x, y, room)
+  g.font = signFont(800, size)
+  fillFit(g, text, x, y, room)
 }
 
 /** one repeat of the wall banners */

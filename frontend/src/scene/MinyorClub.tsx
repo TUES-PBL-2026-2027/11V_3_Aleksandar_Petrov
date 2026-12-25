@@ -12,8 +12,8 @@ import { useCrest } from './useCrest'
 // name, colour, own glow
 const FLAT: [name: string, color: string, glow: number][] = [
   ['kerb', '#cfc9ba', 0.05], ['mat', '#2f6b3a', 0.05], ['yellow', '#f2bf12', 0.18], ['black', '#1d1d20', 0.04], ['white', '#d8d5cc', 0.1],
-  ['concrete', '#a5a19a', 0.05], ['steel', '#77797b', 0.05], ['roof', '#55585d', 0.08], ['eave', '#9c7a72', 0.12], ['soffit', '#6d625e', 0.1],
-  ['fascia', '#d5d3cb', 0.14], ['glass', '#202c36', 0.1], ['lit', '#d9a860', 0.55], ['door', '#4a3b30', 0.08],
+  ['concrete', '#a5a19a', 0.05], ['steel', '#77797b', 0.05], ['roof', '#55585d', 0.08], ['eave', '#e0ad14', 0.14], ['soffit', '#6d625e', 0.1],
+  ['fascia', '#d5d3cb', 0.14], ['edge', '#f2bf12', 0.18], ['glass', '#202c36', 0.1], ['lit', '#d9a860', 0.55], ['door', '#4a3b30', 0.08],
 ]
 
 function build() {
@@ -73,7 +73,7 @@ export function MinyorClub() {
       <meshStandardMaterial map={tex.mesh} color="#565a56" transparent alphaTest={0.05} depthWrite={false} side={DoubleSide} />
     </Solid>
     <Solid pieces={pieces.ground.skin}>
-      <meshStandardMaterial color="#1d1d20" roughness={0.6} side={DoubleSide} />
+      <meshStandardMaterial color="#f2bf12" emissive="#f2bf12" emissiveIntensity={0.12} roughness={0.6} side={DoubleSide} />
     </Solid>
     {banners(pieces.ground)}
     <group position={HOUSE.at} rotation-y={HOUSE.turn}>

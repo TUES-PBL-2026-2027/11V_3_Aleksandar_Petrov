@@ -55,7 +55,7 @@ function lowSide(bag: ClubBag) {
     bag.card('board', [px, FRONT_H + 1.9, 54.93], 9.8, 2.35, Math.PI, uvOf(name))
   }
   // side club panel facing east toward the small green stand (br-DSC07958.jpg) & west door/trim
-  bag.card('board', [18.08, FRONT_H + 1.9, 57.6], 4.8, 2.35, Math.PI / 2, uvOf('annexA'))
+  bag.card('board', [18.08, FRONT_H + 1.9, 57.6], 2.8, 2.35, Math.PI / 2, uvOf('boardLeft'))
   bag.box('dark', [-25.05, FRONT_H + 1.1, 57.2], 0.08, 2.1, 1.3)
   bag.box('glass', [-25.05, FRONT_H + 2.1, 59.8], 0.08, 1.0, 2.2)
 

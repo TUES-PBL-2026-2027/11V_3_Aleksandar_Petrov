@@ -34,7 +34,7 @@ export function lovechTexture(crest: HTMLImageElement | null) {
       ['p0', 'ФК ЛОВЕЧ', NAVY, WHITE, true], ['p1', 'ЛОВЧАЛИИ', ORANGE, WHITE], ['p2', 'ГРАДСКИ СТАДИОН', WHITE, NAVY],
       ['p3', 'ЛОВЕЧ 1921', VIOLET, WHITE, true], ['p4', 'ФК ЛОВЕЧ 1921', WHITE, VIOLET, true], ['p5', 'ЛОВЕЧ', GREEN, WHITE, true],
       ['f0', 'ЛОВЕЧ', GREEN, '#e9e24a', true], ['f1', '1921', '#e9e24a', GREEN, true],
-      ['secB', 'СЕКТОР Б', '#14151a', WHITE], ['secG', 'СЕКТОР Г', '#14151a', WHITE], ['club', 'ФК ЛОВЕЧ', '#8b8f96', ORANGE, true],
+      ['secB', 'СЕКТОР Б', '#14151a', WHITE], ['secG', 'СЕКТОР Г', '#14151a', WHITE], ['club', 'ФК ЛОВЕЧ', '#e9eae8', ORANGE, true],
     ]
     for (const [key, label, bg, fg, badge] of items) {
       const [x, y, w, h] = RECTS[key]

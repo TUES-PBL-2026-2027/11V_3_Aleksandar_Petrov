@@ -1,5 +1,6 @@
 import { rng } from '../rng'
 import { paint } from './canvasTextures'
+import { fillFit, signFont } from './signFont'
 
 const GREEN = '#12804a'
 const DEEP = '#0b5a34'
@@ -39,8 +40,8 @@ export function boardTexture(crest: HTMLImageElement | null) {
     }
     const text = (s: string, x: number, y: number, px: number, color: string, room: number) => {
       g.fillStyle = color
-      g.font = `900 ${px}px Arial, sans-serif`
-      g.fillText(s, x, y, room)
+      g.font = signFont(900, px)
+      fillFit(g, s, x, y, room)
     }
     const badge = (x: number, y: number, size: number, alpha = 1) => {
       if (!crest) return
@@ -64,7 +65,7 @@ export function boardTexture(crest: HTMLImageElement | null) {
       fill(name, bg)
       g.fillStyle = bg === GREEN ? WHITE : GREEN
       g.fillRect(x, y + h - 14, w, 14)
-      text(s, x + w / 2, y + h * 0.49, 108, fg, w - 260)
+      text(s, x + w / 2, y + h * 0.49, 108, fg, w - 350)
       badge(x + 88, y + h * 0.48, 128)
       badge(x + w - 88, y + h * 0.48, 128)
     }

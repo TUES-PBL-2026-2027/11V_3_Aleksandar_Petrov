@@ -4,7 +4,7 @@ import { rng } from '../rng'
 import { rowDepth, rowHeight, slotAt, tierBack, tierFront, tierTop } from '../stadium/geometry'
 import type { Deck } from '../stadium/build'
 import type { SlotId } from '../stadium/types'
-import { ART, artUv, muralUv, TEXT_UV } from './minyorStandsArt'
+import { ART, artUv, BIG_FILL, muralUv, TEXT_UV } from './minyorStandsArt'
 import { at, GROUND, length, Pile, stations } from './minyorStandsKit'
 
 import { backProfile, FAR, kindAt, type Kind, north, NOTCH, RING, type Run, sections, shape, STAIRS, tierAt, TERRACE, tiers, TOP, UPPER_TIER } from './minyorStandsBack'
@@ -98,6 +98,12 @@ export function buildMinyorStands() {
     const open = slot === 'S' ? gates : []
     const edges = [s0, ...open.flatMap((s) => [s - half, s + half]).sort((a, b) => a - b), s1]
     for (let i = 0; i < edges.length; i += 2) cloth.strip(slot, edges[i], edges[i + 1], 0.07, h + 0.03, h + 1.3, artUv(ART.banner, 0, Math.min(1, (edges[i + 1] - edges[i]) * length(slot) / 30)))
+    // the pitch side of the cloth carries panels
+    for (let i = 0; i < edges.length; i += 2) {
+      const [from, to] = [edges[i], edges[i + 1]]
+      const count = Math.max(1, Math.round((to - from) * length(slot) / 5.2))
+      for (let k = 0; k < count; k++) art.strip(slot, from + (to - from) * k / count, from + (to - from) * (k + 1) / count, 0.05, h + 0.03, h + 1.3, artUv(ART.low, (k % 4) / 4, (k % 4 + 1) / 4))
+    }
     grid.strip(slot, s0, s1, 0.02, h, h + 2)
     for (const y of [0.05, 1.35, 1.98]) solid.rail(slot, s0, s1, 0.02, h + y, 0.045, GREEN)
     for (const s of stations(slot, s0, s1, 3)) solid.beam(at(slot, s, 0.02, h), at(slot, s, 0.021, h + 2.05), 0.09, 0.09, GREEN)
@@ -126,7 +132,7 @@ export function buildMinyorStands() {
   const murals: [SlotId, number, number, number, number, number][] = [['W', 0.6815, 1, 0, 0, 0.1644], ['NW', 0, 0.2403, 0, 0.1644, 1], ['NW', 0.2403, 0.528, 1, 0, 1], ['NW', 0.528, 0.8156, 2, 0, 1]]
   for (const [slot, a, b, row, u0, u1] of murals) graffiti.strip(slot, a, b, face, wallY, wallY + 3.12, muralUv(row, u0, u1))
   const runs = [[-40, NOTCH[0] - 0.8], [STAIRS[0][1] + 0.5, STAIRS[1][0] - 0.5], [NOTCH[1] + 0.8, 40]]
-  runs.forEach(([a, b], i) => art.strip('N', north(a), north(b), face, wallY + 0.4, wallY + 2.6, artUv(ART.big[i])))
+  runs.forEach(([a, b], i) => art.strip('N', north(a), north(b), face, wallY + 0.4, wallY + 2.6, artUv(ART.big[i], 0, BIG_FILL[i])))
 
   // the fence along the crest: pale slabs, corrugated sheets on a low wall behind the small terrace
   const slabs = (slot: SlotId, s0: number, s1: number, kind: Kind) => {

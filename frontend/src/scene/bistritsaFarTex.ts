@@ -1,12 +1,13 @@
 import { CanvasTexture, ClampToEdgeWrapping, RepeatWrapping, SRGBColorSpace } from 'three'
 import { paint } from './canvasTextures'
+import { fillFit, signFont } from './signFont'
 
 function drawCrest(g: CanvasRenderingContext2D, logo: HTMLImageElement | null, cx: number, cy: number, size: number) {
   if (!logo) {
     g.fillStyle = '#ffffff'
     g.fillRect(cx - size * 0.28, cy - size * 0.34, size * 0.56, size * 0.68)
     g.fillStyle = '#9a1824'
-    g.font = `900 ${size * 0.22}px Arial, sans-serif`
+    g.font = signFont(900, size * 0.22)
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     g.fillText('1948', cx, cy)
@@ -18,10 +19,12 @@ function drawCrest(g: CanvasRenderingContext2D, logo: HTMLImageElement | null, c
   g.drawImage(logo, cx - w / 2, cy - h / 2, w, h)
 }
 
+/** one repeat of the club banner in pixels */
+export const BANNER = { w: 1024, h: 192 }
+
 /** continuous dark-red club banner wrap (no real advertisers): ЦСКА 1948, ЧЕСТТА ПРЕДИ ВСИЧКО, 1948, crest */
 export function clubBannerTexture(logo: HTMLImageElement | null): CanvasTexture {
-  const w = 1024
-  const h = 192
+  const { w, h } = BANNER
   const t = paint(w, h, (g) => {
     const grad = g.createLinearGradient(0, 0, 0, h)
     grad.addColorStop(0, '#961522')
@@ -51,9 +54,9 @@ export function clubBannerTexture(logo: HTMLImageElement | null): CanvasTexture 
     g.fillStyle = '#f5f6f4'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.font = '900 50px Arial, sans-serif'
+    g.font = signFont(900, 50)
     g.fillText('ЧЕСТТА', 160, h * 0.4)
-    g.font = '800 28px Arial, sans-serif'
+    g.font = signFont(800, 28)
     g.fillText('ПРЕДИ ВСИЧКО', 160, h * 0.72)
     drawSlash(322)
 
@@ -63,9 +66,9 @@ export function clubBannerTexture(logo: HTMLImageElement | null): CanvasTexture 
 
     // panel 3: ЦСКА 1948
     g.fillStyle = '#f5f6f4'
-    g.font = '900 66px Arial, sans-serif'
+    g.font = signFont(900, 66)
     g.fillText('ЦСКА', 636, h * 0.46)
-    g.font = '800 34px Arial, sans-serif'
+    g.font = signFont(800, 34)
     g.fillStyle = 'rgba(255,255,255,0.92)'
     g.fillText('1948', 636, h * 0.79)
     drawSlash(770)
@@ -74,7 +77,7 @@ export function clubBannerTexture(logo: HTMLImageElement | null): CanvasTexture 
     g.fillStyle = '#6c0f18'
     g.fillRect(796, 14, 212, h - 28)
     g.fillStyle = '#f5f6f4'
-    g.font = '900 58px Arial, sans-serif'
+    g.font = signFont(900, 58)
     g.fillText('1948', 902, h * 0.52)
   })
   t.wrapS = RepeatWrapping
@@ -144,10 +147,10 @@ export function boothFrontTexture(logo: HTMLImageElement | null): CanvasTexture 
     g.fillStyle = '#f5f6f4'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.font = '900 36px Arial, sans-serif'
+    g.font = signFont(900, 36)
     g.fillText('ЧЕСТТА', 186, 40)
     g.fillText('ЧЕСТТА', 838, 40)
-    g.font = '800 20px Arial, sans-serif'
+    g.font = signFont(800, 20)
     g.fillText('ПРЕДИ ВСИЧКО', 186, 70)
     g.fillText('ПРЕДИ ВСИЧКО', 838, 70)
 
@@ -176,8 +179,8 @@ export function boothFrontTexture(logo: HTMLImageElement | null): CanvasTexture 
 
     // centre wordmark above door
     g.fillStyle = '#f5f6f4'
-    g.font = '900 42px Arial, sans-serif'
-    g.fillText('ЦСКА 1948', 512, 54)
+    g.font = signFont(900, 42)
+    fillFit(g, 'ЦСКА 1948', 512, 54, 220)
 
     // two club crests beside the door
     drawCrest(g, logo, 524, 174, 92)
@@ -215,7 +218,11 @@ export function hallStripeTexture(): CanvasTexture {
 export function hallPitchTexture(logo: HTMLImageElement | null): CanvasTexture {
   const w = 1024
   const h = 224
-  const t = paint(w, h, (g) => {
+  // the wall is longer than this layout, so the picture is wider and only the words and crest keep their own shape
+  const wide = 1.44
+  const t = paint(Math.round(w * wide), h, (g) => {
+    g.save()
+    g.scale(wide, 1)
     g.fillStyle = '#9e1925'
     g.fillRect(0, 0, w, h)
     // subtle darker banner panels
@@ -227,20 +234,24 @@ export function hallPitchTexture(logo: HTMLImageElement | null): CanvasTexture {
     g.fillRect(0, 0, w, 5)
     g.fillRect(0, h - 5, w, 5)
 
+    g.restore()
+
     // banner text & crests (NO real advertisers)
     g.fillStyle = '#f4f5f2'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.font = '900 58px Arial, sans-serif'
-    g.fillText('ЦСКА 1948', 180, 92)
-    g.font = '800 32px Arial, sans-serif'
-    g.fillText('ЧЕСТТА ПРЕДИ ВСИЧКО', 210, 152)
+    g.font = signFont(900, 72)
+    fillFit(g, 'ЦСКА 1948', 302, 92, 520)
+    g.font = signFont(800, 38)
+    fillFit(g, 'ЧЕСТТА ПРЕДИ ВСИЧКО', 302, 152, 520)
 
-    drawCrest(g, logo, 535, 108, 126)
+    drawCrest(g, logo, 535 * wide, 108, 126)
 
-    g.font = '900 54px Arial, sans-serif'
-    g.fillText('1948', 705, 92)
+    g.font = signFont(900, 54)
+    g.fillText('1948', 705 * wide, 92)
 
+    g.save()
+    g.scale(wide, 1)
     // white door near the middle (u ~ 0.42)
     g.fillStyle = '#e2e6e4'
     g.fillRect(420, 104, 42, 118)
@@ -255,6 +266,7 @@ export function hallPitchTexture(logo: HTMLImageElement | null): CanvasTexture {
     g.strokeStyle = '#dde2dc'
     g.lineWidth = 5
     g.strokeRect(830, 84, 78, 76)
+    g.restore()
   })
   t.wrapS = ClampToEdgeWrapping
   t.wrapT = ClampToEdgeWrapping

@@ -149,8 +149,8 @@ export function buildLokomotivAGrounds(): GroundsBag {
     }
   }
   // gentle dark grass embankment sloping from top of retaining wall down outside to ground level
-  bag.embankment.push(embankmentAlong(northPts, 0.75, -0.22, 8.5))
-  bag.embankment.push(embankmentAlong(southPts, 0.75, -0.22, 8.5))
+  bag.embankment.push(embankmentAlong(northPts, 0.75, -0.6, 8.5))
+  bag.embankment.push(embankmentAlong(southPts, 0.75, -0.6, 8.5))
 
   // --- 4. Front Fences & Steward Gates along Сектор А (z = -54.25, low ~1.05 m to keep sightlines clear) ---
   const fenceZ = -54.25

@@ -1,5 +1,8 @@
 import { ENE_WALL_Z, TERRACE_BACK_Z, type Bag, railing, uprightCard } from './bistritsaFarKit'
 
+/** the video screen's width and height in metres */
+export const ENE_SCREEN = [6.7, 3.4] as const
+
 /** ene (+z) opposite side: club banner walls over grass banks, halfway red booth, black gantry + the one video screen, and G-6 4-step terrace dressing (NO away cage!) */
 export function buildEneSide(bag: Bag, boothCards: ReturnType<typeof uprightCard>[], screenCards: ReturnType<typeof uprightCard>[]) {
   // subtle grass/earth banks behind ene front line (skip booth x -6..5.5 and G-6 terrace x -52..-22)
@@ -22,7 +25,7 @@ export function buildEneSide(bag: Bag, boothCards: ReturnType<typeof uprightCard
     [[56.0, 45.5], [5.5, 45.5]],
   ]
   for (const seg of backSegs) {
-    bag.bannerWall(seg, 1.2, 3.2, 10)
+    bag.bannerWall(seg, 1.2, 3.2)
     // backing wall so it looks solid from aerial/rear views
     bag.wall('darkRed', seg.map(([x, z]): [number, number] => [x, z + 0.1]), 1.2, 3.2, 6)
   }
@@ -34,13 +37,13 @@ export function buildEneSide(bag: Bag, boothCards: ReturnType<typeof uprightCard
     [54.0, 42.0],
     [32.0, 42.0],
   ]
-  bag.bannerWall(lowerFront, 0.3, 1.65, 9)
+  bag.bannerWall(lowerFront, 0.3, 1.65)
   bag.wall('darkRed', lowerFront.map(([x, z]): [number, number] => [x, z + 0.08]), 0.3, 1.65, 6)
 
   // G-6 4-step standing terrace (x -52..-22) dressing: banners behind to y 3.8, low front rail, NO away cage!
   const tFrom = -52
   const tTo = -22
-  bag.bannerWall([[tTo, TERRACE_BACK_Z], [tFrom, TERRACE_BACK_Z]], 1.9, 3.85, 10)
+  bag.bannerWall([[tTo, TERRACE_BACK_Z], [tFrom, TERRACE_BACK_Z]], 1.9, 3.85)
   bag.wall('white', [[tTo, TERRACE_BACK_Z + 0.12], [tFrom, TERRACE_BACK_Z + 0.12]], 0, 3.85, 5)
   // side closure walls on ends of the terrace
   bag.box('white', [tFrom - 0.1, 1.9, (40.6 + TERRACE_BACK_Z) / 2], 0.2, 3.8, TERRACE_BACK_Z - 40.6)
@@ -86,5 +89,5 @@ export function buildEneSide(bag: Bag, boothCards: ReturnType<typeof uprightCard
   // solid black cabinet behind the LED screen
   bag.box('blackSteel', [0, 5.3, 40.76], 6.96, 3.64, 0.22)
   // THE ONE LED video screen plane (6.7 x 3.4, facing -z toward main stand)
-  screenCards.push(uprightCard([0, 5.3, 40.62], [0, 0, -1], 6.7, 3.4))
+  screenCards.push(uprightCard([0, 5.3, 40.62], [0, 0, -1], ...ENE_SCREEN))
 }

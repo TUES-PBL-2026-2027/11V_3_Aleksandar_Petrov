@@ -1,6 +1,7 @@
 import { CanvasTexture, ClampToEdgeWrapping, RepeatWrapping, SRGBColorSpace } from 'three'
 import { COLORS } from '../colors'
 import { rng } from '../rng'
+import { signFont } from './signFont'
 
 export function paint(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true) {
   const cv = document.createElement('canvas')
@@ -20,61 +21,8 @@ function metres<T extends CanvasTexture>(t: T, across: number, up: number) {
   return t
 }
 
-// made-up sponsors on a black band: white, red and orange panels, a small mark between each
-const BRANDS = [
-  { name: 'NORTHWIND', bg: '#f3f4f6', fg: '#14171c', mark: '#d4202a' },
-  { name: 'BRIGHTLY', bg: '#d11a22', fg: '#ffffff', mark: '#ffffff' },
-  { name: 'VELA BANK', bg: '#f3f4f6', fg: '#c8161f', mark: '#14171c' },
-  { name: 'ORBIT FUEL', bg: '#ff7a1a', fg: '#14171c', mark: '#ffffff' },
-  { name: 'HEXA', bg: '#f3f4f6', fg: '#14171c', mark: '#ff7a1a' },
-  { name: 'KESTREL AIR', bg: '#d11a22', fg: '#ffffff', mark: '#f3f4f6' },
-]
-export const SPONSORS = { unit: 7.2, height: 2.7 }
-const SPONSOR_TILE = SPONSORS.unit * BRANDS.length
-
-/** the sponsor strip scaled to a band `height` metres tall; returns the texture and the metres one repeat covers */
-export function sponsorTexture(height: number) {
-  const px = 95
-  const t = paint(Math.round(SPONSOR_TILE * px), Math.round(SPONSORS.height * px), (g) => {
-    g.fillStyle = '#040506'
-    g.fillRect(0, 0, g.canvas.width, g.canvas.height)
-    BRANDS.forEach((brand, k) => {
-      const x = k * SPONSORS.unit * px
-      const [pw, ph, top] = [5 * px, 1.85 * px, 0.4 * px]
-      g.fillStyle = brand.bg
-      g.fillRect(x + 0.2 * px, top, pw, ph)
-      g.fillStyle = brand.mark
-      const [mx, my, ms] = [x + 0.65 * px, top + ph / 2, 0.42 * px]
-      g.beginPath()
-      if (k % 3 === 0) g.arc(mx, my, ms, 0, Math.PI * 2)
-      else if (k % 3 === 1) g.rect(mx - ms, my - ms, ms * 2, ms * 2)
-      else {
-        g.moveTo(mx - ms, my + ms)
-        g.lineTo(mx + ms, my + ms)
-        g.lineTo(mx, my - ms)
-      }
-      g.fill()
-      g.fillStyle = brand.fg
-      g.textBaseline = 'middle'
-      g.font = `800 ${0.78 * px}px Arial, sans-serif`
-      const room = 3.3 * px
-      const wide = g.measureText(brand.name).width
-      if (wide > room) g.font = `800 ${0.78 * px * room / wide}px Arial, sans-serif`
-      g.fillText(brand.name, x + 1.3 * px, my + 0.03 * px)
-      const cx = x + 6.3 * px
-      g.strokeStyle = '#ff6a1a'
-      g.lineWidth = 0.14 * px
-      g.lineJoin = 'round'
-      g.beginPath()
-      g.moveTo(cx - 0.45 * px, my + 0.35 * px)
-      g.lineTo(cx, my - 0.4 * px)
-      g.lineTo(cx + 0.45 * px, my + 0.35 * px)
-      g.stroke()
-    })
-  })
-  const tile = (SPONSOR_TILE * height) / SPONSORS.height
-  return { tex: metres(t, tile, height), tile }
-}
+// metres of one club panel and its height
+export const PANELS = { unit: 7.2, height: 2.7 }
 
 /** the club mark: a white Cyrillic Л drawn as one stroke */
 export function drawMark(g: CanvasRenderingContext2D, cx: number, cy: number, h: number, colour = '#ffffff') {
@@ -90,28 +38,28 @@ export function drawMark(g: CanvasRenderingContext2D, cx: number, cy: number, h:
   g.stroke()
 }
 
-/** the club's own boards: the full crest on blue panels, no advertising */
+/** the club's own boards: the full crest on panels in its colour, no advertising */
 export function clubBoardTexture(height: number, panel: string, logo: HTMLImageElement | null) {
   const px = 95
-  const tile = SPONSORS.unit * 2
-  const t = paint(Math.round(tile * px), Math.round(SPONSORS.height * px), (g) => {
+  const tile = PANELS.unit * 2
+  const t = paint(Math.round(tile * px), Math.round(PANELS.height * px), (g) => {
     g.fillStyle = '#040a1c'
     g.fillRect(0, 0, g.canvas.width, g.canvas.height)
     for (let k = 0; k < 2; k++) {
-      const x = k * SPONSORS.unit * px
+      const x = k * PANELS.unit * px
       g.fillStyle = panel
-      g.fillRect(x + 0.2 * px, 0.4 * px, (SPONSORS.unit - 0.4) * px, 1.85 * px)
+      g.fillRect(x + 0.2 * px, 0.4 * px, (PANELS.unit - 0.4) * px, 1.85 * px)
       if (!logo) continue
       const scale = Math.min((1.6 * px) / logo.naturalHeight, (1.6 * px) / logo.naturalWidth)
       const [w, h] = [logo.naturalWidth * scale, logo.naturalHeight * scale]
-      g.drawImage(logo, x + (SPONSORS.unit * px - w) / 2, 1.325 * px - h / 2, w, h)
+      g.drawImage(logo, x + (PANELS.unit * px - w) / 2, 1.325 * px - h / 2, w, h)
     }
   })
-  const across = (tile * height) / SPONSORS.height
+  const across = (tile * height) / PANELS.height
   return { tex: metres(t, across, height), tile: across }
 }
 
-export const SCREEN = { width: 768, height: 448 }
+const SCREEN_ROWS = 448
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
 const shade = (c: number[], k: number) => `rgb(${c.map((x) => Math.min(255, Math.round(x * k))).join(',')})`
@@ -120,11 +68,11 @@ const mix = (a: string, b: string, k: number) => `rgb(${rgb(a).map((x, i) => Mat
 // LED pixel pitch of the video screen texture, in texels
 const PIXEL = 4
 
-/** the home crest on a dark club-coloured glow, with the match time below it */
-export function scoreScreen(accent = COLORS.free) {
+/** the home crest on a dark club-coloured glow, with the match time below it, for a screen of `width` by `height` metres */
+export function scoreScreen(accent = COLORS.free, width: number, height: number) {
   const cv = document.createElement('canvas')
-  cv.width = SCREEN.width
-  cv.height = SCREEN.height
+  cv.width = Math.round(SCREEN_ROWS * width / height)
+  cv.height = SCREEN_ROWS
   const g = cv.getContext('2d')!
   const tex = new CanvasTexture(cv)
   tex.colorSpace = SRGBColorSpace
@@ -153,7 +101,7 @@ export function scoreScreen(accent = COLORS.free) {
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     const px = h * time.size
-    g.font = `800 ${px}px Arial, sans-serif`
+    g.font = signFont(800, px)
     const digit = px * 0.78
     const chars = [...text]
     const cell = (ch: string) => (ch === ':' ? digit * 0.6 : digit)
@@ -279,83 +227,12 @@ export function deckTopTexture() {
   return metres(t, LEAF.across, LEAF.up)
 }
 
-/**
- * horizontal aluminium lamellas on vertical rails: silver-bronze slats whose faces are washed in `glow`, with dark gaps between them.
- * a tile is four 2.44 m pieces wide and eight slats tall and every piece differs a little, so the slats read as long horizontal lines
- * and the thin rails never line up into vertical stripes
- */
-export const LAMELLA = { rail: 2.44, pitch: 0.3, pieces: 4, slats: 8 }
-export function facadeTextures(glow: string) {
-  const { pieces, slats } = LAMELLA
-  const [pw, sh] = [128, 64]
-  // every column of pieces holds each tone once, so no column is darker than its neighbours
-  const tones = Array.from({ length: pieces * slats }, (_, i) => (((i / pieces | 0) * 3 + (i % pieces) * 5) % slats) / (slats - 1))
-  const red = rgb(glow)
-  const draw = (fill: (g: CanvasRenderingContext2D, x: number, y: number, tone: number) => void, base: string) => paint(pw * pieces, sh * slats, (g) => {
-    g.fillStyle = base
-    g.fillRect(0, 0, g.canvas.width, g.canvas.height)
-    for (let k = 0; k < slats; k++) for (let p = 0; p < pieces; p++) fill(g, p * pw, k * sh, tones[k * pieces + p])
-  })
-  const map = draw((g, x, y, tone) => {
-    const slat = g.createLinearGradient(0, y, 0, y + 40)
-    for (const [at, c] of [[0, '#e6dac6'], [0.3, '#bfab8d'], [0.75, '#85725a'], [1, '#4a3f33']]) slat.addColorStop(at as number, c as string)
-    g.fillStyle = slat
-    g.fillRect(x, y, pw, 40)
-    g.fillStyle = `rgba(0,0,0,${tone * 0.24})`
-    g.fillRect(x, y, pw, 40)
-    g.fillStyle = 'rgba(30,26,22,0.7)'
-    g.fillRect(x, y, 2, sh)
-  }, '#150a0a')
-  const emissive = draw((g, x, y, tone) => {
-    const k = 0.62 + tone * 0.38
-    const face = g.createLinearGradient(0, y, 0, y + 40)
-    face.addColorStop(0, shade(red, 0.5 * k))
-    face.addColorStop(1, shade(red, 1.05 * k))
-    g.fillStyle = face
-    g.fillRect(x, y, pw, 40)
-    g.fillStyle = shade(red, 1.3 * k)
-    g.fillRect(x, y + 40, pw, 3)
-    g.fillStyle = shade(red, 0.22 * k)
-    g.fillRect(x, y + 43, pw, sh - 43)
-    g.fillStyle = 'rgba(0,0,0,0.55)'
-    g.fillRect(x, y, 2, sh)
-  }, '#000')
-  for (const t of [map, emissive]) {
-    t.anisotropy = 16
-    metres(t, LAMELLA.rail * pieces, LAMELLA.pitch * slats)
-  }
-  return { map, emissive }
-}
-
-/** a repeat covers one bay along the roof's ring and, in `deckWashTexture`, the deck's whole width */
-export const WASH_BAY = LEAF.across
-
 /** reads the second uv set of a roof sheet: metres along the ring, and 0 at the opening to 1 at the outer edge across */
 function onEdgeUv(t: CanvasTexture, bay: number) {
   t.channel = 1
   t.wrapT = ClampToEdgeWrapping
   t.repeat.set(1 / bay, 1)
   return t
-}
-
-/**
- * the red light wash on the roof top, as an emissive map: strongest at the LED row on the outer edge, fading towards the opening,
- * with a second glow where the glazed strip's LED row sits. the sheeting seam stays dark so the metal still reads under the light
- */
-export function deckWashTexture() {
-  const h = 128
-  const t = paint(64, h, (g) => {
-    for (let y = 0; y < h; y++) {
-      const v = 1 - (y + 0.5) / h
-      const level = 0.06 + 0.94 * v ** 3 + 0.4 * Math.exp(-((v / 0.05) ** 2))
-      const c = Math.round(Math.min(1, level) * 255)
-      g.fillStyle = `rgb(${c},${c},${c})`
-      g.fillRect(0, y, 64, 1)
-    }
-    g.fillStyle = 'rgba(0,0,0,0.6)'
-    g.fillRect(0, 0, 3, h)
-  })
-  return onEdgeUv(t, WASH_BAY)
 }
 
 /**
@@ -412,18 +289,6 @@ export function louvreTexture() {
       g.fillStyle = '#8d949c'
       g.fillRect(0, k * 8 + 5, 32, 2)
     }
-  })
-}
-
-/** a soft round pool of light, tinted and added over the roof top at the foot of each strut */
-export function poolTexture() {
-  return paint(64, 64, (g) => {
-    const r = g.createRadialGradient(32, 32, 0, 32, 32, 32)
-    r.addColorStop(0, 'rgba(255,255,255,0.85)')
-    r.addColorStop(0.4, 'rgba(255,255,255,0.32)')
-    r.addColorStop(1, 'rgba(255,255,255,0)')
-    g.fillStyle = r
-    g.fillRect(0, 0, 64, 64)
   })
 }
 

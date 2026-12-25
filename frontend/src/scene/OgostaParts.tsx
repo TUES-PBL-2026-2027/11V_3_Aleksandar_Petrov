@@ -24,7 +24,7 @@ export function OgostaParts({ pieces, boards }: { pieces: Pieces; boards: Sheet 
 
   return <>
     {pieces.land && <Solid pieces={pieces.land}>
-      <meshLambertMaterial vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+      <meshLambertMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.16} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} onBeforeCompile={selfLit} />
     </Solid>}
     {pieces.track && <Solid pieces={pieces.track} shadows>
       <meshLambertMaterial normalMap={rubber.normalMap} normalScale={[0.25, 0.25]} vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-10} />

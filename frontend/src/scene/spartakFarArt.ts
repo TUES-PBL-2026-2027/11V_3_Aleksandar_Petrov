@@ -1,4 +1,5 @@
 import { paint } from './canvasTextures'
+import { fillFit, signFont } from './signFont'
 
 const BLUE = '#1d4ed8'
 const WHITE = '#e8ecf2'
@@ -9,8 +10,8 @@ function words(g: G, text: string, x: number, y: number, w: number, px: number, 
   g.fillStyle = color
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = `800 ${px}px Arial, sans-serif`
-  g.fillText(text, x, y, w)
+  g.font = signFont(800, px)
+  fillFit(g, text, x, y, w)
 }
 function badge(g: G, crest: HTMLImageElement | null, x: number, y: number, size: number) {
   if (!crest) return
@@ -45,7 +46,9 @@ function strip(texts: string[], panel: number, height: number, crest: HTMLImageE
 }
 
 export const BOARD_PANEL = 3.4
-export const boardTexture = (crest: HTMLImageElement | null) => strip(['СПАРТАК', 'ВАРНА', '1918', ''], BOARD_PANEL, 0.85, crest)
+/** the middle of the crest's panel, which has the most free room around it */
+export const BOARD_CREST = 2.5
+export const boardTexture = (crest: HTMLImageElement | null) => strip(['СПАРТАК', '1918', '', 'ВАРНА'], BOARD_PANEL, 0.85, crest)
 /** the eight panels under the front edge of „Козирката“, `width` metres together */
 export const fasciaTexture = (crest: HTMLImageElement | null, width: number, height: number) =>
   strip(['СПАРТАК', 'ВАРНА', '1918', '', 'СПАРТАК', 'ВАРНА', '1918', ''], width / 8, height, crest, true)
@@ -66,7 +69,8 @@ export function familyTexture(crest: HTMLImageElement | null) {
 
 /** the run of panels on the back fence over the painted steps, ending in the white banner; fitted to `width` metres */
 export function backTexture(crest: HTMLImageElement | null, width: number, height: number) {
-  const [w, h] = [2048, 128]
+  const h = 128
+  const w = Math.round(h * width / height)
   const t = paint(w, h, (g) => {
     const panels = ['СПАРТАК 1918', '', 'ВАРНА']
     const banner = w * 0.56

@@ -23,7 +23,7 @@ export function LovechParts({ pieces }: { pieces: Bag['pieces'] }) {
 
   return <>
     {pieces.land && <Solid pieces={pieces.land}>
-      <meshLambertMaterial map={ground} vertexColors side={DoubleSide} />
+      <meshLambertMaterial map={ground} vertexColors emissive="#ffffff" emissiveMap={ground} emissiveIntensity={0.16} side={DoubleSide} onBeforeCompile={selfLit} />
     </Solid>}
     {pieces.mark && <Solid pieces={pieces.mark}>
       <meshLambertMaterial map={ground} vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-16} />

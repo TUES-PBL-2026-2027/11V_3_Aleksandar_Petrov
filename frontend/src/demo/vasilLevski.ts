@@ -1,4 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
+import { inVomitory, slotLength } from '../stadium/geometry'
+import type { SlotId } from '../stadium/types'
 
 const open = { d0: 0, h0: 0.75, rows: 42, rowDepth: 0.84, rise: 0.36, fascia: 0.75 }
 const lower = { ...open, rows: 19 }
@@ -9,36 +11,58 @@ const centreEnd = 1 - centreStart
 const vipEnd = 1 - vipStart
 const terrace = (cuts: Cut[], vomitories: number[]): Deck[] => [{ tier: 0, priceFactor: 1, cuts, vomitories }]
 
-// traced from gh-14; orthophoto crops establish each panel's facing.
+// traced seat by seat from gh-14, one column per seat, row 37 first; orthophoto crops establish each panel's facing.
 const lion = [
-  '...........####.............',
-  '..........#######...........',
-  '........###########....###..',
-  '.####..###########.....###..',
-  '...##.############....###...',
-  '...##..#################....',
-  '...##..################..##.',
-  '...##..#############....###.',
-  '...##...###################.',
-  '...##....################...',
-  '...##....##############.....',
-  '...##.....########..........',
-  '...##....#######............',
-  '....###..#######............',
-  '.....###############........',
-  '........############........',
-  '.......###############......',
-  '.......######..#######......',
-  '.......####......#####......',
-  '......#####........######...',
-  '......######........######..',
-  '......######........######..',
+  '............................................',
+  '................#######.....................',
+  '...............##########...................',
+  '.............##############.......####......',
+  '....####...################......#####......',
+  '.......##.################.......#####......',
+  '......##..##################...#####........',
+  '......##...########################.........',
+  '.....###...#######################..####....',
+  '.....###...####################....#####....',
+  '.....##....###################.....######...',
+  '.....##.....###########################.....',
+  '.....##......#########################......',
+  '.....##.......####################..........',
+  '....###.......#############.................',
+  '....###.......###########...................',
+  '.....###......##########....................',
+  '.......###...###########....................',
+  '........################.#####..............',
+  '............##################..............',
+  '............####################............',
+  '...........########..############...........',
+  '..........#########.....#########...........',
+  '.........#######..........########..........',
+  '.........#######.............#########......',
+  '.........########.............##########....',
+  '........##########.............##########...',
+  '........#########...........................',
 ]
-// each corner lion is centred inside its own corner block, facing towards the nearest straight stand
+// each corner lion is centred inside the turquoise of its own corner block, facing towards the nearest straight stand
 const lionFacing = new Map([
   ['B-17', 1], ['B-26', -1], ['G-35', 1], ['G-44', -1],
 ])
 const trackCut = { block: 'G-44', from: 0, step: 0.15 }
+
+const BLUE = 0x2a5cc0
+const TEAL = 0x45b8ae
+const GOLD = 0xeab62c
+
+/** the seats along both sides of every aisle and round every entrance are blue */
+function besideAisle(slot: SlotId, blockId: string, position: number, row: number, depth: number) {
+  const deck = vasilLevski.ring[slot]?.[0]
+  const index = deck?.cuts.findIndex(([stand, label]) => `${stand}-${label}` === blockId) ?? -1
+  if (!deck || index < 0) return false
+  const length = slotLength(vasilLevski.shape, slot, depth) / deck.cuts.length
+  return [position, 1 - position].some((p, end) => {
+    const vomitory = Array.isArray(deck.vomitories) && deck.vomitories.includes(index + end)
+    return p * length < 1.6 || (vomitory && inVomitory(open, row - 1, p * length - 1, vasilLevski.seatWidth))
+  })
+}
 
 export const vasilLevski: StadiumSpec = {
   id: 'vasil-levski',
@@ -87,18 +111,19 @@ export const vasilLevski: StadiumSpec = {
     awayBlocks: [],
     dugoutLength: 7.5,
     trackCut,
+    homeKit: { shirt: '#8b0c14', shorts: '#f2f3f5', socks: '#8b0c14' },
   },
   omitSeat: ({ slot, blockId, blockPosition, along, row, depth }) =>
     (slot === 'N' && depth < 4.2 && Math.abs(along) < 2.2)
     || (slot === 'S' && row <= 12 && Math.abs(along) < 7)
     || (blockId === trackCut.block && row <= 3 && blockPosition >= trackCut.from && blockPosition < trackCut.from + trackCut.step * (4 - row)),
-  paint: ({ stand, blockId, blockPosition, row }) => {
+  paint: ({ stand, slot, blockId, blockPosition, row, depth }) => {
     const facing = lionFacing.get(blockId)
-    const stripe = lion[34 - row]
+    const stripe = lion[37 - row]
     if (facing && stripe) {
-      const position = 0.5 + facing * (blockPosition - 0.5) / 0.78
-      if (stripe[Math.floor(position * stripe.length)] === '#') return 0xbc993d
+      const position = 0.5 + facing * (blockPosition - 0.5) / 0.76
+      if (stripe[Math.floor(position * stripe.length)] === '#') return GOLD
     }
-    return stand === 'A' || row <= 6 || row >= 41 ? 0x244779 : 0x528989
+    return stand === 'A' || row <= 6 || row >= 41 || besideAisle(slot, blockId, blockPosition, row, depth) ? BLUE : TEAL
   },
 }

@@ -1,6 +1,6 @@
 import { BoxGeometry, type BufferGeometry, CylinderGeometry, ExtrudeGeometry, Shape, Vector3 } from 'three'
 import { beamMatrix } from './band'
-import { standFrame } from './huvepharmaShared'
+import { standFrame } from './standKit'
 
 /** one batch, and so one draw call, per finish */
 export type Finish = 'grey' | 'render' | 'dark' | 'black' | 'steel' | 'fence' | 'concrete' | 'yellow' | 'teal' | 'pink' |

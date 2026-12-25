@@ -3,7 +3,8 @@ import { ROOF, newStand } from '../demo/huvepharmaArena'
 import { slotLength } from '../stadium/geometry'
 import { stadium } from '../store'
 import { FENCE_DOORS } from './huvepharmaShared'
-import { COLUMN, type Kit, type Parts, type Stand, TOP_BACK, axes, h0, rake, rise, rowDepth, rows, tread } from './huvepharmaStandsKit'
+import { COLUMN, type Parts, type Stand, TOP_BACK, axes, h0, rake, rise, rowDepth, rows, tread } from './huvepharmaStandsKit'
+import type { Kit } from './standKit'
 
 const portal = newStand.portal!
 /** the entrance floor is the tread of row 6, from its front edge */

@@ -1,4 +1,5 @@
 import { paint } from './canvasTextures'
+import { fillFit, fillSpread, signFont } from './signFont'
 
 const BLUE = '#1d4ed8'
 const WHITE = '#e8ecf2'
@@ -17,8 +18,8 @@ function words(g: CanvasRenderingContext2D, text: string, x: number, y: number, 
   g.fillStyle = colour
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = `800 ${size}px Arial, sans-serif`
-  g.fillText(text, x, y, max)
+  g.font = signFont(800, size)
+  fillFit(g, text, x, y, max)
 }
 
 /** the teal front of the main roof, 30.3 x 0.5 m */
@@ -60,7 +61,7 @@ const low = (crest: Crest) => {
       g.fillStyle = bg
       g.fillRect(i * 256, 0, 256, 140)
       crestAt(g, crest, i * 256 + 40, 70, 72)
-      words(g, i ? 'СОКОЛИТЕ' : 'ВАРНА', i * 256 + 158, 72, 38, 170, fg)
+      words(g, i ? 'СОКОЛИТЕ' : 'ВАРНА', i * 256 + 164, 72, 38, 156, fg)
     }
   })
   t.repeat.set(1 / 4, 1 / 1.1)
@@ -69,20 +70,18 @@ const low = (crest: Crest) => {
 
 /** the high banner wall along the street, `length` x 3.4 m: the long line on top, club panels under it */
 const high = (crest: Crest, length: number) => {
-  const [w, h] = [4096, 192]
+  const h = 192
+  const w = Math.round(h * length / 3.4)
   const t = paint(w, h, (g) => {
     g.fillStyle = BLUE
     g.fillRect(0, 0, w, 96)
     // widely spaced letters over most of the wall
     const line = 'ВИНАГИ ВЕРНИ НА СПАРТАК ВАРНА'
-    g.letterSpacing = '14px'
-    g.font = '800 72px Arial, sans-serif'
-    g.save()
-    g.translate(w * 0.49, 50)
-    g.scale(w * 0.6 / g.measureText(line).width, 1)
-    words(g, line, 0, 0, 72, w, WHITE)
-    g.restore()
-    g.letterSpacing = '0px'
+    g.fillStyle = WHITE
+    g.textAlign = 'center'
+    g.textBaseline = 'middle'
+    g.font = signFont(800, 72)
+    fillSpread(g, line, w * 0.49, 50, w * 0.56)
     const panel = w / Math.round(length / 6.5)
     for (let i = 0; i * panel < w - 1; i++) {
       const x = i * panel

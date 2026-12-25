@@ -1,4 +1,5 @@
 import { paint } from './canvasTextures'
+import { fillFit, signFont } from './signFont'
 
 /** the crest in black and white on a white disc */
 export function crestDisc(logo: HTMLImageElement) {
@@ -19,9 +20,9 @@ export function tunnelSign() {
     g.fillStyle = '#16171a'
     g.fillRect(0, 0, 1024, 130)
     g.fillStyle = '#f2f3f3'
-    g.font = '800 70px Arial, sans-serif'
+    g.font = signFont(800, 70)
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.fillText('ЛОКОМОТИВ 1926', 512, 68, 980)
+    fillFit(g, 'ЛОКОМОТИВ 1926', 512, 68, 980)
   })
 }

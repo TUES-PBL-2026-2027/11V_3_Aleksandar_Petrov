@@ -81,7 +81,7 @@ function mast(kit: Kit, x: number, z: number) {
 }
 
 const SCREENS = [{ x: 69, z: -48 }, { x: -68, z: 45 }]
-const SCREEN_SIZE = { w: 9.6, h: 5.4, frame: 0.5, bottom: 4.6 }
+export const SCREEN_SIZE = { w: 9.6, h: 5.4, frame: 0.5, bottom: 4.6 }
 
 /** a video screen on two legs; returns its picture */
 function screen(kit: Kit, x: number, z: number) {

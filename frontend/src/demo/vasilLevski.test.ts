@@ -78,12 +78,15 @@ describe('vasil levski stadium', () => {
       expect(quad.length).toBe(4)
       for (const b of quad) expect(b.s1 - b.s0).toBeCloseTo(0.25)
     }
-    const lions = stadium.blocks.filter(block => block.seats.some(seat => seat.color === 0xbc993d))
+    const lions = stadium.blocks.filter(block => block.seats.some(seat => seat.color === 0xeab62c))
     expect(lions.map(block => block.id).sort()).toEqual(['B-17', 'B-26', 'G-35', 'G-44'])
     for (const block of lions) {
-      const gold = block.seats.filter(seat => seat.color === 0xbc993d)
+      const gold = block.seats.filter(seat => seat.color === 0xeab62c)
       expect(gold.length).toBeGreaterThan(200)
-      expect(new Set(gold.map(seat => seat.row)).size).toBe(22)
+      expect(new Set(gold.map(seat => seat.row)).size).toBeGreaterThanOrEqual(27)
+      const rows = gold.map(seat => seat.row)
+      // turquoise runs from row 7 to row 40
+      expect(Math.abs((40 - Math.max(...rows)) - (Math.min(...rows) - 7))).toBeLessThanOrEqual(1)
       const avg = (list: typeof gold) => list.reduce((sum, s) => sum + Math.atan2(s.z, s.x - Math.sign(s.x) * stadium.shape.a), 0) / list.length
       expect(Math.abs(avg(gold) - avg(block.seats))).toBeLessThan(0.05)
     }

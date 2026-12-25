@@ -64,10 +64,10 @@ export const MASTS = { lamps: 49, feet: [[-54.4, -86.3], [50.7, -86.4], [53.4, 9
 /** the main roof as x and z, with the heights of its underside at the front and the back */
 export const ROOF = { x: [-51.3, 43.5], z: [-69, -91], under: [24, 20.6], fascia: 1.6, back: -106.5 }
 
-const WHITE = 0xe9ebe6
+const WHITE = 0xf3f4f0
 const GREEN = 0x1a7d4a
 const DEEP = 0x14603f
-const MINT = 0x8fc9a8
+const MINT = 0x5f9a7a
 const TEAL = 0x3f7f78
 const BLACK = 0x1b1c20
 

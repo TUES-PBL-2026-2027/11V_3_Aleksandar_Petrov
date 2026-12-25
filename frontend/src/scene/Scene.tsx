@@ -165,9 +165,9 @@ export function Scene() {
       {/* drawn before the mountains, which cover the low ones */}
       <group renderOrder={-2}><Stars radius={1500} depth={100} count={350} factor={2.2} saturation={0} fade speed={0} /></group>
       <Mountains />
-      <hemisphereLight args={['#98a2c2', '#423732', 0.42]} />
+      <hemisphereLight args={['#98a2c2', '#5b5049', 0.75]} />
       {/* late-sunset sky light, so the roof and the outside of the bowl read clearly without turning colours orange */}
-      <directionalLight position={[-160, 180, -120]} color="#d8c9bd" intensity={0.48} />
+      <directionalLight position={[-160, 180, -120]} color="#d8c9bd" intensity={0.8} />
       {/* the lit pitch and crowd throw light back up, so the roof underside and its steel read instead of going black */}
       <directionalLight position={[-20, -120, 30]} color="#ccd8e7" intensity={0.56} />
       {!openAir && <FloodRig positions={FLOODS} />}
@@ -181,7 +181,7 @@ export function Scene() {
       </Environment>
       <Suspense fallback={null}>
         {Scenery ? <Scenery /> : <>
-          <Surroundings />
+          <Surroundings paved={14} />
           <Roof />
           <RoofTop />
           <Exterior />

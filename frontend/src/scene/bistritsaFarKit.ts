@@ -1,3 +1,4 @@
+import { BANNER } from './bistritsaFarTex'
 import { BoxGeometry, BufferGeometry, CylinderGeometry, Float32BufferAttribute, Matrix4, Vector3 } from 'three'
 import { BEND, CURVE, WALLS, curveTier, mainTier, terraceTier } from '../demo/bistritsa'
 import { beamMatrix, boxMatrix } from './band'
@@ -102,8 +103,9 @@ export function farBag() {
     bannerQuad(pts: [V, V, V, V], u0: number, u1: number, v0 = 0, v1 = 1) {
       addBanner(quadGeo(pts, u0, u1, v0, v1))
     },
-    /** vertical banner strip along a polyline of (x, z) points from y0 to y1; uv.x is metres / tileWidth */
-    bannerWall(pts: [number, number][], y0: number, y1: number, tileWidth = 10) {
+    /** vertical banner strip along a polyline of (x, z) points from y0 to y1 */
+    bannerWall(pts: [number, number][], y0: number, y1: number) {
+      const tileWidth = (y1 - y0) * BANNER.w / BANNER.h
       let u = 0
       for (let i = 1; i < pts.length; i++) {
         const [ax, az] = pts[i - 1]

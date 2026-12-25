@@ -105,12 +105,12 @@ function buildOpenEnd(bag: Bag) {
   }
 }
 
+export const SCOREBOARD = { width: 6, height: 2.6 }
 /** point 8: digital scoreboard (6 x 2.6 m, bottom edge y 3) on two posts near x 84, z -3 behind the lawn wall */
 function buildScoreboard(bag: Bag) {
   const cx = 85.0
   const cz = -3.0
-  const w = 6.0
-  const h = 2.6
+  const { width: w, height: h } = SCOREBOARD
   const bot = 3.0
   const midY = bot + h / 2
   const depth = 0.28

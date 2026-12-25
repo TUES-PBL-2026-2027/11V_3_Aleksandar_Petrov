@@ -3,7 +3,7 @@ import {
   BESIDE, COVERED, CURVES, EAST_STAIRS, FRONT_D, FRONT_H, GROUND, northS, notchCut,
   ringPt, samplesOf, shape, southS, sweepSlot, TIERS, TUNNEL,
 } from './dunavYardKit'
-import { LOW_PANELS, uvOf } from './dunavYardTex'
+import { lowUv } from './dunavYardTex'
 import type { ClubBag, V } from './minyorClubKit'
 
 const FENCE_D = FRONT_D + 0.06
@@ -181,7 +181,7 @@ function frontRun(
     // 1 m high club panels on lower half, alternating light/dark club branding
     const panels = samplesOf(a, b, 3.2, radius)
     for (let i = 1; i < panels.length; i++) {
-      const [u0, v0, u1, v1] = uvOf(LOW_PANELS[panelIdx.n++ % LOW_PANELS.length])
+      const [u0, v0, u1, v1] = lowUv(panelIdx.n++, (panels[i] - panels[i - 1]) * slotLen / (PANEL_TOP - PANEL_BOT))
       const sub = samplesOf(panels[i - 1], panels[i], 1.8, radius)
       for (let k = 1; k < sub.length; k++) {
         const t0 = (k - 1) / (sub.length - 1)

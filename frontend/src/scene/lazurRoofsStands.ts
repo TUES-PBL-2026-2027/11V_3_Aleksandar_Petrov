@@ -114,7 +114,13 @@ function southRear(p: StandParts) {
   block(solid, x0, x1, top - 0.4, top + 0.7, z + 0.04, z + 0.24, CREAM)
   block(wall, x0, x1, top - 0.5, top - 0.05, z + 0.04, south.wall - 0.3)
   block(wall, x0 - 0.4, x1 + 0.4, GROUND, top + 1, south.wall - 0.3, south.wall + 0.3)
-  openings(p, 1, south.wall, x0, x1, [1.4, 5.6])
+  // the street face is painted dark between its piers, with a row of pale panes along the top
+  const face = south.wall + 0.3
+  for (let x = x0; x < x1 - 1; x += 8) {
+    const to = Math.min(x + 7.5, x1)
+    block(solid, x, to, GROUND, top - 1.1, face, face + 0.05, '#606267')
+    for (let k = 0; k < 6; k++) block(solid, x + 0.2 + k * 1.2, Math.min(x + 1.25 + k * 1.2, to), top - 0.95, top - 0.15, face, face + 0.05, '#8f959b')
+  }
   for (const [a, b] of [[x0 - 0.4, x0 - 0.02], [x1 + 0.02, x1 + 0.4]]) block(wall, a, b, GROUND, top + 1, z, south.wall - 0.3)
   block(glass, x0, x1, top - 0.05, top + 0.02, south.wall - 0.34, south.wall - 0.3)
   for (let x = -60; x <= 60; x += 8) column(p, x, [63.5, top - 0.1], [61, 10.75])

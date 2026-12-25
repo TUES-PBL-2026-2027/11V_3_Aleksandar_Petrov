@@ -1,6 +1,7 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { AMBULANCE_PASSAGE, ambulanceBay } from '../demo/georgiAsparuhov'
 import { rng } from '../rng'
+import { drawLine, lineWidth } from './signFont'
 import { pathPoint } from '../stadium/geometry'
 import { stadium } from '../store'
 import { GROUND, RING } from './gerenaSite'
@@ -34,14 +35,19 @@ export function groundTexture() {
   const [inner, outer] = RING.road
   // plain concrete inside the ring road; past it the texture stays clear, so the grass shows
   capsule(g, inner)
-  g.fillStyle = '#6c6f73'
+  g.fillStyle = '#b4b1a9'
   g.fill()
 
   const road = (path: () => void, width: number) => {
     path()
-    stroke('#8e9195', width + 0.6)
+    // a soft shoulder, so the road has no hard edge against the grass
+    stroke('rgba(172,170,160,0.3)', width + 4)
     path()
-    stroke('#2f3237', width)
+    stroke('rgba(172,170,160,0.55)', width + 2)
+    path()
+    stroke('#c6c6c2', width + 0.6)
+    path()
+    stroke('#a2a3a3', width)
     g.setLineDash([3, 4])
     path()
     stroke('rgba(225,228,232,0.35)', 0.18)
@@ -57,8 +63,43 @@ export function groundTexture() {
   road(line([inner - r0 - 6, inner - r0 + 1].map((d) => [bay.x + bay.nx * d, bay.z + bay.nz * d])), AMBULANCE_PASSAGE.width)
 
   capsule(g, r0 + 2)
-  g.fillStyle = '#a0a6b0'
+  g.fillStyle = '#d6cdbb'
   g.fill()
+
+  // the painted words behind the goal at the ultras' end, read from the pitch side
+  g.save()
+  g.translate(-60, 0)
+  g.rotate(Math.PI / 2)
+  let y = 0
+  for (const [text, cap] of [['ПОДКРЕПЯЙ', 3.6], ['ЛЕВСКИ', 7], ['ДОКРАЙ', 3.6]] as const) {
+    const line = { text }
+    drawLine(g, line, -lineWidth(g, line, cap) / 2, y + cap, cap, '#ffffff')
+    y += cap + 1.6
+  }
+  g.restore()
+
+  // poured slabs: expansion joints, a drain round the foot of the stands and broad old stains
+  g.save()
+  capsule(g, inner)
+  g.clip()
+  const reach = size / 2
+  g.beginPath()
+  for (let k = -reach; k <= reach; k += 4.5) {
+    g.moveTo(k, -reach)
+    g.lineTo(k, reach)
+    g.moveTo(-reach, k)
+    g.lineTo(reach, k)
+  }
+  stroke('rgba(60,56,48,0.12)', 0.1)
+  capsule(g, r0 + 2.6)
+  stroke('rgba(50,46,40,0.45)', 0.35)
+  for (let i = 0; i < 700; i++) {
+    g.fillStyle = `rgba(70,62,50,${0.03 + rand() * 0.06})`
+    g.beginPath()
+    g.ellipse((rand() - 0.5) * 2 * (a + inner), (rand() - 0.5) * 2 * inner, 0.4 + rand() * 2.5, 0.3 + rand() * 1.4, rand() * Math.PI, 0, 2 * Math.PI)
+    g.fill()
+  }
+  g.restore()
 
   g.setTransform(1, 0, 0, 1, 0, 0)
   const grain = g.getImageData(0, 0, n, n)

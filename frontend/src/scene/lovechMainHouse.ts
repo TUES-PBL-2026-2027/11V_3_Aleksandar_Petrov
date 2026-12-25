@@ -57,9 +57,17 @@ export function buildHouse(bag: Bag) {
     bag.box(PALE, [MID + 2.92 * Math.sin(a), 6, FACE + 1.31 * Math.cos(a)], 0.07, 2.7, 0.07)
   }
 
-  // the flat roof with its broad edge
+  // the roof's broad edge
   bag.box(PANEL, [MID, 12.75, (FACE + BACK) / 2 + 0.2], WIDTH + 0.9, 0.55, FACE - BACK + 1.3)
-  bag.box('flat|#dcdde0', [MID, 13.06, (FACE + BACK) / 2 + 0.2], WIDTH + 0.4, 0.08, FACE - BACK + 0.8)
+  // four low slopes up to a short ridge
+  const [w, e, n, s] = [X0 - 0.3, X1 + 0.3, BACK - 0.3, FACE + 0.7]
+  const [mid, in4] = [(n + s) / 2, (s - n) / 2]
+  const [low, ridge] = [13.02, 14.6]
+  const slope = 'flat|#c9cbce'
+  bag.quad(slope, [w, low, s], [e, low, s], [e - in4, ridge, mid], [w + in4, ridge, mid])
+  bag.quad(slope, [e, low, n], [w, low, n], [w + in4, ridge, mid], [e - in4, ridge, mid])
+  bag.quad('flat|#b4b7bb', [w, low, n], [w, low, s], [w + in4, ridge, mid], [w + in4, ridge, mid])
+  bag.quad('flat|#b4b7bb', [e, low, s], [e, low, n], [e - in4, ridge, mid], [e - in4, ridge, mid])
 
   // the sides
   for (const [x, out] of [[X0, -1], [X1, 1]]) {

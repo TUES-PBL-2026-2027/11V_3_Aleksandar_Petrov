@@ -52,7 +52,7 @@ export const MASTS = { lamps: 38, feet: [[-74.2, -59.8], [75.4, -58], [73, 58.8]
 export const BOARD = { at: [-109.3, -22.9], width: 9, height: 6 } as const
 
 const SKY = 0x4b93e2
-const NAVY = 0x1c57b4
+const NAVY = 0x2a6cc6
 const COVER = 0x17318f
 const WHITE = 0xf2f5f7
 const worn = (colour: number, rand: () => number) => {

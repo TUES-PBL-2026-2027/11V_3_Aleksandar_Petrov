@@ -2,7 +2,7 @@
 import { COLORS } from '../colors'
 import type { StadiumSpec } from '../stadium/build'
 import { rowDepth, rowHeight } from '../stadium/geometry'
-import type { TierProfile } from '../stadium/types'
+import type { Look, TierProfile } from '../stadium/types'
 
 // one 26-row bowl, about 28 degrees of rake; its back wall and top row are the same all the way round
 const MAIN: TierProfile = { d0: 0, h0: 1.5, rows: 26, rowDepth: 0.82, rise: 0.44, fascia: 1.5 }
@@ -13,29 +13,32 @@ const A_UPPER: TierProfile = { ...MAIN, d0: rowDepth(MAIN, 15), h0: rowHeight(MA
 const RED = [Number.parseInt(COLORS.free.slice(1), 16), 0x891428, 0x9c192b]
 const WHITE = 0xe6e6e2
 
-// the four letters of ЦСКА on a 7 x 11 grid, top row first
+// the four letters of ЦСКА, top row first: 11 rows tall, and Ц has a tail hanging under its bar right of the right stem
 const LETTERS = [
-  ['##...##', '##...##', '##...##', '##...##', '##...##', '##...##', '##...##', '##...##', '#######', '#######', '.....##'],
+  [...Array<string>(9).fill('##..##..'), '########', '########', '......##', '......##', '......##'],
   ['.#####.', '#######', '##...##', '##.....', '##.....', '##.....', '##.....', '##.....', '##...##', '#######', '.#####.'],
   ['##...##', '##...##', '##..###', '##.###.', '#####..', '####...', '#####..', '##.###.', '##..###', '##...##', '##...##'],
   ['..###..', '.#####.', '##...##', '##...##', '##...##', '#######', '#######', '##...##', '##...##', '##...##', '##...##'],
 ]
-const GLYPH = { cols: 7, rows: 11 }
+const GLYPH_ROWS = 11
 const SHAPE = { a: 47.5, b: 29, r0: 12 }
 // the middle four blocks of the V side hold one letter each, all the same width, with a wider block at each end
 const BLOCK_WIDTH = 14.05
 const END_WIDTH = (2 * SHAPE.a - LETTERS.length * BLOCK_WIDTH) / 2
 // each letter is centred in its block, so no stem falls on an aisle; rows 5 to 22 of 26, two stand rows per glyph row
-const CELL_WIDTH = 1.5
-const LETTER_ROWS = { from: 5, count: 18 }
+const CELL_WIDTH = 1.35
+const LETTER_ROWS = { from: 7, count: 18 }
 
 function inLetters(row: number, along: number) {
   const slot = LETTERS.length * BLOCK_WIDTH
   const letter = Math.floor(along / BLOCK_WIDTH + LETTERS.length / 2)
-  const col = Math.floor((along + slot / 2 - (letter + 0.5) * BLOCK_WIDTH) / CELL_WIDTH + GLYPH.cols / 2)
   const band = row - LETTER_ROWS.from
-  if (letter < 0 || letter >= LETTERS.length || col < 0 || col >= GLYPH.cols || band < 0 || band >= LETTER_ROWS.count) return false
-  return LETTERS[letter][GLYPH.rows - 1 - Math.floor((band * GLYPH.rows) / LETTER_ROWS.count)][col] === '#'
+  if (letter < 0 || letter >= LETTERS.length || band >= LETTER_ROWS.count) return false
+  // rows under the letters' foot (negative band) only exist for the tail
+  const line = LETTERS[letter][GLYPH_ROWS - 1 - Math.floor((band * GLYPH_ROWS) / LETTER_ROWS.count)]
+  if (!line) return false
+  const col = Math.floor((along + slot / 2 - (letter + 0.5) * BLOCK_WIDTH) / CELL_WIDTH + line.length / 2)
+  return line[col] === '#'
 }
 
 export const balgarskaArmia: StadiumSpec = {
@@ -71,6 +74,11 @@ export const balgarskaArmia: StadiumSpec = {
     NW: [{ tier: 1, priceFactor: 1, cuts: [['G', 7, 0.42], ['G', 8, 0.43], ['V', 1, 0.15]] }],
   },
   soldOut: ['A-1', 'A-12', 'B-3', 'G-4', 'V-7'],
+  dressing: {
+    homeKit: { shirt: '#ce1829', shorts: '#f2f2f2', socks: '#ce1829' },
+    // pale cream concrete on the steps and the front walls; the step edges keep the club red
+    look: { concrete: '#f1e8d2', bareWalls: true } as Look,
+  },
   paint: ({ stand, slot, row, along, rand }) =>
     stand === 'V' && slot === 'N' && inLetters(row, along) ? WHITE : RED[Math.floor(rand() * RED.length)],
 }

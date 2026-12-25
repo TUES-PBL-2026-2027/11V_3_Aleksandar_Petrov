@@ -5,16 +5,19 @@ import { crestBanners } from '../demo/georgiAsparuhov'
 import { PARAPET, SLOTS, slotLength, tierBack, tierTop } from '../stadium/geometry'
 import type { SlotId, TierProfile } from '../stadium/types'
 import { stadium } from '../store'
+import { useCladding } from './architecture'
 import { Members } from './Members'
 import { band, beamMatrix, boxMatrix, noRaycast } from './band'
 import { glassTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
+import { crest, words } from './gerenaTextures'
 import { type Terrace, endCaps } from './extrude'
 import { CornerStand, NorthEnd } from './GerenaEnd'
 import { Site } from './GerenaGrounds'
 import { GerenaKiosk } from './GerenaKiosk'
 import { Parkland } from './GerenaParkland'
-import { AmbulanceBay, Banners, CentreBuilding, CrestBanner, MainStandEnds, PlayerBanners, PlayersNotch } from './GerenaV'
+import { AmbulanceBay, Banners, CentreBuilding, CrestBanner, MainPortals, MainStandEnds, PlayerBanners, PlayersNotch, Print } from './GerenaV'
+import { FloodRig, LampBank } from './Floodlights'
 
 const mastHeight = 50
 const masts = [-86, 86].flatMap(x => [-88, 88].map(z => ({ x, z })))
@@ -55,15 +58,12 @@ function Floodlights() {
     return { legs, truss, housings, lamps, platforms }
   }, [])
   return <>
-    <Members matrices={legs} tube><meshStandardMaterial color={COLORS.steel} emissive="#252934" /></Members>
+    <Members matrices={legs} tube castShadow><meshStandardMaterial color={COLORS.steel} emissive="#252934" /></Members>
     <Members matrices={truss}><meshStandardMaterial color="#a6afbb" emissive="#191d26" /></Members>
     <Members matrices={platforms}><meshStandardMaterial color="#a9b0ba" /></Members>
     <Members matrices={housings} tube><meshStandardMaterial color="#535966" /></Members>
-    <Members matrices={lamps} tube><meshBasicMaterial color={[10, 11, 13]} /></Members>
-    {masts.map(({ x, z }, i) => <spotLight key={i} position={[x, mastHeight, z]} color={COLORS.flood}
-      intensity={i === 0 ? 2.8 : 1.85} decay={0} angle={0.88} penumbra={0.65}
-      castShadow={i === 0} shadow-mapSize={[2048, 2048]} shadow-bias={-0.0002} shadow-normalBias={0.035}
-      shadow-camera-near={30} shadow-camera-far={280} />)}
+    <LampBank matrices={lamps} mast tube />
+    <FloodRig positions={[0, 3, 1, 2].map((i) => [masts[i].x, mastHeight, masts[i].z])} />
   </>
 }
 
@@ -107,7 +107,7 @@ function Grounds() {
     }
   },[])
   return <>
-    <mesh geometry={g.caps} raycast={noRaycast}><meshLambertMaterial {...concrete.maps} color={concrete.color} side={2} /></mesh>
+    <mesh geometry={g.caps} raycast={noRaycast}><meshLambertMaterial {...concrete.maps} color={concrete.color} vertexColors side={2} /></mesh>
     <GerenaKiosk position={g.cabin} />
   </>
 }
@@ -124,6 +124,7 @@ export function Gerena() {
     <PlayerBanners />
     <PlayersNotch />
     <MainStandEnds />
+    <MainPortals />
     {crestBanners.map(arc => <CrestBanner key={arc.slot} arc={arc} />)}
     <Banners />
     <Floodlights />
@@ -131,36 +132,51 @@ export function Gerena() {
   </>
 }
 
+const loge = (n: number) => (g: CanvasRenderingContext2D, w: number, h: number) => words(g, `ЛОЖА ${n}`, w / 2, h / 2, h * 0.9, w, '#ffffff')
+const loges = [loge(2), loge(3)]
+const banner = (g: CanvasRenderingContext2D, w: number, h: number, logo: HTMLImageElement | null) => {
+  g.fillStyle = '#14285c'
+  g.fillRect(0, 0, w, h)
+  if (logo) crest(g, logo, h * 0.7, h / 2, h * 0.8)
+  words(g, 'ПФК ЛЕВСКИ', w / 2 + h * 0.5, h / 2, h * 0.55, w - h * 2, '#ffffff')
+}
+const fascia = (g: CanvasRenderingContext2D, w: number, h: number) => words(g, 'ЛЕВСКИ СОФИЯ 1914', w / 2, h / 2, h * 0.95, w, '#17398a')
+
 function MainStand() {
-  const { walls, roofs, mullions, frames, blueTrim, panes, glass, units } = useMemo(() => {
+  const clad = useCladding()
+  const { eave, back, floor, walls, roofs, mullions, frames, blueTrim, panes, glass, units, seats, rail, lamps } = useMemo(() => {
     const { shape, blocks } = stadium
     const tiers = blocks.filter(b => b.slot === 'N').map(b => b.profile)
     const top = Math.max(...tiers.map(tierTop))
     const back = Math.max(...tiers.map(tierBack)) + shape.r0
     const w = shape.northHalfLength ?? shape.a
     const walls: Matrix4[] = [], roofs: Matrix4[] = [], mullions: Matrix4[] = [], frames: Matrix4[] = [], blueTrim: Matrix4[] = [], units: Matrix4[] = []
+    const seats: Matrix4[] = [], rail: Matrix4[] = [], lamps: Matrix4[] = []
     const box = (x: number, y: number, z: number, sx: number, sy: number, sz: number) => boxMatrix(x, y, z, 0, sx, sy, sz)
     const floor = top + 1.2
     const height = 3.2
     walls.push(box(0, floor / 2, back + 6, w*2, floor, 11))
-    walls.push(box(0, floor + 2.6, back + 7, w*2, 5.2, 9))
+    walls.push(box(0, floor + height / 2, back + 7, w*2, height, 9))
     walls.push(box(0, floor, back + 5.5, w*2 + 1, 0.4, 12.5))
-    walls.push(box(0, floor + height, back + 5.5, w*2 + 1, 0.44, 13.2))
-    roofs.push(box(0, floor + height+1.9, back + 6, w*2+1, 0.3, 12))
-    // a narrow canopy over the box balcony, dipping towards the pitch, with a white lip and the air-conditioning units on top
-    const canopy = [back - 0.9, back - 3.4]
-    roofs.push(box(0, floor + height + 0.25, back - 0.3, w*2 + 1, 0.06, 1.6))
-    roofs.push(beamMatrix(v(0, floor + height + 0.15, canopy[0]), v(0, floor + height - 0.05, canopy[1]), w*2 + 1, 0.14))
-    walls.push(box(0, floor + height - 0.12, canopy[1], w*2 + 1, 0.32, 0.12))
-    for (let i = -w + 6; i < w - 4; i += 8) units.push(box(i, floor + height + 0.62, back - 1.9, 1.9, 0.9, 1.1))
-    for (let i = -w + 10; i < w - 6; i += 8) units.push(box(i, floor + height + 0.6, back + 0.1, 1.5, 0.8, 1.0))
-    for (let i = -w; i <= w; i+=2) {
-      mullions.push(box(i, floor + height/2, back+0.68, 0.12, height, 0.26))
-      mullions.push(box(i, floor + height+1, back+1.8, 0.09, 1.8, 0.2))
-      if (i%6 === 0) walls.push(box(i, 2.4, back+12, 0.65, 4.8, 1.3))
+    // the flat roof overhanging the boxes, with the plant on top
+    const top2 = floor + height + 0.9
+    roofs.push(box(0, floor + height + 0.45, back + 6.2, w*2 + 1.6, 0.9, 13.6))
+    for (let i = -w + 6; i < w - 4; i += 11) units.push(box(i, top2 + 0.55, back + 3, 2.6, 1.1, 1.6))
+    for (let i = -w + 12; i < w - 6; i += 17) units.push(box(i, top2 + 0.4, back + 8, 1.5, 0.8, 1.2))
+    // piers between the boxes, thinner glazing bars between them
+    for (let i = -w + 0.5; i <= w; i += 8.05) walls.push(box(i, floor + height / 2, back + 1.3, 0.75, height, 1.9))
+    for (let i = -w + 1; i < w; i += 1.6) mullions.push(box(i, floor + height / 2, back + 2.12, 0.08, height, 0.12))
+    mullions.push(box(0, floor + height - 0.7, back + 2.1, 2 * w, 0.1, 0.14))
+    for (let i = -w + 2; i < w - 1; i += 2.4) lamps.push(box(i, floor + height - 0.05, back + 1.2, 0.3, 0.08, 0.3))
+    // the balcony in front of the boxes
+    rail.push(box(0, floor + 1.05, back - 0.6, 2 * w, 0.07, 0.07))
+    for (let i = -w; i <= w; i += 2) rail.push(box(i, floor + 0.6, back - 0.6, 0.05, 0.9, 0.05))
+    for (let i = -w + 1; i < w - 0.5; i += 0.62) {
+      if (((i + w) % 8.05) < 1) continue
+      seats.push(box(i, floor + 0.65, back + 0.1, 0.46, 0.4, 0.46), box(i, floor + 1.05, back + 0.36, 0.46, 0.5, 0.09))
     }
+    for (let i = -w; i <= w; i+=6) walls.push(box(Math.round(i), 2.4, back+12, 0.65, 4.8, 1.3))
     for (let i = -w+5; i < w; i+=10) {
-      frames.push(box(i, floor + height+2.55, back+7, 3.5, 1.1, 2))
       frames.push(box(i, 9, back+11.7, 9.85, 8.6, 0.5))
       blueTrim.push(box(i, 8.8, back+12, 9.7, 4.7, 0.16))
     }
@@ -168,19 +184,26 @@ function MainStand() {
     frames.push(box(0, floor/2+2.3, back+12.6, 23, floor-4.6, 1.4))
     for (let k = 0; k < 3; k++) blueTrim.push(box(0, 6+k*3.1, back+13.4, 21, 1.7, 0.2))
     const glass = glassTexture(height)
-    const panes = [[back+0.79, floor, height], [back+1.91, floor+height, 1.8], [back+11.6, 0, 4.6]].map(([z,y,h]) =>
+    const panes = [[back+2.2, floor + 0.2, height - 0.2], [back+11.6, 0, 4.6]].map(([z,y,h]) =>
       band([{ paths: [[[w,z],[-w,z]]], y }, { paths: [[[w,z],[-w,z]]], y: y+h }]))
-    return { walls, roofs, mullions, frames, blueTrim, panes, glass, units }
+    return { eave: floor + height, back, floor, walls, roofs, mullions, frames, blueTrim, panes, glass, units, seats, rail, lamps }
   }, [])
   return <>
-    <Members matrices={walls}><meshStandardMaterial color="#c1c3c4" roughness={0.88} /></Members>
-    <Members matrices={roofs}><meshStandardMaterial color="#466a8e" emissive="#0c1928" roughness={0.8} /></Members>
-    <Members matrices={mullions}><meshStandardMaterial color="#40454d" /></Members>
-    <Members matrices={frames}><meshStandardMaterial color="#4d535f" /></Members>
-    <Members matrices={units}><meshStandardMaterial color="#b9bfc6" roughness={0.65} metalness={0.25} /></Members>
-    <Members matrices={blueTrim}><meshStandardMaterial color="#164897" emissive="#051637" /></Members>
+    <Members matrices={walls} receiveShadow><meshStandardMaterial color="#c1c3c4" roughness={0.88} {...clad({ world: true, bay: [4, 1.6], dark: [0, eave], lip: true, scan: 0.5 })} /></Members>
+    <Members matrices={roofs} castShadow receiveShadow><meshStandardMaterial color="#c9cbc8" roughness={0.85} {...clad({ world: true, bay: [4, 40], lip: true })} /></Members>
+    <Members matrices={mullions}><meshStandardMaterial color="#8d949c" /></Members>
+    <Members matrices={seats}><meshStandardMaterial color="#5a2f45" roughness={0.8} /></Members>
+    <Members matrices={rail}><meshStandardMaterial color="#c3cad1" metalness={0.2} roughness={0.5} /></Members>
+    <Members matrices={lamps}><meshBasicMaterial color={[1.3, 1.05, 0.7]} /></Members>
+    <Members matrices={frames}><meshStandardMaterial color="#4d535f" {...clad({ world: true, bay: [1.75, 2.1], lip: true })} /></Members>
+    <Members matrices={units}><meshStandardMaterial color="#b9bfc6" roughness={0.65} metalness={0.25} {...clad({ world: true, bay: [0.95, 40], lip: true })} /></Members>
+    <Members matrices={blueTrim}><meshStandardMaterial color="#164897" emissive="#051637" {...clad({ world: true, bay: [3.3, 40], lip: true, wear: 0.7 })} /></Members>
     {panes.map((geometry,i) => <mesh key={i} geometry={geometry} raycast={noRaycast}>
-      <meshStandardMaterial color="#293b52" emissive="#ffecc9" emissiveMap={glass} emissiveIntensity={i === 1 ? 0.22 : 0.64} side={2} roughness={0.27} />
+      <meshStandardMaterial color="#293b52" emissive="#ffecc9" emissiveMap={glass} emissiveIntensity={i ? 0.44 : 0.75} side={2} roughness={0.27} />
     </mesh>)}
+    {/* the group is turned round: a board facing the pitch is turned once more */}
+    {loges.map((draw, i) => <Print key={i} width={5} height={0.8} draw={draw} position={[i ? -25 : 25, floor - 0.5, back - 0.8]} rotation-y={Math.PI} />)}
+    {[-43, 43].map((x) => <Print key={x} width={11} height={1.7} draw={banner} position={[x, floor - 0.6, back - 0.85]} rotation-y={Math.PI} />)}
+    <Print width={26} height={0.75} draw={fascia} position={[0, eave + 0.45, back - 0.65]} rotation-y={Math.PI} />
   </>
 }

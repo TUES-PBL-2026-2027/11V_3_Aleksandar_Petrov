@@ -88,7 +88,6 @@ function build() {
 export function BeroeYard() {
   const g = useMemo(build, [])
   const crest = useCrest()
-  const screen = useScoreScreen()
   const rubber = useSurface('rubber')
   const boards = useMemo(() => boardTexture(crest), [crest])
   const tex = useMemo(() => ({
@@ -104,9 +103,10 @@ export function BeroeYard() {
   useEffect(() => () => boards.dispose(), [boards])
   useEffect(() => () => Object.values(tex).forEach((t) => t.dispose()), [tex])
 
-  // LED screen centered inside the right 63% (-z) half of the scoreboard, exact 768:448 aspect ratio
+  // LED screen centered inside the right 63% (-z) half of the scoreboard
   const screenH = 5.6
-  const screenW = screenH * (768 / 448)
+  const screenW = 9.6
+  const screen = useScoreScreen(screenW, screenH)
   const screenX = SCOREBOARD.x + SCOREBOARD.d / 2 - 0.24
   const screenY = SCOREBOARD.yBottom + SCOREBOARD.h / 2
   const screenZ = -3.95

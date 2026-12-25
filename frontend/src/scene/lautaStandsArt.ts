@@ -1,4 +1,5 @@
 import { paint } from './canvasTextures'
+import { fillFit, signFont } from './signFont'
 
 /** the two banners in metres: the name white on black, the year black on white */
 export const BANNER = { name: 6, year: 2.4, high: 0.95 }
@@ -9,12 +10,12 @@ export function bannerTexture() {
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     // letters 0.55 m high; the long name is squeezed to its panel
-    g.font = `800 ${Math.round(0.55 * px / 0.72)}px Arial, sans-serif`
+    g.font = signFont(800, Math.round(0.55 * px / 0.72))
     for (const [text, x, w, back, ink] of [['ЛОКОМОТИВ ПЛОВДИВ', 0, split, '#101215', '#eef0ef'], ['1926', split, g.canvas.width - split, '#e9ebea', '#101215']] as const) {
       g.fillStyle = back
       g.fillRect(x, 0, w, 128)
       g.fillStyle = ink
-      g.fillText(text, x + w / 2, 68, w - 30)
+      fillFit(g, text, x + w / 2, 68, w - 30)
     }
   })
 }
@@ -76,7 +77,7 @@ export function shieldTexture(logo: HTMLImageElement) {
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     g.font = '800 68px Georgia, serif'
-    g.fillText('ПЛОВДИВ', w / 2, 98, 340)
+    fillFit(g, 'ПЛОВДИВ', w / 2, 98, 340)
   })
 }
 

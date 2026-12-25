@@ -32,13 +32,15 @@ const B_STANDING = turn(58)
 const B = { seats: BANNER_END, standing: BANNER_END + B_SEATS, last: BANNER_END + B_SEATS + B_STANDING }
 // 5,898 for the whole end when all of it stood, at the same crowd density
 const standingPlaces = 3694
-const blue = [0x1d3c9e, 0x2442a8, 0x2141a4]
+const blue = [0x1a4fdc, 0x2258e6, 0x1e54e1]
 const yellow = 0xf2c300
 
 /** the middle of V, in metres from halfway: two sheets over the lowest rows and the players' notch between them */
 export const PLAYER_BANNERS = { inner: 5.2, outer: 19.4, rows: 16 }
 /** the open notch the players come out of: half widths at the front wall and at its back, and how many rows it cuts */
 export const PLAYER_NOTCH = { front: 4.7, back: 2.9, rows: PLAYER_BANNERS.rows }
+/** the two glazed entrances in the middle of the main stand, at the front wall and halfway up the lower tier: half widths and the rows (1-based) they take */
+export const MAIN_PORTALS = [{ half: 2.8, rows: [1, 4] }, { half: 2.3, rows: [9, 13] }]
 export const AMBULANCE_PASSAGE = { width: 5.2, height: 3.45, front: 6, rear: 32, road: 42 }
 
 export const georgiAsparuhov: StadiumSpec = {
@@ -72,7 +74,8 @@ export const georgiAsparuhov: StadiumSpec = {
   },
   dressing: {
     openAir: true, boxStand: 'A', tunnelSlot: 'S', videoCorners: [], ribbonSlots: [], awayBlocks: [],
-    gates: [{ slot: 'N', s: 0.15 }, { slot: 'N', s: 0.85 }], dugoutLength: 10.5, dugoutFrom: 4.2, dugoutSetback: 12,
+    gates: [{ slot: 'N', s: 0.15 }, { slot: 'N', s: 0.85 }], frontRecesses: [{ slot: 'N', s: 0.5, width: 2 * MAIN_PORTALS[0].half - 0.5 }], dugoutLength: 10.5, dugoutFrom: 4.2, dugoutSetback: 12,
+    homeKit: { shirt: '#1554cb', shorts: '#1554cb', socks: '#1554cb' },
   },
   soldOut: ['A-7', 'V-21'],
   ticketPrice: (stand, label, base) => {
@@ -82,7 +85,8 @@ export const georgiAsparuhov: StadiumSpec = {
     return label <= 2 ? 21 : label <= 4 ? 17 : base
   },
   omitSeat: ({ slot, row, along, depth }) => (slot === 'S' && row <= PLAYER_BANNERS.rows)
-    || (slot === 'N' && depth < tierBack(lower) && Math.abs(along) > shape.northHalfLength - mainStandInset(row) - 2 * AISLE_HALF),
+    || (slot === 'N' && depth < tierBack(lower) && (Math.abs(along) > shape.northHalfLength - mainStandInset(row) - 2 * AISLE_HALF
+      || MAIN_PORTALS.some(({ half, rows: [from, to] }) => row >= from && row <= to && Math.abs(along) < half))),
   // V: a few blue rows, a yellow band, then blue with stray yellow seats; the middle block is all mixed
   paint: ({ stand, slot, row, rand }) => {
     const shade = blue[Math.floor(rand() * blue.length)]

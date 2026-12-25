@@ -9,6 +9,7 @@ import { type Path, type Seg, along, band, beamMatrix, boxMatrix, noRaycast } fr
 import { paint } from './canvasTextures'
 import { BANK, CORNER, FENCE, GATES, GATE_GAP, PLATEAU, SHOULDER, bermProfile, cornerBerm, padProfile, profileY } from './gerenaSite'
 import { useConcrete } from './concrete'
+import { noise } from './grass'
 import { look } from './layout'
 import { Members } from './Members'
 
@@ -19,16 +20,6 @@ const TILE = 5
 const smooth = (t: number) => {
   const c = Math.min(1, Math.max(0, t))
   return c * c * (3 - 2 * c)
-}
-const hash = (i: number, j: number) => {
-  const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453
-  return s - Math.floor(s)
-}
-function vnoise(x: number, z: number) {
-  const [i, j] = [Math.floor(x), Math.floor(z)]
-  const [fx, fz] = [smooth(x - i), smooth(z - j)]
-  const [a, b, c, d] = [hash(i, j), hash(i + 1, j), hash(i, j + 1), hash(i + 1, j + 1)]
-  return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz
 }
 type Hill = Seg & {
   profile: [number, number][]
@@ -102,8 +93,8 @@ function hillGeometry() {
         const y = heightAt(hill, s, d)
         pos.push(x, y, z)
         uv.push(x / TILE, z / TILE)
-        const tone = vnoise(x / 17 + 5, z / 17)
-        const dry = smooth((vnoise(x / 7.5, z / 7.5 + 9) - 0.55) / 0.2) * 0.75
+        const tone = noise(x / 17 + 5, z / 17)
+        const dry = smooth((noise(x / 7.5, z / 7.5 + 9) - 0.55) / 0.2) * 0.75
         const lush = 0.62 + 0.5 * tone
         colour.push(lush * (1 - dry) + 0.95 * dry, (0.8 + 0.3 * tone) * (1 - dry) + 0.8 * dry, (0.5 + 0.15 * tone) * (1 - dry) + 0.45 * dry)
       }

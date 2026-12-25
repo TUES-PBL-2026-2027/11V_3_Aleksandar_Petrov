@@ -1,49 +1,32 @@
 import { ClampToEdgeWrapping, RepeatWrapping } from 'three'
 import { rng } from '../rng'
 import { paint } from './canvasTextures'
+import { signFont } from './signFont'
 
-/** barred steel-grid clerestory glass-block window between the concrete bays (wiki-2007-2.jpg) */
+/** one bay of the far wall: a white lattice window in four parts, cream wall round it (wiki-2007-2.jpg) */
 export function clerestoryTexture() {
-  const t = paint(512, 160, (g) => {
+  const t = paint(540, 160, (g) => {
     const { width: w, height: h } = g.canvas
-    g.fillStyle = '#1f262c'
+    g.fillStyle = '#e6d596'
     g.fillRect(0, 0, w, h)
+    const [x0, y0, ww, wh] = [90, 14, 360, 132]
+    g.fillStyle = '#2a2c2c'
+    g.fillRect(x0 - 4, y0 - 4, ww + 8, wh + 8)
     const rand = rng(1985)
-    // four framed pane groups separated by thicker dark mullions
-    const groups = 4
-    const gw = w / groups
-    for (let grp = 0; grp < groups; grp++) {
-      const gx = grp * gw + 6
-      const innerW = gw - 12
-      const innerH = h - 18
-      const cols = 6
-      const rows = 5
-      const cw = innerW / cols
-      const ch = innerH / rows
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const glow = 0.52 + rand() * 0.28
-          const rr = Math.round(145 * glow + 28)
-          const gg = Math.round(154 * glow + 28)
-          const bb = Math.round(162 * glow + 26)
-          g.fillStyle = `rgb(${rr},${gg},${bb})`
-          g.fillRect(gx + c * cw + 1.5, 9 + r * ch + 1.5, cw - 3, ch - 3)
-          g.fillStyle = 'rgba(255,255,255,0.2)'
-          g.fillRect(gx + c * cw + 2, 9 + r * ch + 2, cw - 4, 2)
-        }
+    const [cols, rows] = [20, 7]
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const lit = Math.round(175 + rand() * 60)
+        g.fillStyle = `rgb(${lit},${lit + 6},${lit + 4})`
+        g.fillRect(x0 + (c * ww) / cols + 2, y0 + (r * wh) / rows + 2, ww / cols - 4, wh / rows - 4)
       }
-      // thin steel security grid bars
-      g.strokeStyle = '#181c20'
-      g.lineWidth = 2.5
-      g.strokeRect(gx, 9, innerW, innerH)
     }
-    g.fillStyle = '#181b1f'
-    g.fillRect(0, 0, w, 9)
-    g.fillRect(0, h - 9, w, 9)
+    g.fillStyle = '#2a2c2c'
+    for (let i = 1; i < 4; i++) g.fillRect(x0 + (i * ww) / 4 - 4, y0, 8, wh)
   })
   t.wrapS = RepeatWrapping
   t.wrapT = ClampToEdgeWrapping
-  t.repeat.set(1 / 6.2, 1)
+  t.repeat.set(1 / 9, 1)
   return t
 }
 
@@ -149,7 +132,7 @@ export function entranceSignTexture(text: string) {
     g.fillStyle = '#181a1d'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.font = '800 44px Arial, sans-serif'
+    g.font = signFont(800, 44)
     g.fillText(text, 256, 51)
   })
   t.wrapS = t.wrapT = ClampToEdgeWrapping

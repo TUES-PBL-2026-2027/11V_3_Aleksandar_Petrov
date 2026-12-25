@@ -28,10 +28,10 @@ const glyph = (text: string, centre: number): Lettering => ({ text, origin: cent
 export const A_LETTERS = [glyph('Л', -41.4), glyph('О', -21.5), glyph('К', 21.2), glyph('О', 41.4)]
 /** `1929 ЛОКОМОТИВ 1929` in `u` metres; the middle portal splits the word after the М */
 export const V_LETTERS: Lettering[] = [
-  { text: '1929', origin: -61.6, pitch: 3, width: 2.4, height: 8, bottom: 6, stroke: 0.8 },
+  { text: '1929', origin: -63.2, pitch: 3.8, width: 2.9, height: 13, bottom: 3.5, stroke: 1 },
   { text: 'ЛОКОМ', origin: -42.4, pitch: 8.2, width: 6.6, height: 12, bottom: 4, stroke: 1.6 },
   { text: 'ОТИВ', origin: 3.4, pitch: 9.6, width: 7, height: 12, bottom: 4, stroke: 1.6 },
-  { text: '1929', origin: 50.8, pitch: 3, width: 2.4, height: 8, bottom: 6, stroke: 0.8 },
+  { text: '1929', origin: 49.6, pitch: 3.8, width: 2.9, height: 13, bottom: 3.5, stroke: 1 },
 ]
 /** dark seat bays beside the outer portals and at the south end of the seats, in `u` */
 const V_DARK = [[-68.5, -64], [66.5, 69.5], [74, 87]]

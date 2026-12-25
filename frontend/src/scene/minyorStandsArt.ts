@@ -1,4 +1,5 @@
 import { paint } from './canvasTextures'
+import { fillFit, signFont } from './signFont'
 
 const W = 2048
 const ROW = 128
@@ -11,6 +12,8 @@ export const artUv = (row: number, from = 0, to = 1): [number, number, number, n
   [from, to, 1 - (row + 1) / ROWS + 0.002, 1 - row / ROWS - 0.002]
 /** rows of the atlas: low panels, three runs of big panels, faded banner */
 export const ART = { low: 0, big: [1, 2, 3], banner: 4 }
+/** how much of its row each run of big panels fills: they are 2.2 m high and 21 to 26 m long, a full row would be 35 m */
+export const BIG_FILL = [0.63, 0.74, 0.6]
 
 function hammers(g: CanvasRenderingContext2D, x: number, y: number, r: number, ink: string, ground: string) {
   g.fillStyle = ground
@@ -33,10 +36,10 @@ function hammers(g: CanvasRenderingContext2D, x: number, y: number, r: number, i
 
 function label(g: CanvasRenderingContext2D, text: string, x: number, y: number, width: number, size: number, colour: string) {
   g.fillStyle = colour
-  g.font = `900 ${size}px Arial, sans-serif`
+  g.font = signFont(900, size)
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.fillText(text, x, y + size * 0.05, width)
+  fillFit(g, text, x, y + size * 0.05, width)
 }
 
 /** what the fans painted, traced off a photo of the real walls: the murals in three rows, then the wall text; sizes in pixels */
@@ -52,16 +55,16 @@ export function artTexture(crest: HTMLImageElement | null) {
       g.fillStyle = yellow ? YELLOW : BLACK
       g.fillRect(x, row * ROW, width, ROW)
       const ink = yellow ? BLACK : YELLOW
-      if (text) return label(g, text, x + width / 2, row * ROW + ROW / 2, width - 24, 66, ink)
+      const lines = width < 400 ? text.split(' ') : [text]
+      if (text) return lines.forEach((line, i) => label(g, line, x + width / 2, row * ROW + ROW * (i + 1) / (lines.length + 1), width - 40, lines.length > 1 ? 46 : 62, ink))
       if (crest) g.drawImage(crest, x + width / 2 - 56, row * ROW + 8, 112, 112)
       else hammers(g, x + width / 2, row * ROW + ROW / 2, 52, ink, yellow ? YELLOW : BLACK)
     }
-    const row = (at: number, texts: string[]) => texts.forEach((text, i) => panel(at, i * W / texts.length, W / texts.length, text, i % 2 === 0))
+    const row = (at: number, texts: string[], fill = 1) => texts.forEach((text, i) => panel(at, i * W * fill / texts.length, W * fill / texts.length, text, i % 2 === 0))
     row(ART.low, ['МИНЬОР', 'ПЕРНИК', '1919', 'МИНЬОР'])
-    // the big panels: each run is about 2.2 m by 24 m, so the atlas row is squeezed a little
-    row(ART.big[0], ['МИНЬОР', 'ВЪГЛЕН БАНК', '', 'СТРУМА ЕНЕРГИЯ'])
-    row(ART.big[1], ['ПЕРНИК', '1919', 'МИНЬОР ПЕРНИК', ''])
-    row(ART.big[2], ['ЧЕРНО ЗЛАТО', '', 'МИНЬОР', '1919'])
+    row(ART.big[0], ['МИНЬОР', 'ВЪГЛЕН БАНК', '', 'СТРУМА ЕНЕРГИЯ'], BIG_FILL[0])
+    row(ART.big[1], ['ПЕРНИК', '1919', 'МИНЬОР ПЕРНИК', ''], BIG_FILL[1])
+    row(ART.big[2], ['ЧЕРНО ЗЛАТО', '', 'МИНЬОР', '1919'], BIG_FILL[2])
 
     // a white cloth gone grey, blotched with old yellow paint
     const banner = ART.banner * ROW

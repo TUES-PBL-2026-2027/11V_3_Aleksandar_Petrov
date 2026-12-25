@@ -16,7 +16,7 @@ function site(bag: Bag) {
   const out: P[] = [[w - 20, n - 20], [e + 20, n - 20], [e + 20, s + 20], [w - 20, s + 20]]
   corners.forEach((c, i) => {
     const j = (i + 1) % 4
-    bag.quad('land|#625a38', up(c, -0.03), up(corners[j], -0.03), up(out[j], -0.62), up(out[i], -0.62))
+    bag.quad('land|#6b6045', up(c, -0.03), up(corners[j], -0.03), up(out[j], -0.62), up(out[i], -0.62))
   })
   // patches of olive grass on the dry earth
   for (const [x, z, r] of [[-104, 46, 9], [-99, -52, 11], [94, 52, 10], [88, -68, 8], [-40, 74, 6], [20, 72, 5], [-112, 6, 5], [52, -76, 7]]) {
@@ -47,12 +47,12 @@ function field(bag: Bag) {
   bag.flat('track|#6b6840', [[LAWN.x, -RING], ...right, [LAWN.x, 41.3]], -0.02)
   bag.flat('track|#6b6840', [[-LAWN.x, 41.3], [-62.9, 41.3], ...LEFT.map((r) => r.p).reverse(), [-LAWN.x, -RING]], -0.02)
   for (const [side, far] of [[1, 79.5], [-1, 80.5]]) {
-    bag.flat('mark|#2c8f63', dee(side, far), -0.012)
+    bag.flat('mark|#6aa53a', dee(side, far), -0.012)
     rim(bag, 'mark|#bdb9a8', side, far, 0, 0.35, -0.01)
     rim(bag, 'mark|#a08c68', side, far, 2.6, 4.4, -0.012)
   }
-  bag.flat('mark|#2c8f63', rect(-24, LAWN.z, 26, 41), -0.008)
-  bag.flat('mark|#3b7a3c', rect(-LAWN.x, -RING, LAWN.x, -LAWN.z), -0.006)
+  bag.flat('mark|#6aa53a', rect(-24, LAWN.z, 26, 41), -0.008)
+  bag.flat('mark|#6aa53a', rect(-LAWN.x, -RING, LAWN.x, -LAWN.z), -0.006)
 }
 
 /** one row of boards, standing on the ground, read from the pitch */

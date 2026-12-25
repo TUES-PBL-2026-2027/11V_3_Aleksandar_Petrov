@@ -3,8 +3,9 @@ import {
   BACK_D, BESIDE, COVERED, CURVES, EAST_STAIRS, flatRect, GROUND, northS, ringPt,
   samplesOf, shape, southS, sweepRibbon, sweepSlot, TIERS, TUNNEL, WALK_W, WALK_Y,
 } from './dunavYardKit'
-import { TALL_PANELS, uvOf } from './dunavYardTex'
+import { tallUv } from './dunavYardTex'
 import type { ClubBag, V } from './minyorClubKit'
+import { distance } from './signFont'
 
 const PANEL_D = BACK_D + 0.16
 const TALL_H = 2.6
@@ -45,7 +46,7 @@ function tallPanels(bag: ClubBag, slot: SlotId, s0: number, s1: number, idx: { n
   const y1 = y0 + TALL_H
   const list = samplesOf(s0, s1, 4.0, BACK_R)
   for (let i = 1; i < list.length; i++) {
-    const [u0, v0, u1, v1] = uvOf(TALL_PANELS[idx.n++ % TALL_PANELS.length])
+    const [u0, v0, u1, v1] = tallUv(idx.n++, distance(ringPt(slot, list[i - 1], PANEL_D, y0), ringPt(slot, list[i], PANEL_D, y0)) / TALL_H)
     const sub = samplesOf(list[i - 1], list[i], 2.0, BACK_R)
     for (let k = 1; k < sub.length; k++) {
       const t0 = (k - 1) / (sub.length - 1)

@@ -147,7 +147,7 @@ function banners() {
       // whole repeats, so no word is cut in half
       const repeats = Math.max(1, Math.round((x1 - x0) / BANNER.length))
       from = at + width / 2
-      return x1 - x0 < 1 ? [] : [quad(frame, [(x0 + x1) / 2, y, 0], x1 - x0, BANNER.height, [0, 0, repeats, 1])]
+      return x1 - x0 < 1 ? [] : [quad(frame, [(x0 + x1) / 2, y, 0], Math.min(x1 - x0, repeats * BANNER.length * 1.08), BANNER.height, [0, 0, repeats, 1])]
     })
   }
   const gates = GATES.filter((g) => g.slot === 'S').map((g) => (0.5 - g.s) * 2 * a)

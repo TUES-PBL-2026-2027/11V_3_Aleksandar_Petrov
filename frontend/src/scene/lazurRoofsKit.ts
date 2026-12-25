@@ -4,6 +4,7 @@ import { tierProfile } from './extrude'
 import type { TierProfile } from '../stadium/types'
 import { paint } from './canvasTextures'
 import { Pile } from './minyorStandsKit'
+import { fillFit, signFont, trimUv } from './signFont'
 
 export { Pile }
 export const v = (x: number, y: number, z: number) => new Vector3(x, y, z)
@@ -51,34 +52,45 @@ export function atlasTexture(crest: HTMLImageElement | null) {
   return paint(1024, ROW * 8, (g) => {
     const text = (s: string, x: number, y: number, size: number, colour: string, room: number) => {
       g.fillStyle = colour
-      g.font = `800 ${size}px Arial, sans-serif`
+      g.font = signFont(800, size)
       g.textAlign = 'center'
       g.textBaseline = 'middle'
-      g.fillText(s, x, y, room)
+      fillFit(g, s, x, y, room)
     }
     const badge = (x: number, y: number, h: number) => {
       if (crest) g.drawImage(crest, x - h * crest.naturalWidth / crest.naturalHeight / 2, y - h / 2, h * crest.naturalWidth / crest.naturalHeight, h)
+    }
+    // the two signs hang on boards longer than a row, so they are drawn that much narrower
+    const narrower = (stretch: number, draw: () => void) => {
+      g.save()
+      g.scale(1 / stretch, 1)
+      draw()
+      g.restore()
     }
     const panels = [['ЧЕРНОМОРЕЦ', BLUE, '#fff'], ['БУРГАС', LIGHT, BLUE], ['', BLUE, '#fff'], ['1919', '#f2f0ea', BLUE], ['ЛАЗУР', BLUE, '#fff'], ['ЧЕРНОМОРЕЦ', LIGHT, BLUE]]
     panels.forEach(([word, back, ink], i) => {
       g.fillStyle = back
       g.fillRect(0, i * ROW, 1024, ROW)
-      if (word) text(word, 512, i * ROW + 68, 92, ink, 900)
+      if (word) text(word, 512, i * ROW + 68, 92, ink, 690)
       else badge(512, i * ROW + 64, 116)
     })
     g.fillStyle = '#e9e7e0'
     g.fillRect(0, SIGN * ROW, 1024, ROW)
-    text('ЧЕРНОМОРЕЦ · БУРГАС', 560, SIGN * ROW + 68, 74, '#1d2733', 820)
-    badge(80, SIGN * ROW + 64, 100)
+    narrower(1.54, () => {
+      text('ЧЕРНОМОРЕЦ · БУРГАС', 860, SIGN * ROW + 68, 78, '#1d2733', 1240)
+      badge(120, SIGN * ROW + 64, 100)
+    })
     g.fillStyle = '#f2f0ea'
     g.fillRect(0, MARK * ROW, 1024, ROW)
-    text('ЧЕРНОМОРЕЦ', 580, MARK * ROW + 68, 104, BLUE, 800)
-    badge(90, MARK * ROW + 64, 112)
+    narrower(1.14, () => {
+      text('ЧЕРНОМОРЕЦ', 660, MARK * ROW + 68, 104, BLUE, 900)
+      badge(100, MARK * ROW + 64, 112)
+    })
   })
 }
 
 /** a picture from atlas row `row`, from its bottom left `a` to its bottom right `b` as the viewer sees them */
 export function card(pile: Pile, a: Vector3, b: Vector3, h: number, row: number) {
-  const [v0, v1] = [1 - (row + 1) / 8, 1 - row / 8]
-  pile.quad(a, b, v(b.x, b.y + h, b.z), v(a.x, a.y + h, a.z), undefined, [[0, v0], [1, v0], [1, v1], [0, v1]])
+  const [u0, v0, u1, v1] = trimUv([0, 1 - (row + 1) / 8, 1, 1 - row / 8], 1024 / ROW, a.distanceTo(b) / h)
+  pile.quad(a, b, v(b.x, b.y + h, b.z), v(a.x, a.y + h, a.z), undefined, [[u0, v0], [u1, v0], [u1, v1], [u0, v1]])
 }

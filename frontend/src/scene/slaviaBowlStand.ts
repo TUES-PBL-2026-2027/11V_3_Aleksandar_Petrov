@@ -1,13 +1,44 @@
 import { Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { SLAVIA_REAR } from '../demo/aleksandarShalamanov'
-import { DUGOUTS, look } from './layout'
-import { type Path, along, band, beamMatrix, boxMatrix, segPaths } from './band'
+import { SLAVIA_MAIN, SLAVIA_REAR } from '../demo/aleksandarShalamanov'
+import { pathPoint, slotAt, slotLength } from '../stadium/geometry'
+import { DUGOUTS, GATES, look } from './layout'
+import { type Path, along, band, beamMatrix, boxMatrix, carve, segPaths } from './band'
 import { type MatrixBag, backD, frontD, frontSegs, openSegs, shape, terrace, topY, walkY } from './slaviaBowlKit'
 
 const REAR_FENCE_H = 1.15
 const WALL_COPING_H = 0.09
 const WALL_COPING_D = 0.36
+const FENCE_H = 2.1
+const [tunnelLeft, tunnelRight] = SLAVIA_MAIN.lowerTunnel
+// the whole inner wall: the open sides and the main stand either side of its tunnel
+const wallSegs = [...frontSegs, { slot: 'N' as const, s0: 0, s1: slotAt(shape, 'N', tunnelLeft) }, { slot: 'N' as const, s0: slotAt(shape, 'N', tunnelRight), s1: 1 }]
+
+/** green mesh fence on the pitch side of the wall, with black boards at its foot round the bends */
+function fence() {
+  const segs = carve(wallSegs, GATES, (slot) => slotLength(shape, slot, 0))
+  const green: MatrixBag['darkSteel'] = []
+  const panels: MatrixBag['darkSteel'] = []
+  const paths = segPaths(shape, segs, frontD - 0.44)
+  for (const y of [0.15, FENCE_H / 2, FENCE_H]) chord(paths, y, 0.05, green)
+  for (const p of along(paths, 2.5)) green.push(boxMatrix(p.x, FENCE_H / 2, p.z, p.rot, 0.08, FENCE_H, 0.08))
+  along(segPaths(shape, segs.filter((s) => s.slot !== 'N' && s.slot !== 'S'), frontD - 0.7), 3.3).forEach((p, i) => {
+    if (i % 4 !== 3) panels.push(boxMatrix(p.x, 0.5, p.z, p.rot, 2.9, 0.85, 0.06))
+  })
+  const mesh = band([{ paths, y: 0.1 }, { paths, y: FENCE_H }])
+  return { green, panels, mesh }
+}
+
+/** the ochre nosings of the stair at halfway on В, between СЛА and ВИЯ */
+function centreStair() {
+  const nosings: MatrixBag['darkSteel'] = []
+  for (let k = 0; k < terrace.rows * 2; k++) {
+    // over the edge and down the riser, so it shows from across the pitch
+    const p = pathPoint(shape, 'S', 0.5, terrace.d0 + k * terrace.rowDepth / 2 + 0.12)
+    nosings.push(boxMatrix(p.x, terrace.h0 + k * terrace.rise / 2 - 0.055, p.z, 0, terrace.aisle ?? 0.85, 0.18, 0.3))
+  }
+  return nosings
+}
 
 function chord(paths: Path[], y: number, width: number, into: MatrixBag['darkSteel']) {
   const v = (x: number, py: number, z: number) => new Vector3(x, py, z)
@@ -20,8 +51,8 @@ function chord(paths: Path[], y: number, width: number, into: MatrixBag['darkSte
 
 export function buildOpenStandAndPitchside(bag: MatrixBag) {
   // 1. white concrete front wall face & coping lip around the open curves and S stand (matching euro-06 & guide-020)
-  const frontIn = segPaths(shape, frontSegs, frontD - 0.34)
-  const frontOut = segPaths(shape, frontSegs, frontD + 0.02)
+  const frontIn = segPaths(shape, wallSegs, frontD - 0.34)
+  const frontOut = segPaths(shape, wallSegs, frontD + 0.02)
   const frontFace = band([
     { paths: frontIn, y: -0.05 },
     { paths: frontIn, y: terrace.h0 - 0.02 },
@@ -81,5 +112,5 @@ export function buildOpenStandAndPitchside(bag: MatrixBag) {
 
   const concreteGeo = mergeGeometries([backing, servicePath])
   const whiteWallGeo = mergeGeometries([frontFace, frontCoping])
-  return { concreteGeo, whiteWallGeo, embankment, dugoutSkirts, dugoutTrimColor: look.shelter.frame ?? '#deded8' }
+  return { fence: fence(), nosings: centreStair(), concreteGeo, whiteWallGeo, embankment, dugoutSkirts, dugoutTrimColor: look.shelter.frame ?? '#deded8' }
 }

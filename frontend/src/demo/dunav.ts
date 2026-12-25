@@ -37,9 +37,9 @@ export const ROOF = { x: [-15.8, 17.2], z: [-56.5, -71.5], under: [9, 7.6] }
 /** the board over the south opening */
 export const BOARD = { x: -105, width: 11 }
 
-const SKY = 0x1f86e6
+const SKY = 0x0f86ff
 const PALE = 0x86bdec
-const NAVY = 0x2b4785
+const NAVY = 0x2850a8
 const WHITE = 0xf0f3f5
 const worn = (colour: number, rand: () => number) => {
   const f = 0.95 + rand() * 0.08

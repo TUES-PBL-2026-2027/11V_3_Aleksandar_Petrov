@@ -30,7 +30,7 @@ function field(bag: Bag) {
   const out: P[] = [[w - 20, n - 20], [e + 20, n - 20], [e + 20, s + 20], [w - 20, s + 20]]
   corners.forEach((c, i) => {
     const j = (i + 1) % 4
-    bag.quad('land|#5d5a36', up(c, -0.04), up(corners[j], -0.04), up(out[j], -0.62), up(out[i], -0.62))
+    bag.quad('land|#776a46', up(c, -0.04), up(corners[j], -0.04), up(out[j], -0.62), up(out[i], -0.62))
   })
   band(bag, 'track|#b0392f', 0, LAWN.track, -0.02)
   // six lanes and a pale kerb each side

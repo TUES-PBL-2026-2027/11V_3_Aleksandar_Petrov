@@ -113,8 +113,8 @@ export function buildSseEnd(
   const wallX = SSE_WALL_X
   const zGap0 = -13.4
   const zGap1 = -10.6
-  bag.bannerWall([[wallX, zGap0], [wallX, MAIN_WALL_Z]], 0.05, 1.9, 9)
-  bag.bannerWall([[wallX, hz0], [wallX, zGap1]], 0.05, 1.9, 9)
+  bag.bannerWall([[wallX, zGap0], [wallX, MAIN_WALL_Z]], 0.05, 1.9)
+  bag.bannerWall([[wallX, hz0], [wallX, zGap1]], 0.05, 1.9)
   // white wall backing behind banners
   bag.wall('white', [[wallX - 0.08, MAIN_WALL_Z], [wallX - 0.08, zGap0]], 0.05, 1.9, 4)
   bag.wall('white', [[wallX - 0.08, zGap1], [wallX - 0.08, hz0]], 0.05, 1.9, 4)

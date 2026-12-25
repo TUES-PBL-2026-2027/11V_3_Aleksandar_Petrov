@@ -18,7 +18,7 @@ export function buildCurveStand(bag: Bag) {
 
   // low front wall club banner strip (kept <= 0.9 m so pitch stays visible from every seat)
   const frontXZ = frontPts.map(([x, z]): [number, number] => [x, z])
-  bag.bannerWall(frontXZ, 0.06, 0.88, 9.5)
+  bag.bannerWall(frontXZ, 0.06, 0.88)
 
   // dark-green front welded-mesh fence on the front wall (low enough to keep whole pitch visible)
   const fencePts = curveSample(0.18).map(([x, z]): [number, number] => [x, z])
@@ -45,7 +45,7 @@ export function buildCurveStand(bag: Bag) {
 
   // dark-red club banner boards wrapped outside the rear wall facing the parking lot
   const bannerOuterXZ = backBannerPts.map(([x, z]): [number, number] => [x, z])
-  bag.bannerWall(bannerOuterXZ, 1.65, CURVE_REAR_Y - 0.05, 10)
+  bag.bannerWall(bannerOuterXZ, 1.65, CURVE_REAR_Y - 0.05)
   // dark-green rail above the rear wall
   railing(bag, 'greenFence', backPts.map(([x, z]) => [x, CURVE_REAR_Y, z]), 0.95, 2.8, true)
 

@@ -66,3 +66,5 @@ The weathered concrete of the old open-air stands (`src/scene/concrete.ts`) is p
 | `logos/lokomotiv-go.png` | OFC Lokomotiv Gorna Oryahovitsa crest | https://lokogo.bg/wp-content/uploads/2023/08/logo.png (official club site) | club trademark, used here only to show the home club on the home page, boards and banners |
 
 `logos/spartak-tunnel.png` traces the lower tunnel emblem visible in the 2024 stadium drone footage, checked against the [pitch-side tunnel photo](https://darik.bg/stadion-spartak-gotov-za-macha-sas-slavia).
+
+the words on signs, banners and boards in every stadium (`src/scene/signFont.ts`) are set in [Montserrat](https://github.com/google/fonts/tree/main/ofl/montserrat), shipped through npm `@fontsource-variable/montserrat`, SIL Open Font License 1.1.

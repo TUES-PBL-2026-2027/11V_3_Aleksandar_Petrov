@@ -18,8 +18,9 @@ export function useMatchClock() {
   return { seed, seconds: matchSeconds(seed) }
 }
 
-export function useScoreScreen() {
-  const screen = useMemo(() => scoreScreen(look.screen), [])
+/** the picture of a video screen of `width` by `height` metres */
+export function useScoreScreen(width: number, height: number) {
+  const screen = useMemo(() => scoreScreen(look.screen, width, height), [width, height])
   const crest = useCrest()
   const { seed } = useMatchClock()
   useEffect(() => screen.draw(crest, clock(seed)), [screen, crest, seed])

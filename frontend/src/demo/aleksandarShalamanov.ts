@@ -1,5 +1,5 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
-import { slotAt } from '../stadium/geometry'
+import { pathPoint, slotAt, slotLength, SLOTS } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
 
 const centerZ = -4.5
@@ -15,7 +15,7 @@ export const SLAVIA_MAIN = {
   buildingX: [-29, 36],
   buildingBack: -96,
   canopyZ: [-96, -82],
-  canopyY: [15.8, 14.6],
+  canopyY: [15.8, 17.6],
   lowerTunnel: [-0.8, 3.2],
   tunnelExit: -45,
 } as const
@@ -38,13 +38,14 @@ const arcSeat = SLAVIA_ARC.seated
 const terracePlaces = 1100
 const [tunnelLeft, tunnelRight] = SLAVIA_MAIN.lowerTunnel
 
+// one row of a glyph is one row of seats, so the open middles of А and В stay open
 const glyphs = {
-  С: ['.####', '##...', '##...', '##...', '##...', '##...', '.####'],
-  Л: ['.####', '.#..#', '.#..#', '.#..#', '.#..#', '##..#', '#...#'],
-  А: ['.###.', '##.##', '##.##', '#####', '##.##', '##.##', '##.##'],
-  В: ['####.', '##.##', '##.##', '####.', '##.##', '##.##', '####.'],
-  И: ['#...#', '#..##', '#..##', '#.###', '###.#', '##..#', '#...#'],
-  Я: ['.####', '##.##', '##.##', '.####', '..###', '.#.##', '##.##'],
+  С: ['.######', '##.....', '##.....', '##.....', '##.....', '##.....', '##.....', '##.....', '.######'],
+  Л: ['...####', '..##.##', '..##.##', '..##.##', '..##.##', '..##.##', '.##..##', '.##..##', '##...##'],
+  А: ['..###..', '.##.##.', '##...##', '##...##', '##...##', '#######', '##...##', '##...##', '##...##'],
+  В: ['######.', '##...##', '##...##', '##...##', '######.', '##...##', '##...##', '##...##', '######.'],
+  И: ['##...##', '##...##', '##..###', '##..###', '##.#.##', '###..##', '###..##', '##...##', '##...##'],
+  Я: ['.######', '##...##', '##...##', '##...##', '.######', '...####', '..##.##', '.##..##', '##...##'],
 }
 const banks: Record<string, [string, number, number, number]> = {
   'A-4': ['СЛА', main.rows, 5 / (tunnelLeft + shape.a), 1],
@@ -54,6 +55,12 @@ const banks: Record<string, [string, number, number, number]> = {
 }
 const whiteSeats = [0xece9e2, 0xe4e1da, 0xf0eee8]
 const darkSeats = [0x3d4448, 0x464f54, 0x50595f, 0x596268]
+
+// grass runs right up to the front wall all round
+const lawn = SLOTS.filter((slot) => slotLength(shape, slot, 0) > 0).flatMap((slot) => Array.from({ length: 24 }, (_, i): [number, number] => {
+  const p = pathPoint(shape, slot, i / 24, -0.3)
+  return [p.x, p.z]
+}))
 
 export const aleksandarShalamanov: StadiumSpec = {
   id: 'aleksandar-shalamanov',
@@ -100,10 +107,11 @@ export const aleksandarShalamanov: StadiumSpec = {
     dugoutSlot: 'N', ownFence: false,
     gates: [{ slot: 'S', s: 0.125 }, { slot: 'S', s: 0.5 }, { slot: 'S', s: 0.86 }],
     dugoutLength: 9.5, dugoutFrom: 4, dugoutSeats: { rows: 1, pitch: 0.77 },
+    fourthOfficial: false,
     boardsOff: 10, boardsEnds: 9, boardsEndsHalf: 32, boardless: ['N'],
-    turf: { x: 54.9, z: 37.7 },
+    turf: { x: 90, z: 55, outline: lawn },
     look: {
-      aisle: '#a29e94', bareWalls: true, weathered: true, concrete: '#aaa6a0',
+      aisle: '#a29e94', bareWalls: true, weathered: true, concrete: '#e6e3dc',
       boardBack: steel, trim: '#464648', club, screen: '#45464a',
       seats: { pad: club, back: club },
       shelter: { color: '#e4e6e3', opacity: 0.22, clear: true, frame: '#deded8' },
@@ -118,11 +126,10 @@ export const aleksandarShalamanov: StadiumSpec = {
       const [letters, rows, p0, p1] = bank
       if (blockPosition >= p0 && blockPosition <= p1) {
         const pos = (blockPosition - p0) / (p1 - p0)
-        const width = 17
-        const col = Math.floor((pos - 0.06) * width / 0.88)
-        const glyph = letters[Math.floor(col / 6)] as keyof typeof glyphs | undefined
-        const line = Math.floor((rows - row - 4) * 7 / 10)
-        white = !glyph || glyphs[glyph][line]?.[col % 6] !== '#'
+        const width = 25
+        const col = Math.floor((pos - 0.04) * width / 0.92)
+        const glyph = letters[Math.floor(col / 9)] as keyof typeof glyphs | undefined
+        white = !glyph || glyphs[glyph][rows - row - 4]?.[col % 9] !== '#'
       }
     }
     const colours = white ? whiteSeats : darkSeats

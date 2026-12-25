@@ -45,7 +45,7 @@ export const PANELS: Sign[] = ['club', 'town', 'year', 'full', 'crest', 'council
 export function buildGround(bag: Bag) {
   // dry grass and earth inside the stands
   bag.flat('land|#6f7444', SITE, -0.06, oval(LAWN.track))
-  band(bag, 'track|#7f5344', 0, LAWN.track, -0.03)
+  band(bag, 'track|#a5805c', 0, LAWN.track, -0.03)
   band(bag, 'mark|#bdb6a6', -0.02, 0.14, -0.02)
   band(bag, 'mark|#bdb6a6', LAWN.track, LAWN.track + 0.14, -0.02)
   // a few faint lines on the main straight

@@ -2,7 +2,7 @@ import { BENDS, FAR_STAIRS, MAIN } from '../demo/spartakVarna'
 import { slotAt } from '../stadium/geometry'
 import type { SlotId } from '../stadium/types'
 import { stadium } from '../store'
-import { BOARD_PANEL } from './spartakFarArt'
+import { BOARD_CREST, BOARD_PANEL } from './spartakFarArt'
 import { type Cut, type Seg, along, carve, whole } from './band'
 import { type Bag, PAINTED, RUN, arc, deg, length, paths, shape, southS, spot, sweep } from './spartakFarKit'
 
@@ -44,9 +44,15 @@ export function buildFront(bag: Bag) {
     const face = sweep([seg], [[BOARD.d, BOARD.y0], [BOARD.d, BOARD.y1]])
     const uv = face.getAttribute('uv')
     const metres = uv.getX(uv.count - 2)
-    const count = Math.max(1, Math.round(metres / BOARD_PANEL))
-    for (let i = 0; i < uv.count; i++) uv.setX(i, (panel + count * uv.getX(i) / metres) * BOARD_PANEL)
-    panel += count
+    const count = Math.round(metres / BOARD_PANEL)
+    const stretch = metres / count / BOARD_PANEL
+    // a stretch too short for whole panels shows the crest alone, at its real size
+    const whole = metres > BOARD_PANEL * 1.4 || (stretch > 0.87 && stretch < 1.15)
+    for (let i = 0; i < uv.count; i++) {
+      const x = uv.getX(i)
+      uv.setX(i, whole ? (panel + count * x / metres) * BOARD_PANEL : BOARD_CREST * BOARD_PANEL + x - metres / 2)
+    }
+    if (whole) panel += count
     bag.add('boards', face)
   }
   bag.add('boardBack', sweep(walled, [[BOARD.d + 0.01, BOARD.y1], [-0.012, BOARD.y1]]))

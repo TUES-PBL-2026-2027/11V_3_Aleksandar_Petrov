@@ -2,6 +2,7 @@ import { BufferGeometry, Float32BufferAttribute, Shape, ShapeGeometry } from 'th
 import { BANK, BASE, FENCE } from './minyorClubGround'
 import type { ClubBag, V } from './minyorClubKit'
 import { uvOf } from './minyorClubTex'
+import { trimUv } from './signFont'
 
 // side view of a shelter: z and height, from the foot of the back to the front lip
 const ARCH: [z: number, y: number][] = [[-46.4, 0], [-46.4, 1.15], [-46.15, 1.65], [-45.6, 1.98], [-44.8, 2.1], [-43.9, 2.06], [-43, 1.82]]
@@ -31,7 +32,7 @@ function shelters(bag: ClubBag) {
   for (const [x0, x1] of SHELTERS) {
     const w = x1 - x0
     bag.add('skin', skin(x0, x1))
-    bag.card('banner', [(x0 + x1) / 2, 0.65, -46.43], Math.min(w - 0.3, 4.5), Math.min(1.1, (w - 0.3) * 0.4), Math.PI, uvOf('shelter'))
+    bag.card('banner', [(x0 + x1) / 2, 0.65, -46.43], Math.min(w - 0.3, 4.5), Math.min(w - 0.3, 4.5) * 250 / 1024, Math.PI, uvOf('shelter'))
     for (const x of [x0, x1]) {
       // end wall under the arch, and the yellow steel along its edge
       const side = new Shape()
@@ -87,7 +88,7 @@ function fence(bag: ClubBag) {
     const length = Math.hypot(x1 - x0, z1 - z0)
     const [x, z] = [(x0 + x1) / 2 - 0.1, (z0 + z1) / 2]
     const uv = uvOf((['fence0', 'fence1', 'fence2', 'fence3'] as const)[i % 4])
-    bag.card('banner', [x - 0.05, 1.1, z], length - 0.06, 2.1, turn - Math.PI / 2, uv)
+    bag.card('banner', [x - 0.05, 1.1, z], length - 0.06, 2.1, turn - Math.PI / 2, trimUv(uv, 512 / 252, (length - 0.06) / 2.1))
     bag.box('black', [x, 1.1, z], 0.06, 2.14, length, turn)
   })
   for (const z of [5, 9.5, 14]) {

@@ -1,7 +1,8 @@
 import { paint } from './canvasTextures'
+import { fillFit, signFont } from './signFont'
 
 /** the whole crest inside a box of the given size centred on x, y */
-function crest(g: CanvasRenderingContext2D, logo: HTMLImageElement, x: number, y: number, size: number) {
+export function crest(g: CanvasRenderingContext2D, logo: HTMLImageElement, x: number, y: number, size: number) {
   const scale = Math.min(size / logo.naturalHeight, size / logo.naturalWidth)
   const [w, h] = [logo.naturalWidth * scale, logo.naturalHeight * scale]
   g.drawImage(logo, x - w / 2, y - h / 2, w, h)
@@ -49,4 +50,13 @@ export function hoardingTexture(logo: HTMLImageElement | null, tile: number, hei
   })
   t.repeat.set(1 / tile, 1 / height)
   return t
+}
+
+/** a centred line with its middle at x, y; `size` is the font size in pixels */
+export function words(g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, room: number, color: string) {
+  g.font = signFont(800, size)
+  g.textAlign = 'center'
+  g.textBaseline = 'middle'
+  g.fillStyle = color
+  fillFit(g, text, x, y, room)
 }

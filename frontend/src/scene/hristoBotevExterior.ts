@@ -25,7 +25,7 @@ const wall = (segs: Seg[], d: number, y0: number, y1: number) => {
   return band([{ paths, y: y0 }, { paths, y: y1 }])
 }
 
-/** 1. solid closed grey concrete core with its gallery slabs and the lit bays in front of it */
+/** 1. solid closed grey concrete core with its gallery slabs and the open bays in front of it */
 function buildConcreteShell() {
   const exoSegs = whole(EXOSKELETON_SLOTS)
 
@@ -43,12 +43,12 @@ function buildConcreteShell() {
     ]),
   ))
 
-  // warm golden-yellow architectural night uplight wash inside the concourse bays behind the yellow X-braces
-  const uplightWall = wall(exoSegs, CORE_D + 0.08, 4.6, 20.2)
+  // open concourse bays behind the yellow X-braces
+  const bayWall = wall(exoSegs, CORE_D + 0.08, 4.6, 20.2)
   // recessed dark ground-floor gated entrance bays around NE..NW
   const groundBays = wall(exoSegs, CORE_D + 0.12, FLOOR_Y, 4.35)
 
-  return { coreWall: mergeGeometries([coreWall, lowerSeal]), gallerySlabs, uplightWall, groundBays }
+  return { coreWall: mergeGeometries([coreWall, lowerSeal]), gallerySlabs, bayWall, groundBays }
 }
 
 /** 2. signature bright yellow exposed tubular steel X-bracing exoskeleton on NE, E, SE, S, SW, W, NW */

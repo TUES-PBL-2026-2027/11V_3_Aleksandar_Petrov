@@ -42,7 +42,7 @@ const lawn: [number, number][] = [
 const CORNER = Array.from({ length: 11 }, (_, i) => STAIRS.first + 3 * SEAT * (i + 1))
 const cornerRow = (row: number) => row - (main.rows - CORNER.length)
 
-const GREEN = 0x0c6b45
+const GREEN = 0x07502f
 const WHITE = 0xe9edec
 const worn = (colour: number, rand: () => number) => {
   const f = 0.92 + rand() * 0.12

@@ -71,7 +71,7 @@ const addTrackWear = (shader: WebGLProgramParametersWithUniforms) => {
         float lanes = step(0.0, r) * step(r, ${(LANES * LANE_W).toFixed(2)});
         float fade = 1.0 - smoothstep(0.25, 0.7, fwidth(r));
         float wear = pow(0.5 - 0.5 * cos(r * ${((2 * Math.PI) / LANE_W).toFixed(4)}), 2.0) * fade;
-        diffuseColor.rgb *= 1.0 + lanes * wear * 0.08;
+        diffuseColor.rgb *= 1.0 + lanes * wear * 0.3;
       }
     `)
 }
@@ -114,7 +114,7 @@ export function ArdaYard() {
     greenStrip: mottled('#7fc241', ['#6db134', '#8fd052', '#76b83b'], 650, 28, 19),
     gravel: mottled('#c2b8a3', ['#afa48e', '#d1c8b4', '#b4aa96'], 950, 26, 23),
     asphalt: mottled('#6d7076', ['#5b5e64', '#7e8086', '#66686e'], 540, 34, 29),
-    bank: mottled('#2d421f', ['#223416', '#3a5228', '#3c4028'], 920, 30, 37),
+    bank: mottled('#4c6433', ['#3f5629', '#5c7540', '#615f3d'], 920, 30, 37),
   }), [])
 
   useEffect(() => () => boards.dispose(), [boards])
@@ -126,7 +126,7 @@ export function ArdaYard() {
 
   return <>
     <Solid pieces={pieces.bank}>
-      <meshLambertMaterial map={tex.bank} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+      <meshLambertMaterial map={tex.bank} emissive="#ffffff" emissiveMap={tex.bank} emissiveIntensity={0.14} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
     </Solid>
     <Solid pieces={pieces.gravel}>
       <meshLambertMaterial map={tex.gravel} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />

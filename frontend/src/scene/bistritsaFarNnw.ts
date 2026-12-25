@@ -85,7 +85,7 @@ export function buildNnwEnd(bag: Bag, crestPanel: ReturnType<typeof uprightCard>
     [59.8, 43.2],
     [56.0, 45.5],
   ]
-  bag.bannerWall(fenceBack, 3.62, 4.9, 10)
+  bag.bannerWall(fenceBack, 3.62, 4.9)
   // white backing behind the top fence banners
   const backing = fenceBack.map(([x, z]): [number, number] => [x + 0.14, z])
   bag.wall('white', backing, 3.62, 4.9, 5)

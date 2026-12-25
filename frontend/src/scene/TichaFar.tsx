@@ -7,7 +7,7 @@ import { Solid } from './LautaMainSolid'
 import { buildFrontFence } from './tichaFarFence'
 import { buildGuestCurve } from './tichaFarGuest'
 import { FLAT_MATS, MESH_MATS, farBag } from './tichaFarKit'
-import { buildOpenAndScoreboard } from './tichaFarOpen'
+import { buildOpenAndScoreboard, SCOREBOARD } from './tichaFarOpen'
 import { buildGreenSteps } from './tichaFarSteps'
 import { board1913Texture, buildTopAndCabin } from './tichaFarTop'
 import { useScoreScreen } from './useScoreScreen'
@@ -31,7 +31,7 @@ export function TichaFar() {
   const { pieces, stepShell, board1913, scoreboard } = useMemo(build, [])
   const meshMap = useMemo(() => meshTexture([0.1, 0.19]), [])
   const sign1913 = useMemo(() => board1913Texture(), [])
-  const scoreMap = useScoreScreen()
+  const scoreMap = useScoreScreen(SCOREBOARD.width, SCOREBOARD.height)
   useEffect(() => () => {
     meshMap.dispose()
     sign1913.dispose()
