@@ -41,13 +41,13 @@ async function get(url: string) {
   return response
 }
 
-/** fills the http cache with everything /?stadium=<id> loads at startup, without evaluating any of it */
-export function preloadViewer(stadiumId: string): void {
+/** fills the http cache with what every stadium loads at startup and, given an id, with its own files, without evaluating any of it */
+export function preloadViewer(stadiumId?: string): void {
   const venue = venues.find(({ spec }) => spec.id === stadiumId)
-  if (import.meta.env.DEV || !venue) return
+  if (import.meta.env.DEV || (stadiumId && !venue)) return
   manifest ??= get('/viewer-manifest.json').then((r) => r.json() as Promise<Manifest>)
   manifest.then(({ viewer, lazy }) => {
-    for (const url of [...viewer, ...lazy[SCENERY[stadiumId]] ?? [], venue.spec.logo]) {
+    for (const url of [...viewer, ...venue ? [...lazy[SCENERY[venue.spec.id]] ?? [], venue.spec.club.logo] : []]) {
       if (!url || started.has(url)) continue
       started.add(url)
       // the body has to be read or the browser may not keep it

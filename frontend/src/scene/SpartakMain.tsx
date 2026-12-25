@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { BackSide, DoubleSide, FrontSide } from 'three'
 import { meshTexture, ribTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
+import { GROUND_GRAIN, useGrain } from './grain'
 import { Solid } from './LautaMainSolid'
 import { buildBuilding } from './spartakMainBuilding'
 import { GRASS, mainBag, type Name } from './spartakMainKit'
@@ -35,6 +36,7 @@ function build() {
 
 /** Сектор А's building and officials' terrace, the camera towers, Трибуна „Соколъ“ and the outside of both */
 export function SpartakMain() {
+  const grain = useGrain()
   const pieces = useMemo(build, [])
   const crest = useCrest()
   const emblem = useCrest('/assets/logos/spartak-tunnel.png')
@@ -44,7 +46,7 @@ export function SpartakMain() {
   const some = (name: Name) => pieces[name].length > 0
   return <>
     {FLAT.filter(([name]) => some(name)).map(([name, color, glow]) => <Solid key={name} pieces={pieces[name]}>
-      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} roughness={0.85} side={DoubleSide} />
+      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} roughness={0.85} {...grain(GROUND_GRAIN[name] ?? 'plaster')} side={DoubleSide} />
     </Solid>)}
     {GLASS.filter(([name]) => some(name)).map(([name, color, opacity]) => <Solid key={name} pieces={pieces[name]}>
       <meshStandardMaterial color={color} roughness={0.6} transparent opacity={opacity} depthWrite={false} side={DoubleSide} />

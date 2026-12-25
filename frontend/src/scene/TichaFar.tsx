@@ -3,6 +3,7 @@ import { DoubleSide } from 'three'
 import { noRaycast } from './band'
 import { meshTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
+import { GROUND_GRAIN, useGrain } from './grain'
 import { Solid } from './LautaMainSolid'
 import { buildFrontFence } from './tichaFarFence'
 import { buildGuestCurve } from './tichaFarGuest'
@@ -28,6 +29,7 @@ function build() {
 
 /** front fence, Сектор Б, visitors' curve, open end, camera cabin and scoreboard */
 export function TichaFar() {
+  const grain = useGrain()
   const { pieces, stepShell, board1913, scoreboard } = useMemo(build, [])
   const meshMap = useMemo(() => meshTexture([0.1, 0.19]), [])
   const sign1913 = useMemo(() => board1913Texture(), [])
@@ -58,6 +60,7 @@ export function TichaFar() {
           emissive={color}
           emissiveIntensity={glow}
           roughness={rough}
+          {...grain(GROUND_GRAIN[name] ?? 'plaster')}
           side={DoubleSide}
           polygonOffset={GROUND_OFFSET.has(name)}
           polygonOffsetFactor={GROUND_OFFSET.has(name) ? -4 : 0}

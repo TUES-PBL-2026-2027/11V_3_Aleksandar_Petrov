@@ -5,6 +5,10 @@ import { rng } from '../rng'
 import { buildPlayerGeometry } from './Player'
 import { POSE_NAMES } from './poses'
 import { buildScenario, pickScenario } from './scenarios'
+import { matchKits } from './spec'
+import { clubs } from '../demo/clubs'
+
+const kits = matchKits(clubs.levski.kits, clubs.cskaSofia.kits)
 
 let model
 const seat = { x: 0, y: 7, z: 43 }
@@ -24,7 +28,7 @@ function spec(pose, mirror) {
 }
 
 function distance(player, target) {
-  const geometry = buildPlayerGeometry(model, [player])
+  const geometry = buildPlayerGeometry(model, [player], kits)
   const position = geometry.getAttribute('position')
   let closest = Infinity
   for (let i = 0; i < position.count; i++) {
@@ -37,7 +41,7 @@ describe('baked players', () => {
   it.each(POSE_NAMES)('grounds %s on both sides and produces finite geometry', (pose) => {
     for (const mirror of [false, true]) {
       const player = spec(pose, mirror)
-      const geometry = buildPlayerGeometry(model, [player])
+      const geometry = buildPlayerGeometry(model, [player], kits)
       geometry.computeBoundingBox()
       expect(geometry.boundingBox.min.y).toBeCloseTo(player.lift, 5)
       expect(geometry.boundingBox.max.y).toBeLessThan(3)

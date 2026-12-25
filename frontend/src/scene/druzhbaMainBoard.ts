@@ -1,4 +1,5 @@
 import { BOARD, YARD } from '../demo/druzhba'
+import type { Match } from '../match'
 import { paint } from './canvasTextures'
 import { block, C, type MainPiles, v } from './druzhbaMainKit'
 import { fillFit, signFont } from './signFont'
@@ -47,8 +48,7 @@ export function buildBoard({ solid, score }: MainPiles) {
     v(face, top, z + half), v(face, top, z - half), undefined, [[0, 0], [1, 0], [1, 1], [0, 1]])
 }
 
-export function boardTexture(seconds: number) {
-  const clock = [Math.floor(seconds / 60), seconds % 60].map((n) => String(n).padStart(2, '0')).join(':')
+export function boardTexture({ score, time }: Match) {
   const cols = 120
   const rows = 97
   const mask = document.createElement('canvas')
@@ -64,8 +64,8 @@ export function boardTexture(seconds: number) {
   stamp('ДОБРУДЖА', 29, 9, 10, 48)
   stamp('ДОБРИЧ', 29, 19, 10, 46)
   stamp('ГОСТИ', 84, 9, 10, 47)
-  stamp('0:0', 58, 49, 39, 93)
-  stamp(clock, 58, 81, 19, 69)
+  stamp(score.join(':'), 58, 49, 39, 93)
+  stamp(time, 58, 81, 19, 69)
   const pixels = m.getImageData(0, 0, cols, rows).data
   const pitch = 6
   return paint(cols * pitch, rows * pitch, (g) => {

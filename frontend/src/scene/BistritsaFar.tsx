@@ -16,6 +16,7 @@ import {
 } from './bistritsaFarTex'
 import { meshTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
+import { GROUND_GRAIN, useGrain } from './grain'
 import { Solid } from './LautaMainSolid'
 import { useCrest } from './useCrest'
 import { useScoreScreen } from './useScoreScreen'
@@ -54,6 +55,7 @@ function build() {
 
 /** everything except Сектор А: curved stand, nnw structure, ene side + booth + video screen, sse hall + tunnel, mast heads */
 export function BistritsaFar() {
+  const grain = useGrain()
   const g = useMemo(build, [])
   const crest = useCrest()
   const scoreMap = useScoreScreen(...ENE_SCREEN)
@@ -85,7 +87,7 @@ export function BistritsaFar() {
   return <>
     {FLAT_MATS.map(([name, color, glow, rough = 0.85]) => g.pieces[name].length > 0 && (
       <Solid key={name} pieces={g.pieces[name]}>
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} roughness={rough} side={DoubleSide} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} roughness={rough} {...grain(GROUND_GRAIN[name] ?? 'plaster')} side={DoubleSide} />
       </Solid>
     ))}
     {g.pieces.concrete.length > 0 && (

@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react'
-import { Color, DoubleSide, Float32BufferAttribute, type WebGLProgramParametersWithUniforms } from 'three'
+import { Color, DoubleSide, Float32BufferAttribute } from 'three'
 import { BOARD } from '../demo/ivaylo'
 import { noRaycast } from './band'
 import { useConcrete } from './concrete'
@@ -9,17 +9,13 @@ import { buildOuter } from './ivayloYardOuter'
 import { buildSides } from './ivayloYardSides'
 import { buildSouth } from './ivayloYardSouth'
 import { buildBenches, buildFront } from './ivayloYardStands'
-import { groundTexture, panelTexture } from './ivayloYardTex'
+import { panelTexture } from './ivayloYardTex'
 import { buildTrack } from './ivayloYardTrack'
+import { useGrain } from './grain'
 import { Solid } from './LautaMainSolid'
-import { useSurface } from './surfaces'
 import { useCrest } from './useCrest'
 import { useScoreScreen } from './useScoreScreen'
 
-/** each colour glows a little as itself, so that outer walls never turn black at dusk */
-const selfLit = (shader: WebGLProgramParametersWithUniforms) => {
-  shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;')
-}
 
 /** one list per material, each piece carrying its colour by vertex */
 function build() {
@@ -45,31 +41,29 @@ function build() {
 
 /** the track, front walls, benches, south buildings, west and east sides, shelters, masts and ground */
 export function IvayloYard() {
+  const grain = useGrain()
   const { pieces, lamps } = useMemo(build, [])
   const crest = useCrest()
   const screen = useScoreScreen(BOARD.width, BOARD.height)
-  const rubber = useSurface('rubber')
   const { maps } = useConcrete()
   const panels = useMemo(() => panelTexture(crest), [crest])
-  const ground = useMemo(groundTexture, [])
   useEffect(() => () => panels.dispose(), [panels])
-  useEffect(() => () => ground.dispose(), [ground])
 
   return <>
     <Solid pieces={pieces.land}>
-      <meshLambertMaterial map={ground} vertexColors side={DoubleSide} />
+      <meshLambertMaterial color="#e4e4e4" vertexColors {...grain('land')} side={DoubleSide} />
     </Solid>
-    <Solid pieces={pieces.track} shadows>
-      <meshLambertMaterial normalMap={rubber.normalMap} normalScale={[0.25, 0.25]} vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-6} />
+    <Solid pieces={pieces.track} shadows="receive">
+      <meshLambertMaterial vertexColors {...grain('rubber')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-6} />
     </Solid>
     <Solid pieces={pieces.mark}>
-      <meshLambertMaterial vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-5} polygonOffsetUnits={-20} />
+      <meshLambertMaterial vertexColors {...grain('land')} side={DoubleSide} polygonOffset polygonOffsetFactor={-5} polygonOffsetUnits={-20} />
     </Solid>
     <Solid pieces={pieces.concrete}>
       <meshStandardMaterial {...maps} vertexColors emissive="#3a3832" emissiveIntensity={0.3} roughness={0.96} side={DoubleSide} />
     </Solid>
     <Solid pieces={pieces.flat}>
-      <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.12} roughness={0.9} side={DoubleSide} onBeforeCompile={selfLit} />
+      <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.12} roughness={0.9} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>
     <Solid pieces={pieces.glass}>
       <meshStandardMaterial color="#27313f" emissive="#3a3040" emissiveIntensity={0.45} roughness={0.35} side={DoubleSide} />

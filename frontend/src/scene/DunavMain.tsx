@@ -12,7 +12,7 @@ import { buildEastTunnel } from './dunavMainTunnel'
 import { LampBank } from './Floodlights'
 import { Members } from './Members'
 import { useCrest } from './useCrest'
-import { useMatchClock } from './useScoreScreen'
+import { match } from '../match'
 
 type PileName = keyof MainPiles
 
@@ -42,9 +42,7 @@ export function DunavMain() {
     [],
   )
   const crest = useCrest()
-  const { seconds } = useMatchClock()
-  const clockText = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
-  const boardTex = useMemo(() => scoreboardTextures(crest, clockText), [crest, clockText])
+  const boardTex = useMemo(() => scoreboardTextures(crest, match), [crest])
 
   useEffect(() => () => {
     topSheet.dispose()

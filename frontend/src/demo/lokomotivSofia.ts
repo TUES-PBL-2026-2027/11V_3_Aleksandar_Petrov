@@ -3,6 +3,7 @@ import { slotLength } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
 import { inLettering, type Lettering } from './lokomotivLetters'
 import { A_STAIRS, A_TUNNEL, DUGOUTS, V_ENDS, V_PORTALS } from './lokomotivSofiaSite'
+import { clubs } from './clubs'
 
 export * from './lokomotivSofiaSite'
 
@@ -28,10 +29,10 @@ const glyph = (text: string, centre: number): Lettering => ({ text, origin: cent
 export const A_LETTERS = [glyph('Л', -41.4), glyph('О', -21.5), glyph('К', 21.2), glyph('О', 41.4)]
 /** `1929 ЛОКОМОТИВ 1929` in `u` metres; the middle portal splits the word after the М */
 export const V_LETTERS: Lettering[] = [
-  { text: '1929', origin: -63.2, pitch: 3.8, width: 2.9, height: 13, bottom: 3.5, stroke: 1 },
+  { text: '1929', origin: -62.3, pitch: 3.75, width: 3.1, height: 8.2, bottom: 6.6, stroke: 1.15 },
   { text: 'ЛОКОМ', origin: -42.4, pitch: 8.2, width: 6.6, height: 12, bottom: 4, stroke: 1.6 },
   { text: 'ОТИВ', origin: 3.4, pitch: 9.6, width: 7, height: 12, bottom: 4, stroke: 1.6 },
-  { text: '1929', origin: 49.6, pitch: 3.8, width: 2.9, height: 13, bottom: 3.5, stroke: 1 },
+  { text: '1929', origin: 49.9, pitch: 3.75, width: 3.1, height: 8.2, bottom: 6.6, stroke: 1.15 },
 ]
 /** dark seat bays beside the outer portals and at the south end of the seats, in `u` */
 const V_DARK = [[-68.5, -64], [66.5, 69.5], [74, 87]]
@@ -74,7 +75,7 @@ export const lokomotivSofia: StadiumSpec = {
   id: 'lokomotiv-sofia',
   name: '„Локомотив“',
   city: 'София',
-  logo: '/assets/logos/lokomotiv-sofia.svg',
+  club: clubs.lokomotivSofia,
   seed: 1929,
   shape,
   roof: { inner: 5, outer: 19, hInner: 30, hOuter: 30 },
@@ -111,7 +112,6 @@ export const lokomotivSofia: StadiumSpec = {
       seats: { pad: '#7d161c', back: '#5e1015' },
       shelter: { color: '#c4202a', opacity: 0.45, clear: true, frame: '#9d1a22' },
     },
-    homeKit: { shirt: '#d61c29', shorts: '#18181b', socks: '#18181b' },
   },
   soldOut: ['A-6'],
   // the central stairs and the tunnel mouth stay clear of chairs

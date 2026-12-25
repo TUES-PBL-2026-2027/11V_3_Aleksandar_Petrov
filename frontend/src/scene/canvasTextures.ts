@@ -1,5 +1,6 @@
 import { CanvasTexture, ClampToEdgeWrapping, RepeatWrapping, SRGBColorSpace } from 'three'
 import { COLORS } from '../colors'
+import type { Match } from '../match'
 import { rng } from '../rng'
 import { signFont } from './signFont'
 
@@ -68,7 +69,7 @@ const mix = (a: string, b: string, k: number) => `rgb(${rgb(a).map((x, i) => Mat
 // LED pixel pitch of the video screen texture, in texels
 const PIXEL = 4
 
-/** the home crest on a dark club-coloured glow, with the match time below it, for a screen of `width` by `height` metres */
+/** the home crest, the score and the visitors' crest on a dark club-coloured glow, the match time below, for a screen of `width` by `height` metres */
 export function scoreScreen(accent = COLORS.free, width: number, height: number) {
   const cv = document.createElement('canvas')
   cv.width = Math.round(SCREEN_ROWS * width / height)
@@ -77,9 +78,18 @@ export function scoreScreen(accent = COLORS.free, width: number, height: number)
   const tex = new CanvasTexture(cv)
   tex.colorSpace = SRGBColorSpace
   tex.anisotropy = 8
-  const time = { size: 0.118, y: 0.9 }
-  const draw = (logo: HTMLImageElement | null, text: string) => {
-    const { width: w, height: h } = cv
+  const { width: w, height: h } = cv
+  /** centred on `y`; every digit gets the same cell */
+  const digits = (text: string, y: number, px: number) => {
+    g.font = signFont(800, px)
+    const cell = (ch: string) => px * (ch === ':' ? 0.47 : 0.78)
+    let x = (w - [...text].reduce((sum, ch) => sum + cell(ch), 0)) / 2
+    for (const ch of text) {
+      g.fillText(ch, x + cell(ch) / 2, y)
+      x += cell(ch)
+    }
+  }
+  const draw = (home: HTMLImageElement | null, away: HTMLImageElement | null, { score, time }: Match) => {
     const glow = g.createRadialGradient(w / 2, h * 0.4, 0, w / 2, h * 0.4, w * 0.62)
     glow.addColorStop(0, mix(accent, COLORS.ground, 0.08))
     glow.addColorStop(0.6, mix(accent, COLORS.ground, 0.5))
@@ -89,28 +99,18 @@ export function scoreScreen(accent = COLORS.free, width: number, height: number)
     g.fillStyle = 'rgba(0,0,0,0.3)'
     for (let x = 0; x < w; x += PIXEL) g.fillRect(x, 0, 1, h)
     for (let y = 0; y < h; y += PIXEL) g.fillRect(0, y, w, 1)
-    const textTop = logo ? h * time.y : h * 0.5
-    if (logo) {
-      const box = h * 0.66
-      const scale = Math.min(box / logo.naturalHeight, (w * 0.6) / logo.naturalWidth)
-      const [lw, lh] = [logo.naturalWidth * scale, logo.naturalHeight * scale]
-      g.drawImage(logo, (w - lw) / 2, h * 0.05, lw, lh)
+    const middle = h * 0.42
+    for (const [crest, x] of [[home, 0.19], [away, 0.81]] as const) {
+      if (!crest) continue
+      const scale = Math.min((h * 0.62) / crest.naturalHeight, (w * 0.3) / crest.naturalWidth)
+      const [cw, ch] = [crest.naturalWidth * scale, crest.naturalHeight * scale]
+      g.drawImage(crest, w * x - cw / 2, middle - ch / 2, cw, ch)
     }
-    // tabular digits: every character gets the same cell
     g.fillStyle = '#fff'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    const px = h * time.size
-    g.font = signFont(800, px)
-    const digit = px * 0.78
-    const chars = [...text]
-    const cell = (ch: string) => (ch === ':' ? digit * 0.6 : digit)
-    const total = chars.reduce((sum, ch) => sum + cell(ch), 0)
-    let x = (w - total) / 2
-    for (const ch of chars) {
-      g.fillText(ch, x + cell(ch) / 2, textTop)
-      x += cell(ch)
-    }
+    digits(score.join(':'), middle, Math.min(h * 0.34, w * 0.13))
+    digits(time, h * 0.88, h * 0.12)
     tex.needsUpdate = true
   }
   return { tex, draw }

@@ -1,6 +1,7 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // one ring round a running track, high under the main stand and sinking to a few rows opposite it, see memory/beroe.md
 const RING = 55.4
@@ -123,7 +124,7 @@ export const beroe: StadiumSpec = {
   id: 'beroe',
   name: '„Берое“',
   city: 'Стара Загора',
-  logo: '/assets/logos/beroe.png',
+  club: clubs.beroe,
   seed: 1959,
   shape,
   // the main stand has a roof of its own: only the cameras read this one
@@ -169,7 +170,6 @@ export const beroe: StadiumSpec = {
       aisle: '#d9c23c', bareWalls: true, weathered: false, concrete: '#cfc8ba', trim: '#2f8a5b', club: '#12804a', screen: '#0f5a37',
       seats: { pad: '#2b9a62', back: '#12804a' }, shelter: { color: '#1a9b74', opacity: 0.8 },
     },
-    homeKit: { shirt: '#12804a', shorts: '#ffffff', socks: '#12804a' },
   },
   soldOut: ['A-13', 'G-7'],
   // nobody sits over the players' tunnel

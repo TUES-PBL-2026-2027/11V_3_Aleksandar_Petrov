@@ -122,11 +122,21 @@ export interface Look {
   shelter: { color: string; opacity: number; clear?: boolean; frame?: string }
 }
 
-/** outfield shirt, shorts and socks colours for the home team */
+/** outfield shirt, shorts and socks colours */
 export interface KitColours {
   shirt: string
   shorts: string
   socks: string
+}
+
+export interface Club {
+  name: string
+  /** 1 is Първа лига, 2 is Втора лига */
+  league: 1 | 2
+  /** the crest's address */
+  logo: string
+  /** home, away and maybe a third */
+  kits: KitColours[]
 }
 
 /** optional scene settings; every field has a default derived from the stands */
@@ -168,7 +178,6 @@ export interface Dressing {
   ownFence: boolean
   /** lowest rows cut back for the track in three steps: the block, and where the cut starts and each step's width as fractions of it */
   trackCut: { block: string; from: number; step: number }
-  homeKit: KitColours
 }
 
 export interface Stadium {
@@ -180,7 +189,7 @@ export interface Stadium {
   roof: { inner: number; outer: number; hInner: number; hOuter: number }
   stands: Stand[]
   blocks: Block[]
-  /** home club crest shown on the video screens (asset URL) */
-  logo?: string
+  /** the home club */
+  club: Club
   dressing?: Partial<Dressing>
 }

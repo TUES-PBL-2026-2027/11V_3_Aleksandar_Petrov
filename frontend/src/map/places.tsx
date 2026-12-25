@@ -9,7 +9,7 @@ export interface Place {
   body: ReactNode
 }
 
-export const crest = ({ spec }: Venue) => spec.logo && <img key={spec.id} src={spec.logo} alt="" draggable={false} />
+export const crest = ({ spec }: Venue) => <img key={spec.id} src={spec.club.logo} alt="" draggable={false} />
 
 export const cityPlaces: Place[] = cities.map((city) => ({
   id: city.name,
@@ -24,6 +24,6 @@ export const cityPlaces: Place[] = cities.map((city) => ({
 export const stadiumPlaces = new Map(cities.map((city) => [city.name, city.venues.map((venue): Place => ({
   id: venue.spec.id,
   coords: venue.coords,
-  label: `${venue.spec.name}, ${venue.club}`,
+  label: `${venue.spec.name}, ${venue.spec.club.name}`,
   body: <span className="stadium-pin__crest">{crest(venue)}</span>,
 }))]))

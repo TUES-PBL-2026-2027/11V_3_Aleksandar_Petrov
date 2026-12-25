@@ -1,5 +1,4 @@
 import { paint } from './canvasTextures'
-import { rng } from '../rng'
 import { fillFit, panelUv, signFont } from './signFont'
 import { DARK, PURPLE, WHITE } from './ivayloYardKit'
 
@@ -39,24 +38,4 @@ export function panelTexture(crest: HTMLImageElement | null) {
       if (key === 'crest' && crest) g.drawImage(crest, x + 58, y + 8, 84, 84)
     }
   })
-}
-
-/** pale mottling under the vertex colours of every piece of ground */
-export function groundTexture() {
-  const rand = rng(1924)
-  const t = paint(512, 512, (g) => {
-    g.fillStyle = '#e4e4e4'
-    g.fillRect(0, 0, 512, 512)
-    for (let i = 0; i < 900; i++) {
-      const [x, y, r, v] = [rand() * 512, rand() * 512, 4 + rand() * 22, rand() < 0.5 ? 170 : 255]
-      g.fillStyle = `rgba(${v},${v},${v},0.3)`
-      for (const dx of [-512, 0, 512]) for (const dy of [-512, 0, 512]) {
-        g.beginPath()
-        g.arc(x + dx, y + dy, r, 0, Math.PI * 2)
-        g.fill()
-      }
-    }
-  })
-  t.repeat.set(1 / 24, 1 / 24)
-  return t
 }

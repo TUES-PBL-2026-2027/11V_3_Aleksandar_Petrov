@@ -39,7 +39,7 @@ export function hillHeight(x: number, z: number) {
   return h
 }
 
-const GREENS = ['#34452a', '#4d5a30', '#66683a'].map((c) => new Color(c))
+const GREENS = ['#34452a', '#4d5a30'].map((c) => new Color(c))
 const SAND = new Color('#8a7355')
 const hash = (x: number, z: number) => {
   const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453
@@ -51,14 +51,13 @@ const noise = (x: number, z: number) => {
   return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v
 }
 
-/** dark and olive grass in patches, bare earth along the road, a path slanting up and here and there on the slope */
+/** olive grass, a little lighter here and there, with bare earth along the road and on a path slanting up */
 function tone(x: number, z: number, out: Color) {
   const n = noise(x / 13, z / 11) * 0.65 + noise(x / 4, z / 4) * 0.35
-  out.copy(GREENS[0]).lerp(GREENS[1], smooth((n - 0.3) * 4)).lerp(GREENS[2], smooth((n - 0.55) * 5))
+  out.copy(GREENS[0]).lerp(GREENS[1], 0.35 + n * 0.5)
   const road = smooth((4 - Math.abs(z + 69)) / 2)
   const path = smooth((3 - Math.abs(z + 76 - (x - 80) * 0.32 + Math.sin(x * 0.1) * 3)) / 2) * smooth((x - 40) / 20)
-  const bare = smooth((noise(x / 9 + 7, z / 7) - 0.68) * 6)
-  return out.lerp(SAND, Math.max(road, path, bare) * 0.85)
+  return out.lerp(SAND, Math.max(road, path) * 0.85)
 }
 
 /** the hill as one smooth sheet: the main stand's ground is left out and its edges are closed down to the ground */

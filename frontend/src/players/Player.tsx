@@ -1,7 +1,7 @@
 import { Bone, BufferAttribute, BufferGeometry, Color, Matrix3, Matrix4, MeshStandardMaterial, Object3D, Quaternion, SkinnedMesh, Vector3 } from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { NOMINAL_HEIGHT, getPose, poseRig, rig, type Pose } from './poses'
-import { matchKits, numberColour, type MatchKits, type PlayerSpec } from './spec'
+import { numberColour, type MatchKits, type PlayerSpec } from './spec'
 
 export const PLAYER_MODEL = '/assets/models/player.glb'
 
@@ -236,7 +236,7 @@ function clampByte(value: number) {
   return Math.max(0, Math.min(255, Math.round(value)))
 }
 
-export function buildPlayerGeometry(model: Object3D, players: PlayerSpec[], kits: MatchKits = matchKits()) {
+export function buildPlayerGeometry(model: Object3D, players: PlayerSpec[], kits: MatchKits) {
   // the tableaux are static. skin once, then draw the entire roster (including shirt-conformal back numbers) as one geometry.
   const root = clone(model)
   root.updateMatrixWorld(true)

@@ -10,7 +10,7 @@ export interface Cladding {
   bay?: [across: number, up: number]
   /** spacing of the fine corrugation running up the panels */
   rib?: number
-  /** strength of the panel tones, blotches and runoff streaks */
+  /** strength of the panel tones and the faint runoff */
   wear?: number
   /** heights (world y, or the v of the uv) where the face runs into something, shaded round them */
   dark?: [number, number?]
@@ -51,14 +51,14 @@ if (uCladWorld > 0.5) cladC = cladFlat ? vCladPos.xz : vec2(dot(vCladPos.xz, nor
 float cladH = uCladWorld > 0.5 ? vCladPos.y : vCladUv.y;
 vec2 cladFootprint = fwidth(cladC) / uCladBay;
 float cladPanel = 1.0 - smoothstep(0.22, 0.8, max(cladFootprint.x, cladFootprint.y));
-float cladTone = 1.0 + (cladHash(floor(cladC / uCladBay)) - 0.5) * 0.48 * uCladWear * cladPanel;
-cladTone *= 1.0 + (cladNoise(cladC / 13.0) - 0.5) * 0.56 * uCladWear;
+float cladTone = 1.0 + (cladHash(floor(cladC / uCladBay)) - 0.5) * 0.18 * uCladWear * cladPanel;
+cladTone *= 1.0 + (cladNoise(cladC / 13.0) - 0.5) * 0.18 * uCladWear;
 float cladRun = smoothstep(0.42, 0.87, cladNoise(cladC * vec2(0.29, 0.065))) * 0.8;
 ${desktop ? 'cladRun += smoothstep(0.55, 0.9, cladNoise(cladC * vec2(2.6, 0.2))) * 0.4 * clamp(1.0 - fwidth(cladC.x) * 2.0, 0.0, 1.0);' : ''}
-cladTone *= 1.0 - 0.42 * cladRun * uCladWear;
+cladTone *= 1.0 - 0.14 * cladRun * uCladWear;
 float cladJoint = max(cladLine(cladC.x, uCladBay.x, 0.24), cladLine(cladC.y, uCladBay.y, 0.24));
 float cladLit = max(cladLine(cladC.x - 0.21, uCladBay.x, 0.15), cladLine(cladC.y - 0.21, uCladBay.y, 0.15));
-cladTone *= (1.0 - 0.62 * cladJoint) * (1.0 + 0.55 * cladLit);
+cladTone *= (1.0 - 0.42 * cladJoint) * (1.0 + 0.3 * cladLit);
 if (uCladEdge < 1e4) cladLit = max(cladLit, cladLine(cladH - uCladEdge, 1e4, 0.14) * 2.0);
 float cladTop = max(fwidth(vCladUv.y), 1e-5);
 if (!cladFlat && cladTop < 0.25) cladLit = max(cladLit, uCladLip * 1.6 * smoothstep(1.0 - 2.0 * cladTop, 1.0, vCladUv.y) * step(vCladUv.y, 1.001));

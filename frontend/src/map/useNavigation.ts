@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { frame, same, viewAt, type View } from './camera'
-import { prefetchTiles, syncGoogleLayer, waitForTiles } from './satellite'
+import { prefetchView, syncSatellite, waitForTiles } from './satellite'
 
 /** which level the map shows, and everything that changes it: picks, hand moves, resizes and Escape */
 export function useNavigation(map: MapLibreMap | undefined, setHot: (hot: boolean) => void, leaving: boolean) {
@@ -24,8 +24,9 @@ export function useNavigation(map: MapLibreMap | undefined, setHot: (hot: boolea
     setBuffering(true)
     setLate(false)
     setView(next)
-    const wantGoogle = syncGoogleLayer(map, next)
-    prefetchTiles(map, frame(map, next), wantGoogle)
+    syncSatellite(map, next)
+    prefetchView(map, next)
+    frame(map, next)
     cancelWait.current = waitForTiles(map, next.level, () => setLate(true), () => {
       setBuffering(false)
       setLate(false)
@@ -41,7 +42,7 @@ export function useNavigation(map: MapLibreMap | undefined, setHot: (hot: boolea
       setView((last) => {
         const next = viewAt(map, last)
         if (same(last, next)) return last
-        syncGoogleLayer(map, next)
+        syncSatellite(map, next)
         return next
       })
     })

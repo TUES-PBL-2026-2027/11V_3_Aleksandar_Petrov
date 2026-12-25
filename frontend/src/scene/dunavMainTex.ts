@@ -1,4 +1,5 @@
 import { CanvasTexture, ClampToEdgeWrapping, SRGBColorSpace } from 'three'
+import type { Match } from '../match'
 import { fillFit, signFont } from './signFont'
 
 function makeCanvas(w: number, h: number) {
@@ -104,7 +105,7 @@ export function bannerTexture() {
 }
 
 /** 11 x 3 m scoreboard: white club panels at both ends, matte black red-LED matrix in the middle */
-export function scoreboardTextures(crest: HTMLImageElement | null, clockText: string) {
+export function scoreboardTextures(crest: HTMLImageElement | null, { score, time }: Match) {
   const [w, h] = [1024, 280]
   const { cv, g } = makeCanvas(w, h)
   const { cv: em, g: eg } = makeCanvas(w, h)
@@ -166,7 +167,7 @@ export function scoreboardTextures(crest: HTMLImageElement | null, clockText: st
     }
   }
 
-  // glowing red LED typography (clock, team names, no score: – : –)
+  // glowing red LED typography (clock, team names, score)
   const drawLed = (ctx: CanvasRenderingContext2D, glow: boolean) => {
     ctx.save()
     ctx.textAlign = 'center'
@@ -177,7 +178,7 @@ export function scoreboardTextures(crest: HTMLImageElement | null, clockText: st
     }
     ctx.fillStyle = glow ? '#ff3a2e' : '#ff4b3e'
     ctx.font = '800 66px "Consolas", "Courier New", monospace'
-    ctx.fillText(clockText, w / 2, pad + 56)
+    ctx.fillText(time, w / 2, pad + 56)
 
     ctx.fillStyle = glow ? '#ff2b22' : '#ff3d33'
     ctx.font = signFont(800, 44)
@@ -185,7 +186,7 @@ export function scoreboardTextures(crest: HTMLImageElement | null, clockText: st
     fillFit(ctx, 'ГОСТИ', ledX + ledW * 0.73, pad + 132, ledW * 0.44)
 
     ctx.font = '800 68px "Consolas", "Courier New", monospace'
-    ctx.fillText('–  :  –', w / 2, pad + 206)
+    ctx.fillText(score.join('  :  '), w / 2, pad + 206)
     ctx.restore()
   }
   drawLed(g, false)

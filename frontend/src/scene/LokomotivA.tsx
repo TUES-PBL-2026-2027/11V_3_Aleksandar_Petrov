@@ -4,10 +4,11 @@ import { SCOREBOARD } from '../demo/lokomotivSofia'
 import { noRaycast } from './band'
 import { meshTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
+import { useGrain } from './grain'
 import { Solid } from './LautaMainSolid'
 import { buildLokomotivAGrounds } from './lokomotivAGrounds'
 import { buildLokomotivAHall } from './lokomotivAHall'
-import { fasciaSignTexture, hallPanelTexture, perimeterBannerTexture, trackTexture, tunnelHoodTexture } from './lokomotivATextures'
+import { fasciaSignTexture, hallPanelTexture, perimeterBannerTexture, tunnelHoodTexture } from './lokomotivATextures'
 import { useCrest } from './useCrest'
 import { useScoreScreen } from './useScoreScreen'
 
@@ -57,7 +58,7 @@ function Scoreboard() {
         <boxGeometry args={[frameThick, height, depth + 0.08]} />
         <meshStandardMaterial color={BOARD_RED} emissive={BOARD_RED} emissiveIntensity={0.14} roughness={0.65} />
       </mesh>
-      {/* LED screen face using shared useScoreScreen (crest + random match time, no score) */}
+      {/* LED screen face using shared useScoreScreen (both crests, score, match time) */}
       <mesh geometry={faceGeo} position={[0, cy, 0.06]} raycast={noRaycast}>
         <meshBasicMaterial map={screenMap} color={[VIDEO_GAIN, VIDEO_GAIN, VIDEO_GAIN]} fog={false} />
       </mesh>
@@ -71,13 +72,13 @@ export function LokomotivA() {
   const grounds = useMemo(buildLokomotivAGrounds, [])
   const crest = useCrest()
   const concrete = useConcrete()
+  const grain = useGrain()
 
   const maps = useMemo(() => ({
     fascia: fasciaSignTexture(),
     panel: hallPanelTexture(crest),
     tunnel: tunnelHoodTexture(crest),
     banner: perimeterBannerTexture(crest),
-    track: trackTexture(),
     wire: meshTexture([0.1, 0.16]),
   }), [crest])
 
@@ -105,11 +106,11 @@ export function LokomotivA() {
       <Solid pieces={hall.tunnelArt}><meshStandardMaterial map={maps.tunnel} emissive="#ffffff" emissiveMap={maps.tunnel} emissiveIntensity={0.2} roughness={0.82} /></Solid>
 
       {/* pitch surround, weathered grey track, turf patches & open curves */}
-      <Solid pieces={grounds.track}><meshStandardMaterial map={maps.track} color="#e4e5e2" emissive="#66686a" emissiveIntensity={0.3} roughness={0.96} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} /></Solid>
-      <Solid pieces={grounds.turf}><meshStandardMaterial color="#3c732e" emissive="#1c3815" emissiveIntensity={0.16} roughness={0.95} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></Solid>
+      <Solid pieces={grounds.track}><meshStandardMaterial color="#8d8f8d" {...grain('asphalt')} emissive="#66686a" emissiveIntensity={0.3} roughness={0.96} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} /></Solid>
+      <Solid pieces={grounds.turf}><meshStandardMaterial color="#3c732e" {...grain('grass')} emissive="#1c3815" emissiveIntensity={0.16} roughness={0.95} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></Solid>
       <Solid pieces={grounds.wallConcrete}><meshLambertMaterial {...concrete.maps} color="#96948e" side={DoubleSide} /></Solid>
       <Solid pieces={grounds.banner}><meshStandardMaterial map={maps.banner} emissive="#ffffff" emissiveMap={maps.banner} emissiveIntensity={0.2} roughness={0.8} side={DoubleSide} /></Solid>
-      <Solid pieces={grounds.embankment}><meshLambertMaterial color="#5f8c40" emissive="#1f3413" side={DoubleSide} /></Solid>
+      <Solid pieces={grounds.embankment}><meshLambertMaterial color="#5f8c40" {...grain('grass')} emissive="#1f3413" side={DoubleSide} /></Solid>
       <Solid pieces={grounds.steel}><meshStandardMaterial color="#3a4048" roughness={0.7} metalness={0.3} side={DoubleSide} /></Solid>
       <Solid pieces={grounds.wireFence}><meshStandardMaterial map={maps.wire} color="#c4ccd4" emissive="#2a3038" roughness={0.8} transparent depthWrite={false} side={DoubleSide} /></Solid>
       <Solid pieces={grounds.gateYellow}><meshStandardMaterial color="#d8b818" emissive="#a88c0e" emissiveIntensity={0.18} roughness={0.8} side={DoubleSide} /></Solid>

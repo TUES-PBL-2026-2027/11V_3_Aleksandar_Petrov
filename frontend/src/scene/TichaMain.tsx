@@ -3,6 +3,7 @@ import { BackSide, FrontSide } from 'three'
 import { paint } from './canvasTextures'
 import { useConcrete } from './concrete'
 import { LampBank } from './Floodlights'
+import { GROUND_GRAIN, useGrain } from './grain'
 import { Solid } from './LautaMainSolid'
 import { buildBack } from './tichaMainBack'
 import { buildEnds } from './tichaMainEnds'
@@ -43,12 +44,13 @@ const banner = () => paint(2480, 128, (g) => {
 
 /** Сектор А: the vaulted roof, what stands behind the top row and the two ends */
 export function TichaMain() {
+  const grain = useGrain()
   const { pieces, lamps } = useMemo(build, [])
   const maps = useMemo(() => ({ roof: roofTexture(), banner: banner() }), [])
   const concrete = useConcrete()
   return <>
     {FLAT.map(([name, color, glow]) => <Solid key={name} pieces={pieces[name]}>
-      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} roughness={0.85} side={2} />
+      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} roughness={0.85} {...grain(GROUND_GRAIN[name] ?? 'plaster')} side={2} />
     </Solid>)}
     {([['concrete', '#a4a6a2'], ['bare', '#d2d3cd']] as const).map(([name, color]) => <Solid key={name} pieces={pieces[name]}>
       <meshLambertMaterial {...concrete.maps} color={color} side={2} />

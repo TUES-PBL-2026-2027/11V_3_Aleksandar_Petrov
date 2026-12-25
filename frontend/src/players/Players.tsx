@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { DataTexture, LinearFilter, Matrix4, RGBAFormat, Vector3 } from 'three'
+import { match } from '../match'
 import { rng } from '../rng'
 import { seatById, stadium, useStore } from '../store'
 import { buildPlayerGeometry, PLAYER_MODEL } from './Player'
@@ -29,14 +30,15 @@ function contactTexture() {
 }
 
 const shadow = contactTexture()
+const kits = matchKits(stadium.club.kits, match.opponent.kits)
 
 export function SeatMatch() {
-  const match = useStore((s) => s.match)
+  const seen = useStore((s) => s.match)
   const scenario = useMemo(() => {
-    if (!match) return null
-    const rand = rng(match.seed)
-    return buildScenario(pickScenario(rand), seatById.get(match.seatId)!.seat, rand)
-  }, [match])
+    if (!seen) return null
+    const rand = rng(seen.seed)
+    return buildScenario(pickScenario(rand), seatById.get(seen.seatId)!.seat, rand)
+  }, [seen])
   return (
     <>
       <Warmup />
@@ -62,8 +64,7 @@ function Warmup() {
 export function Players({ scenario, name }: { scenario: Scenario; name?: string }) {
   const player = useGLTF(PLAYER_MODEL).scene
   const ball = useGLTF(BALL_MODEL).scene
-  const kits = useMemo(() => matchKits(stadium.dressing?.homeKit), [])
-  const geometry = useMemo(() => buildPlayerGeometry(player, scenario.players, kits), [player, scenario.players, kits])
+  const geometry = useMemo(() => buildPlayerGeometry(player, scenario.players, kits), [player, scenario.players])
   useEffect(() => () => geometry.dispose(), [geometry])
   const matchBall = useMemo(() => {
     const root = ball.clone()

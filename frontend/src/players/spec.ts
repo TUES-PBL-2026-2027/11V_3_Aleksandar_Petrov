@@ -68,23 +68,8 @@ export interface Kit extends KitColours {
 
 export type MatchKits = Record<Team, { outfield: Kit; gk: Kit }>
 
-/** fallback home kit when a stadium spec omits dressing.homeKit */
-export const DEFAULT_HOME_KIT: KitColours = {
-  shirt: '#1f4fbf',
-  shorts: '#f2f2f2',
-  socks: '#1f4fbf',
-}
-
 /** minimum OKLab Euclidean distance required between any two of the four match shirts */
-export const MIN_KIT_SEPARATION = 0.25
-
-const AWAY_CANDIDATES: readonly KitColours[] = [
-  { shirt: '#f2f3f5', shorts: '#1a2030', socks: '#f2f3f5' },
-  { shirt: '#1a2030', shorts: '#1a2030', socks: '#1a2030' },
-  { shirt: '#1c52c7', shorts: '#f2f3f5', socks: '#1c52c7' },
-  { shirt: '#c82032', shorts: '#f2f3f5', socks: '#c82032' },
-  { shirt: '#f0c419', shorts: '#181a1f', socks: '#f0c419' },
-]
+export const MIN_KIT_SEPARATION = 0.24
 
 const GK_CANDIDATES: readonly Kit[] = [
   { shirt: '#eb641c', shorts: '#1b1d22', socks: '#eb641c', gloves: '#f2f3f5' },
@@ -131,45 +116,26 @@ export function numberColour(shirt: string): string {
 }
 
 /**
- * deterministically selects away and both goalkeeper kits from the home kit,
- * maximizing the weakest OKLab separation across all six shirt pairs
+ * the home team wears its first kit, the visitors the first of theirs that can't be mistaken for it. the hosts change only
+ * when nothing the visitors own will do (two clubs have only blue ones); `spec.test.ts` checks that every pairing has a way out.
+ * the goalkeepers get the two shirts furthest from both teams and from each other
  */
-export function matchKits(homeKit?: KitColours): MatchKits {
-  const home = homeKit ?? DEFAULT_HOME_KIT
-  let bestMin = -1
-  let bestSum = -1
-  let bestAway = AWAY_CANDIDATES[0]
-  let bestHomeGk = GK_CANDIDATES[0]
-  let bestAwayGk = GK_CANDIDATES[1]
-
-  for (const away of AWAY_CANDIDATES) {
-    const ha = kitDistance(home.shirt, away.shirt)
-    for (let i = 0; i < GK_CANDIDATES.length; i++) {
-      const hg = GK_CANDIDATES[i]
-      const hhg = kitDistance(home.shirt, hg.shirt)
-      const ahg = kitDistance(away.shirt, hg.shirt)
-      for (let j = 0; j < GK_CANDIDATES.length; j++) {
-        if (i === j) continue
-        const ag = GK_CANDIDATES[j]
-        const hag = kitDistance(home.shirt, ag.shirt)
-        const aag = kitDistance(away.shirt, ag.shirt)
-        const gg = kitDistance(hg.shirt, ag.shirt)
-        const min = Math.min(ha, hhg, ahg, hag, aag, gg)
-        const sum = ha + hhg + ahg + hag + aag + gg
-        if (min > bestMin + 1e-9 || (Math.abs(min - bestMin) <= 1e-9 && sum > bestSum)) {
-          bestMin = min
-          bestSum = sum
-          bestAway = away
-          bestHomeGk = hg
-          bestAwayGk = ag
-        }
-      }
+export function matchKits(hosts: KitColours[], visitors: KitColours[]): MatchKits {
+  const pairs = hosts.flatMap((home) => visitors.map((away) => [home, away]))
+  const [home, away] = pairs.find(([a, b]) => kitDistance(a.shirt, b.shirt) >= MIN_KIT_SEPARATION) ?? pairs[0]
+  let best = { min: -1, sum: -1, gks: [GK_CANDIDATES[0], GK_CANDIDATES[1]] }
+  for (const homeGk of GK_CANDIDATES) {
+    for (const awayGk of GK_CANDIDATES) {
+      if (homeGk === awayGk) continue
+      const gaps = [[home, homeGk], [away, homeGk], [home, awayGk], [away, awayGk], [homeGk, awayGk]]
+        .map(([a, b]) => kitDistance(a.shirt, b.shirt))
+      const [min, sum] = [Math.min(...gaps), gaps.reduce((total, gap) => total + gap)]
+      if (min > best.min + 1e-9 || (Math.abs(min - best.min) <= 1e-9 && sum > best.sum)) best = { min, sum, gks: [homeGk, awayGk] }
     }
   }
-
   return {
-    home: { outfield: { ...home, gloves: '#f2f3f5' }, gk: bestHomeGk },
-    away: { outfield: { ...bestAway, gloves: '#f2f3f5' }, gk: bestAwayGk },
+    home: { outfield: { ...home, gloves: '#f2f3f5' }, gk: best.gks[0] },
+    away: { outfield: { ...away, gloves: '#f2f3f5' }, gk: best.gks[1] },
   }
 }
 

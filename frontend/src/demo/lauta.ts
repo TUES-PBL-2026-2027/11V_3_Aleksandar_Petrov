@@ -1,5 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import type { SlotId, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // four separate stands of one system with open corners, measured on drone photos from 2026, see memory/lauta.md
 const shape = { a: 61.05, b: 42.2, r0: 0 }
@@ -85,7 +86,7 @@ export const lauta: StadiumSpec = {
   id: 'hristo-bonev',
   name: '„Христо Бонев“',
   city: 'Пловдив',
-  logo: '/assets/logos/lokomotiv-plovdiv.svg',
+  club: clubs.lokomotivPlovdiv,
   seed: 1926,
   shape,
   roof: { inner: ROOF.front, outer: ROOF.back, hInner: ROOF.top, hOuter: ROOF.top },
@@ -122,7 +123,6 @@ export const lauta: StadiumSpec = {
       seats: { pad: '#e4e6e6', back: '#1c1e22' },
       shelter: { color: '#d9dcdc', opacity: 1 },
     },
-    homeKit: { shirt: '#17181a', shorts: '#17181a', socks: '#17181a' },
   },
   soldOut: ['S-5', 'Y-1'],
   omitSeat: ({ slot, row, along, depth }) => {

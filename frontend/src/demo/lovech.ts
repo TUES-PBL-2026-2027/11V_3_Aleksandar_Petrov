@@ -1,6 +1,7 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // four stands close to the pitch, three of them under one roof, after the satellite, the club's seating plan and photos up to 2025, see memory/lovech.md
 export const CENTER_Z = -2.85
@@ -71,7 +72,7 @@ export const lovech: StadiumSpec = {
   id: 'lovech',
   name: '„Градски стадион“',
   city: 'Ловеч',
-  logo: '/assets/logos/lovech.png',
+  club: clubs.lovech,
   seed: 1921,
   shape,
   // the roofs are the stadium's own scenery: only the cameras read this one
@@ -118,7 +119,6 @@ export const lovech: StadiumSpec = {
       aisle: '#8f8c86', bareWalls: true, weathered: false, trim: '#e8702a', club: '#0f6b57', screen: '#0b3d33',
       seats: { pad: '#0f8268', back: '#0b6450' }, shelter: { color: '#2f7d52', opacity: 1 },
     },
-    homeKit: { shirt: '#1d2a5c', shorts: '#1d2a5c', socks: '#1d2a5c' },
   },
   soldOut: ['V-3', 'G-2'],
   // a mast stands in the middle of this one

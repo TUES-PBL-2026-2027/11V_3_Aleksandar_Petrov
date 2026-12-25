@@ -48,7 +48,7 @@ export function buildCities(list: Venue[]): CityCluster[] {
         [midLng + halfLng, midLat + halfLat],
       ],
       venues: group,
-      satellite: group.some((v) => v.satellite === 'google') ? 'google' : 'esri',
+      satellite: group.some((v) => v.satellite) ? 'esri' : 'google',
     }
   })
 }
@@ -64,7 +64,7 @@ export function stadiumFootprintGeoJSON(venue: Venue, segments = 48) {
     const ring = first[0] === last[0] && first[1] === last[1] ? venue.outline : [...venue.outline, first]
     return {
       type: 'Feature' as const,
-      properties: { id: venue.spec.id, name: venue.spec.name, club: venue.club },
+      properties: { id: venue.spec.id, name: venue.spec.name, club: venue.spec.club.name },
       geometry: {
         type: 'Polygon' as const,
         coordinates: [ring],
@@ -96,7 +96,7 @@ export function stadiumFootprintGeoJSON(venue: Venue, segments = 48) {
   ring.push(ring[0])
   return {
     type: 'Feature' as const,
-    properties: { id: venue.spec.id, name: venue.spec.name, club: venue.club },
+    properties: { id: venue.spec.id, name: venue.spec.name, club: venue.spec.club.name },
     geometry: {
       type: 'Polygon' as const,
       coordinates: [ring],

@@ -24,11 +24,20 @@ const hash = (i: number, j: number) => {
   const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453
   return s - Math.floor(s)
 }
+// the lawn asks for the same few cells a million times over, and the sine is the slow part
+const cells = new Map<number, number>()
+const cell = (i: number, j: number) => {
+  const key = i * 65536 + j
+  let value = cells.get(key)
+  if (value === undefined) cells.set(key, value = hash(i, j))
+  return value
+}
 /** smooth value noise in 0..1, one cell per unit */
 export function noise(x: number, z: number) {
-  const [i, j] = [Math.floor(x), Math.floor(z)]
-  const [fx, fz] = [x - i, z - j].map((t) => t * t * (3 - 2 * t))
-  const [a, b, c, d] = [hash(i, j), hash(i + 1, j), hash(i, j + 1), hash(i + 1, j + 1)]
+  const i = Math.floor(x), j = Math.floor(z)
+  const u = x - i, v = z - j
+  const fx = u * u * (3 - 2 * u), fz = v * v * (3 - 2 * v)
+  const a = cell(i, j), b = cell(i + 1, j), c = cell(i, j + 1), d = cell(i + 1, j + 1)
   return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz
 }
 

@@ -3,6 +3,7 @@ import { COLORS } from '../colors'
 import type { StadiumSpec } from '../stadium/build'
 import { rowDepth, rowHeight } from '../stadium/geometry'
 import type { Look, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // one 26-row bowl, about 28 degrees of rake; its back wall and top row are the same all the way round
 const MAIN: TierProfile = { d0: 0, h0: 1.5, rows: 26, rowDepth: 0.82, rise: 0.44, fascia: 1.5 }
@@ -46,7 +47,7 @@ export const balgarskaArmia: StadiumSpec = {
   name: '„Българска армия“',
   city: 'София',
   seed: 20261031,
-  logo: '/assets/logos/cska-sofia.svg',
+  club: clubs.cskaSofia,
   // first row 7 m behind the goal lines and the far touchline, corners rounded at 12 m
   shape: SHAPE,
   // inner opening about 124 x 87 m, so the roof covers every seat; the eaves rise towards the back
@@ -75,7 +76,6 @@ export const balgarskaArmia: StadiumSpec = {
   },
   soldOut: ['A-1', 'A-12', 'B-3', 'G-4', 'V-7'],
   dressing: {
-    homeKit: { shirt: '#ce1829', shorts: '#f2f2f2', socks: '#ce1829' },
     // pale cream concrete on the steps and the front walls; the step edges keep the club red
     look: { concrete: '#f1e8d2', bareWalls: true } as Look,
   },

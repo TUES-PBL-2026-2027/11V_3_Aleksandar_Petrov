@@ -8,10 +8,6 @@ const DIGITS: Record<number, string[]> = {
   4: ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
 }
 
-const SCORES: readonly [number, number][] = [[2, 1], [1, 0], [2, 0], [1, 1], [1, 2], [3, 1]]
-
-export const scoreFromSeed = (seed: number) => SCORES[Math.abs(seed | 0) % SCORES.length]
-
 const makeTex = (cv: HTMLCanvasElement) => {
   const tex = new CanvasTexture(cv)
   tex.colorSpace = SRGBColorSpace

@@ -1,6 +1,7 @@
 import type { Cut, StadiumSpec } from '../stadium/build'
 import { AISLE_HALF, tierBack } from '../stadium/geometry'
 import type { TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // the old oval, fitted to the drone photo: straights ±21 m, then bends of 61.5 m to the front row. the main stand stands apart, 8.5 m from the touchline
 const shape = { a: 21, b: 0, r0: 61.5, northHalfLength: 61 }
@@ -41,13 +42,15 @@ export const PLAYER_BANNERS = { inner: 5.2, outer: 19.4, rows: 16 }
 export const PLAYER_NOTCH = { front: 4.7, back: 2.9, rows: PLAYER_BANNERS.rows }
 /** the two glazed entrances in the middle of the main stand, at the front wall and halfway up the lower tier: half widths and the rows (1-based) they take */
 export const MAIN_PORTALS = [{ half: 2.8, rows: [1, 4] }, { half: 2.3, rows: [9, 13] }]
+/** the glazed opening with the crest high in the middle of the main stand, over the last rows of the upper tier */
+export const CREST_WINDOW = { half: 3.6, from: 9 }
 export const AMBULANCE_PASSAGE = { width: 5.2, height: 3.45, front: 6, rear: 32, road: 42 }
 
 export const georgiAsparuhov: StadiumSpec = {
   id: 'georgi-asparuhov',
   name: '„Георги Аспарухов“',
   city: 'София',
-  logo: '/assets/logos/levski.svg',
+  club: clubs.levski,
   seed: 20160423,
   shape,
   roof: { inner: 0, outer: 28, hInner: 50, hOuter: 50 },
@@ -75,7 +78,6 @@ export const georgiAsparuhov: StadiumSpec = {
   dressing: {
     openAir: true, boxStand: 'A', tunnelSlot: 'S', videoCorners: [], ribbonSlots: [], awayBlocks: [],
     gates: [{ slot: 'N', s: 0.15 }, { slot: 'N', s: 0.85 }], frontRecesses: [{ slot: 'N', s: 0.5, width: 2 * MAIN_PORTALS[0].half - 0.5 }], dugoutLength: 10.5, dugoutFrom: 4.2, dugoutSetback: 12,
-    homeKit: { shirt: '#1554cb', shorts: '#1554cb', socks: '#1554cb' },
   },
   soldOut: ['A-7', 'V-21'],
   ticketPrice: (stand, label, base) => {
@@ -86,7 +88,8 @@ export const georgiAsparuhov: StadiumSpec = {
   },
   omitSeat: ({ slot, row, along, depth }) => (slot === 'S' && row <= PLAYER_BANNERS.rows)
     || (slot === 'N' && depth < tierBack(lower) && (Math.abs(along) > shape.northHalfLength - mainStandInset(row) - 2 * AISLE_HALF
-      || MAIN_PORTALS.some(({ half, rows: [from, to] }) => row >= from && row <= to && Math.abs(along) < half))),
+      || MAIN_PORTALS.some(({ half, rows: [from, to] }) => row >= from && row <= to && Math.abs(along) < half)))
+    || (slot === 'N' && depth > upper.d0 && row >= CREST_WINDOW.from && Math.abs(along) < CREST_WINDOW.half),
   // V: a few blue rows, a yellow band, then blue with stray yellow seats; the middle block is all mixed
   paint: ({ stand, slot, row, rand }) => {
     const shade = blue[Math.floor(rand() * blue.length)]

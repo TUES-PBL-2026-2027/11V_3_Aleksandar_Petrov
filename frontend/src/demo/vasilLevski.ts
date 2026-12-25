@@ -1,6 +1,7 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { inVomitory, slotLength } from '../stadium/geometry'
 import type { SlotId } from '../stadium/types'
+import { clubs } from './clubs'
 
 const open = { d0: 0, h0: 0.75, rows: 42, rowDepth: 0.84, rise: 0.36, fascia: 0.75 }
 const lower = { ...open, rows: 19 }
@@ -97,7 +98,7 @@ export const vasilLevski: StadiumSpec = {
     NW: terrace([['B', 20, 1], ['B', 18, 1], ['B', 17, 1], ['A', 15, 1]], [1, 2, 3]),
   },
   soldOut: ['B-22', 'G-40'],
-  logo: '/assets/logos/septemvri.svg',
+  club: clubs.septemvri,
   dressing: {
     openAir: true,
     boxStand: 'A',
@@ -111,7 +112,6 @@ export const vasilLevski: StadiumSpec = {
     awayBlocks: [],
     dugoutLength: 7.5,
     trackCut,
-    homeKit: { shirt: '#8b0c14', shorts: '#f2f3f5', socks: '#8b0c14' },
   },
   omitSeat: ({ slot, blockId, blockPosition, along, row, depth }) =>
     (slot === 'N' && depth < 4.2 && Math.abs(along) < 2.2)

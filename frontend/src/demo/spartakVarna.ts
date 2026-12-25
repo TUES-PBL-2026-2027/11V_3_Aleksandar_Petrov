@@ -1,6 +1,7 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt, tierBack } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 export const OFFSET = { main: -4.1, falcon: -2.85, guest: 2.85, far: 4.1 }
 
@@ -79,7 +80,7 @@ export const spartakVarna: StadiumSpec = {
   id: 'spartak-varna',
   name: '„Спартак“',
   city: 'Варна',
-  logo: '/assets/logos/spartak-varna.svg',
+  club: clubs.spartakVarna,
   seed: 1918,
   shape,
   roof: { inner: 5, outer: 19, hInner: 32, hOuter: 32 },
@@ -130,7 +131,6 @@ export const spartakVarna: StadiumSpec = {
       seats: { pad: '#1d4ed8', back: '#1a44b8' },
       shelter: { color: '#c9dcea', opacity: 0.18, clear: true, frame: '#1d4e9e' },
     },
-    homeKit: { shirt: '#1a56c4', shorts: '#f2f3f5', socks: '#1a56c4' },
   },
   soldOut: ['A-5', 'V-4'],
   // the lowest step of the wings and the officials' terrace is a walkway, on Сектор В the lowest two

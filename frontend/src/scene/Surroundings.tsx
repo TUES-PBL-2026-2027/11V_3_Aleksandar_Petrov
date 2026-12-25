@@ -52,7 +52,7 @@ vec3 groundGlow(vec2 p) {
   float detail = 1.0 - smoothstep(0.12, 0.6, length(fwidth(p)));
   vec2 cell = abs(fract(p / 4.5) - 0.5);
   float joint = smoothstep(0.48, 0.495, max(cell.x, cell.y)) * detail;
-  float stain = 0.72 + 0.4 * vnoise(p * 0.22) + 0.16 * vnoise(p * 1.3);
+  float stain = 0.92 + 0.12 * vnoise(p * 0.22) + 0.06 * vnoise(p * 1.3);
   vec3 stone = vec3(0.075, 0.08, 0.092) * (1.0 - 0.6 * joint) * stain * paving(p);
   vec3 grass = vec3(0.022, 0.036, 0.011);
   vec3 soil = vec3(0.045, 0.041, 0.03);

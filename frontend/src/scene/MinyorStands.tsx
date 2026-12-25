@@ -38,9 +38,6 @@ export function MinyorStands() {
     <mesh geometry={parts.solid} raycast={noRaycast}>
       <meshLambertMaterial vertexColors side={DoubleSide} />
     </mesh>
-    <mesh geometry={parts.stains} raycast={noRaycast}>
-      <meshLambertMaterial color="#2e2b26" transparent opacity={0.34} depthWrite={false} side={DoubleSide} />
-    </mesh>
     <mesh geometry={parts.grid} raycast={noRaycast}>
       <meshLambertMaterial color="#2c4034" alphaMap={grid} alphaTest={0.3} transparent side={DoubleSide} />
     </mesh>

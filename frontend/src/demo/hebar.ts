@@ -1,6 +1,7 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // a small new main stand, the long lettered stand opposite and bare steps round the south bend, after the satellite and photos of 2023 to 2026, see memory/hebar.md
 /** the kerbs of both straight stands lie at z = ±RING; the bend turns round (BEND, 0) */
@@ -124,7 +125,7 @@ export const hebar: StadiumSpec = {
   id: 'hebar',
   name: '„Георги Бенковски“',
   city: 'Пазарджик',
-  logo: '/assets/logos/hebar.png',
+  club: clubs.hebar,
   seed: 1918,
   shape,
   roof: { inner: 43.3, outer: 52.3, hInner: 7.6, hOuter: 6.6 },
@@ -160,7 +161,6 @@ export const hebar: StadiumSpec = {
       aisle: { N: '#eab52a', S: '#d9b13a', NE: '#8f8b83', SE: '#8f8b83' }, bareWalls: true, weathered: false, concrete: '#f1efe8', trim: '#0c7a49', club: '#0c7a49', screen: '#0b3d2a',
       seats: { pad: '#0c8a52', back: '#0a6d41' }, shelter: { color: '#dfe6e4', opacity: 0.35, clear: true, frame: '#5f6568' },
     },
-    homeKit: { shirt: '#12a150', shorts: '#0c7a49', socks: '#0c7a49' },
   },
   soldOut: ['B-4'],
   omitSeat: ({ blockId, row, along }) => {

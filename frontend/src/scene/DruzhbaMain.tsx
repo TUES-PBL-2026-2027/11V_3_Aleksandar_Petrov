@@ -12,7 +12,7 @@ import { buildTunnel } from './druzhbaMainTunnel'
 import { LampBank } from './Floodlights'
 import { Members } from './Members'
 import { useCrest } from './useCrest'
-import { useMatchClock } from './useScoreScreen'
+import { match } from '../match'
 
 function build() {
   const p = mainPiles()
@@ -32,9 +32,8 @@ function build() {
 export function DruzhbaMain() {
   const { geometry: g, masts } = useMemo(build, [])
   const { maps } = useConcrete()
-  const { seconds } = useMatchClock()
-  const score = useMemo(() => boardTexture(seconds), [seconds])
-  const logo = useCrest(druzhba.logo)
+  const score = useMemo(() => boardTexture(match), [])
+  const logo = useCrest(druzhba.club.logo)
   const crest = useMemo(() => logo && crestTexture(logo, C.green), [logo])
   const rearSign = useMemo(() => rearSignTexture(logo), [logo])
   useEffect(() => () => Object.values(g).forEach((geometry) => geometry.dispose()), [g])

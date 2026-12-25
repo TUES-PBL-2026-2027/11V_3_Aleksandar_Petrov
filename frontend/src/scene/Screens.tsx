@@ -14,7 +14,7 @@ const { shape } = stadium
 const BOARD_SPEED = 0.35
 const BOARD_GAIN = 1.36
 const RIBBON_GAIN = 0.95
-const panel = openAir && !nationalStadium ? look.club : stadium.dressing?.homeKit?.shirt ?? look.club
+const panel = openAir && !nationalStadium ? look.club : stadium.club.kits[0].shirt
 // slightly above 1 stays under the bloom threshold, so the panels read bright without glowing
 const VIDEO_GAIN = 1.12
 

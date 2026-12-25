@@ -1,24 +1,29 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { setWorkerUrl } from 'maplibre-gl'
+import { setMaxParallelImageRequests, setWorkerUrl } from 'maplibre-gl'
 import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import '../home.css'
 import { preloadViewer } from '../preloadViewer'
 import { venues } from '../venues'
-import { cities, reducedMotion } from './camera'
+import { cities, reducedMotion, type View } from './camera'
 import { Hud } from './Hud'
 import { Markers } from './Markers'
 import { cityPlaces, stadiumPlaces } from './places'
 import { useFootprint } from './useFootprint'
 import { useMapInstance } from './useMapInstance'
+import { prefetchView } from './satellite'
 import { useNavigation } from './useNavigation'
 
 // Vite's worker bundling breaks this prebuilt file ("e is not defined") and nginx serves .mjs with a type
 // browsers refuse for workers, so it ships as text and runs from a blob
 setWorkerUrl(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' })))
+// Google serves tiles over http/2, so the default of 16 at once only makes the last ones wait
+setMaxParallelImageRequests(48)
 
 const LEAVE_MS = 260
+/** most stadiums in one city whose satellite pictures load before any is picked */
+const AHEAD = 3
 
 export default function HomeMap() {
   const { container, map, loaded } = useMapInstance()
@@ -40,10 +45,23 @@ export default function HomeMap() {
 
   const ready = loaded && !buffering
 
-  // after the satellite tiles, so the two don't compete
+  // the next steps load while the user looks around, after the satellite tiles in view so the two don't compete
   useEffect(() => {
-    if (level === 'stadium' && venue && ready) preloadViewer(venue.spec.id)
-  }, [level, venue, ready])
+    if (!map || !ready) return
+    if (level === 'city' && city!.venues.length <= AHEAD) {
+      for (const next of city!.venues) prefetchView(map, { level: 'stadium', city, venue: next })
+    }
+    preloadViewer(level === 'stadium' ? venue!.spec.id : undefined)
+  }, [map, level, city, venue, ready])
+
+  const picked = {
+    city: (name: string): View => ({ level: 'city', city: cities.find((c) => c.name === name) }),
+    stadium: (id: string): View => ({ level: 'stadium', city, venue: venues.find((v) => v.spec.id === id) }),
+  }
+  const aim = (next: View) => {
+    if (map) prefetchView(map, next)
+    if (next.venue) preloadViewer(next.venue.spec.id)
+  }
 
   return (
     <div className="app home" data-loading={!loaded} data-late={late} data-leaving={leaving}>
@@ -51,9 +69,9 @@ export default function HomeMap() {
       {map && createPortal(
         <>
           <Markers map={map} kind="city" places={cityPlaces} on={level === 'country' && ready}
-            onPick={(id) => go({ level: 'city', city: cities.find((c) => c.name === id) })} />
+            onAim={(id) => aim(picked.city(id))} onPick={(id) => go(picked.city(id))} />
           {city && <Markers key={city.name} map={map} kind="stadium-pin" places={stadiumPlaces.get(city.name)!} on={level === 'city' && ready}
-            onPick={(id) => go({ level: 'stadium', city, venue: venues.find((v) => v.spec.id === id) })} />}
+            onAim={(id) => aim(picked.stadium(id))} onPick={(id) => go(picked.stadium(id))} />}
         </>,
         map.getCanvasContainer(),
       )}

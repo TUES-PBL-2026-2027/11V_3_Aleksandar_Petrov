@@ -1,6 +1,7 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // two covered stands along the pitch and two bare curves on circles of their own, measured on satellite and drone pictures, see memory/lazur.md
 /** both curves turn round points on the pitch's long axis; the stands along the pitch stand well inside that ring, so their `d0` is negative */
@@ -72,7 +73,7 @@ export const lazur: StadiumSpec = {
   id: 'lazur',
   name: '„Лазур“',
   city: 'Бургас',
-  logo: '/assets/logos/chernomorets.png',
+  club: clubs.chernomorets,
   seed: 1997,
   shape,
   // the two stands have roofs of their own: only the cameras read this one
@@ -117,7 +118,6 @@ export const lazur: StadiumSpec = {
       aisle: YELLOW_STAIR, bareWalls: true, weathered: false, concrete: '#e9e2d3', trim: '#dfe3e6', club: '#1b4f9c', screen: '#1b4f9c',
       seats: { pad: '#8fc4e6', back: '#1b4f9c' }, shelter: { color: '#2f7fc4', opacity: 1 },
     },
-    homeKit: { shirt: '#1f7fcb', shorts: '#ffffff', socks: '#1f7fcb' },
   },
   soldOut: ['A-5', 'V-3'],
   paint: ({ stand, blockId, row, blockPosition, rand }) => {

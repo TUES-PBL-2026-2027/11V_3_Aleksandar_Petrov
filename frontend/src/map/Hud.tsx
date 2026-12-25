@@ -42,7 +42,7 @@ export function Hud({ view, ready, go, open }: HudProps) {
             <span className="home-card__crest">{crest(venue)}</span>
             <div className="home-card__text">
               <h2>{venue.spec.name}</h2>
-              <p>{venue.club}</p>
+              <p>{venue.spec.club.name}</p>
             </div>
             <button type="button" className="btn btn--primary" onClick={open}>Отвори 3D изглед</button>
           </>}

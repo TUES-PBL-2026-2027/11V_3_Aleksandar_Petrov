@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import type { ThreeElements } from '@react-three/fiber'
 import { BoxGeometry, CylinderGeometry, ExtrudeGeometry, Matrix4, Quaternion, Shape, Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { AMBULANCE_PASSAGE, MAIN_PORTALS, PLAYER_BANNERS, PLAYER_NOTCH, ambulanceBay, crestBanners, mainStandInset } from '../demo/georgiAsparuhov'
+import { AMBULANCE_PASSAGE, CREST_WINDOW, MAIN_PORTALS, PLAYER_BANNERS, PLAYER_NOTCH, ambulanceBay, crestBanners, mainStandInset } from '../demo/georgiAsparuhov'
 import { PARAPET, pathPoint, rowDepth, rowHeight, slotLength, tierBack, tierTop } from '../stadium/geometry'
 import { stadium } from '../store'
 import { useCladding } from './architecture'
@@ -111,6 +111,14 @@ export function CentreBuilding() {
   </>
 }
 
+const crestPane: Draw = (g, w, h, logo) => {
+  g.fillStyle = '#0f2c5c'
+  g.fillRect(0, 0, w, h)
+  g.fillStyle = '#1d4d8c'
+  for (let i = 1; i < 6; i++) g.fillRect(w * i / 6 - 2, 0, 4, h)
+  if (logo) crest(g, logo, w / 2, h * 0.52, h * 0.72)
+}
+
 const portalSign: Draw = (g, w, h) => {
   g.fillStyle = '#17398a'
   g.fillRect(0, 0, w, h)
@@ -122,7 +130,7 @@ export function MainPortals() {
   const g = useMemo(() => {
     const tiers = [...new Set(stadium.blocks.filter((b) => b.slot === 'N').map((b) => b.profile))].sort((a, b) => a.d0 - b.d0)
     const [lower, upper] = tiers
-    const frame: Matrix4[] = [], lit: Matrix4[] = [], dark: Matrix4[] = []
+    const frame: Matrix4[] = [], lit: Matrix4[] = [], dark: Matrix4[] = [], rail: Matrix4[] = [], lamps: Matrix4[] = []
     const box = (x: number, y: number, d: number, sx: number, sy: number, sz: number) => boxMatrix(x, y, -(shape.r0 + d), 0, sx, sy, sz)
     /** an opening with its face at depth d, reaching `deep` into the stand */
     const portal = (x: number, y: number, top: number, d: number, width: number, deep: number) => {
@@ -140,17 +148,34 @@ export function MainPortals() {
       { y: height(mid.rows[0] - 1), top: height(mid.rows[0] - 1) + 2.8, d: at(mid.rows[0] - 1), width: 2 * mid.half - 0.5, deep: (mid.rows[1] - mid.rows[0]) * lower.rowDepth },
     ]
     for (const b of boxes) portal(0, b.y, b.top, b.d, b.width, b.deep)
+    // the opening under the boxes: side walls, glass that hides the last steps and a railing in front
+    const sill = upper.h0 + (CREST_WINDOW.from - 2) * upper.rise
+    const lip = upper.d0 + (CREST_WINDOW.from - 1) * upper.rowDepth
+    const deep = tierBack(upper) - lip
+    const head = tierTop(upper) + 1
+    for (const side of [-1, 1]) {
+      frame.push(box(side * CREST_WINDOW.half, (sill + head) / 2, lip + deep / 2, 0.3, head - sill, deep))
+      lamps.push(box(side * 1.6, head - 0.05, lip + 0.4, 0.35, 0.06, 0.35))
+    }
+    const floor = sill + upper.rise + 0.03
+    dark.push(box(0, (sill + floor) / 2, lip + 0.4, 2 * CREST_WINDOW.half - 0.3, floor - sill, 0.8))
+    for (const y of [0.5, 0.95]) rail.push(box(0, floor + y, lip + 0.1, 2 * CREST_WINDOW.half - 0.3, 0.06, 0.06))
+    for (let x = -3; x <= 3; x += 1.5) rail.push(box(x, floor + 0.48, lip + 0.1, 0.06, 0.95, 0.06))
+    const window = { width: 2 * CREST_WINDOW.half - 0.3, height: head - floor, y: (head + floor) / 2, z: -(shape.r0 + lip + 0.75) }
     const half = shape.northHalfLength!
     for (const b of stadium.blocks) {
       if (b.slot !== 'N' || b.profile !== upper || !b.s0) continue
       portal(half * (2 * b.s0 - 1), upper.h0 - upper.fascia, upper.h0 + 1.3, upper.d0 - 0.5, 3.2, 0.9)
     }
-    return { frame, lit, dark, signs: boxes.map((b) => ({ width: b.width, y: b.top + 0.15, z: -(shape.r0 + b.d - 0.13) })) }
+    return { frame, lit, dark, rail, lamps, window, signs: boxes.map((b) => ({ width: b.width, y: b.top + 0.15, z: -(shape.r0 + b.d - 0.13) })) }
   }, [])
   return <>
     <Members matrices={g.frame}><meshStandardMaterial color="#e4e5e1" emissive="#2b2c2e" roughness={0.9} /></Members>
     <Members matrices={g.lit}><meshBasicMaterial color={[0.95, 0.76, 0.48]} /></Members>
     <Members matrices={g.dark}><meshStandardMaterial color="#20262e" roughness={0.7} /></Members>
+    <Members matrices={g.rail}><meshStandardMaterial color="#c3cad1" metalness={0.2} roughness={0.5} /></Members>
+    <Members matrices={g.lamps}><meshBasicMaterial color={[1.3, 1.05, 0.7]} /></Members>
+    <Print width={g.window.width} height={g.window.height} draw={crestPane} position={[0, g.window.y, g.window.z]} />
     {g.signs.map(({ width, y, z }) => <Print key={y} width={width * 0.8} height={0.55} draw={portalSign} position={[0, y + 0.02, z]} />)}
   </>
 }

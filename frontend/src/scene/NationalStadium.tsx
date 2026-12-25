@@ -37,6 +37,8 @@ function buildShell() {
   const pale: Matrix4[] = []
   const floor: Matrix4[] = []
   const glass: Matrix4[] = []
+  const lit: Matrix4[] = []
+  const frames: Matrix4[] = []
   const rail: Matrix4[] = []
   const openings: Matrix4[] = []
   const lights: Matrix4[] = []
@@ -44,10 +46,24 @@ function buildShell() {
   const box = (into: Matrix4[], x: number, y: number, z: number, w: number, h: number, d: number, rot = 0) =>
     into.push(boxMatrix(x, y, z, rot, w, h, d))
 
+  // a glazed window in a pale frame with bars, its face `out` metres off the given point; every fourth or so has a light on
+  const pane = (x: number, y: number, z: number, w: number, h: number, rot: number, out: number, bars: [number, number]) => {
+    const part = (into: Matrix4[], u: number, v: number, sw: number, sh: number, d: number, depth: number) =>
+      box(into, x + u * Math.cos(rot) + d * out * Math.sin(rot), y + v, z - u * Math.sin(rot) + d * out * Math.cos(rot), sw, sh, depth, rot)
+    part(Math.abs(Math.sin(x * 12.9 + y * 4.1 + z * 78.2) * 43758.5) % 1 < 0.24 ? lit : glass, 0, 0, w, h, 0, 0.1)
+    for (const side of [-1, 1]) {
+      part(frames, side * w / 2, 0, 0.16, h + 0.16, 0.08, 0.2)
+      part(frames, 0, side * h / 2, w, 0.16, 0.08, 0.2)
+    }
+    for (let i = 1; i < bars[0]; i++) part(frames, w * (i / bars[0] - 0.5), 0, 0.09, h, 0.05, 0.12)
+    for (let i = 1; i < bars[1]; i++) part(frames, 0, h * (i / bars[1] - 0.5), w, 0.09, 0.05, 0.12)
+  }
+
   for (const { x, z, rot } of along(segPaths(shape, full, FACADE + 0.24), 4.65)) {
     box(piers, x, 7.72, z, 0.58, 16.25, 0.75, rot)
-    box(glass, x + 2.24 * Math.sin(rot), 8.5, z + 2.24 * Math.cos(rot), 3.75, 4.38, 0.24, rot)
-    box(openings, x + 1.99 * Math.sin(rot), 1.88, z + 1.99 * Math.cos(rot), 3.6, 3.2, 0.22, rot)
+    const [wx, wz, facing] = [x + 2.325 * Math.sin(rot), z + 2.325 * Math.cos(rot), rot - Math.PI / 2]
+    pane(wx, 8.5, wz, 3.1, 4.38, facing, Math.sign(wx * Math.sin(facing) + wz * Math.cos(facing)), [3, 3])
+    box(openings, wx, 1.88, wz, 3.2, 3.2, 0.22, facing)
   }
 
   const serviceZ = shape.r0 + rowDepth(frontOf('S'), serviceDepth) - 0.2
@@ -75,7 +91,9 @@ function buildShell() {
   for (let x = -44; x <= 43; x += 4.9) {
     box(trim, x, 10.77, -95.11, 0.72, 10.8, 0.9)
     for (const y of [5.52, 16.05]) box(trim, x, y, -95.16, 1.02, 0.38, 1.05)
-    box(glass, x + 2.43, 10.7, -94.83, 2.65, 6.9, 0.18)
+    pane(x + 2.45, 12.55, -94.8, 2.2, 3.5, 0, -1, [2, 3])
+    box(trim, x + 2.45, 10.45, -94.85, 3.2, 0.3, 0.3)
+    pane(x + 2.45, 8.45, -94.8, 2.2, 3, 0, -1, [2, 3])
     box(openings, x + 2.43, 1.68, -94.85, 2.8, 3.35, 0.18)
     box(lights, x + 2.43, 3.18, -95, 1.7, 0.1, 0.12)
   }
@@ -86,7 +104,7 @@ function buildShell() {
     box(piers, x, 7.7, 97.4, 0.55, 16, 0.45)
     box(lights, x, 3.48, 97.51, 2.6, 0.09, 0.2)
     if (x === 22.5) continue
-    box(glass, x + 2.25, 8.5, 97.3, 3.8, 4.2, 0.21)
+    pane(x + 2.25, 8.5, 97.25, 3.4, 4.2, 0, 1, [3, 3])
     box(openings, x + 2.25, 1.8, 97.3, 3.7, 3.3, 0.25)
   }
   for (let x = -22; x <= 22; x += 5.5) box(pale, x, 17.6, 90.2, 0.5, 1.5, 0.5)
@@ -130,7 +148,7 @@ function buildShell() {
     fillSpread(g, 'ПФК СЕПТЕМВРИ СОФИЯ', 1100, 38, 1700)
   })
 
-  return { wall, deck, canopy, piers, stone, pale, floor, glass, rail, openings, lights, trim, ribs, title, board, fences: sectorFences(), band: topBand() }
+  return { wall, deck, canopy, piers, stone, pale, floor, glass, lit, frames, rail, openings, lights, trim, ribs, title, board, fences: sectorFences(), band: topBand(), bandBack: topBand(0.06) }
 }
 
 function Shell() {
@@ -156,6 +174,8 @@ function Shell() {
       <Members matrices={g.pale}><meshStandardMaterial color="#ecece6" emissive="#38383a" roughness={0.9} {...clad({ world: true, bay: [2, 0.9], lip: true, scan: 0.4, wear: 0.4 })} /></Members>
       <Members matrices={g.floor}><meshStandardMaterial color="#c8c8c1" roughness={0.95} {...clad({ world: true, bay: [2, 2], scan: 0.4 })} /></Members>
       <Members matrices={g.glass}><meshStandardMaterial color="#233943" roughness={0.22} metalness={0.55} emissive="#152125" /></Members>
+      <Members matrices={g.lit}><meshStandardMaterial color="#6b5a3c" emissive="#e0a85a" emissiveIntensity={0.75} roughness={0.4} /></Members>
+      <Members matrices={g.frames}><meshStandardMaterial color="#e2ddd0" emissive="#4d4940" roughness={0.8} /></Members>
       <Members matrices={g.openings}><meshStandardMaterial color="#272929" roughness={0.86} /></Members>
       <Members matrices={g.rail}><meshStandardMaterial color="#a3a99f" roughness={0.67} /></Members>
       <Members matrices={g.ribs}><meshStandardMaterial color="#f1f0ea" emissive="#46484a" roughness={0.72} /></Members>
@@ -163,10 +183,12 @@ function Shell() {
       <mesh geometry={g.band} raycast={noRaycast}>
         <meshBasicMaterial map={bandMap} color={[0.9, 0.9, 0.9]} side={2} />
       </mesh>
+      <mesh geometry={g.bandBack} raycast={noRaycast}><meshStandardMaterial color="#8e938f" roughness={0.8} side={2} /></mesh>
       <mesh position={[0, 22.2, 89.5]} rotation-y={Math.PI} raycast={noRaycast}>
         <planeGeometry args={[40, 1.27]} />
-        <meshBasicMaterial map={g.board} side={2} />
+        <meshBasicMaterial map={g.board} />
       </mesh>
+      <mesh position={[0, 22.2, 89.56]} raycast={noRaycast}><planeGeometry args={[40, 1.27]} /><meshStandardMaterial color="#8e938f" roughness={0.8} /></mesh>
       <Members matrices={g.lights}><meshBasicMaterial color="#cbd2c8" /></Members>
       <mesh position={[-1, 5.16, -95.49]} rotation-y={Math.PI} raycast={noRaycast}>
         <planeGeometry args={[62, 1.32]} />

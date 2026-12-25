@@ -1,6 +1,6 @@
 import { rng } from '../rng'
 import { AISLE_HALF, VOMITORY, bendEnd, inVomitory, isCorner, nextSlot, overPortal, ownsPortal, pathPoint, rowDepth, rowHeight, slotAt, slotLength, stairAt } from './geometry'
-import type { Block, BowlShape, Cutout, Dressing, Edge, Seat, SeatStatus, SlotId, Stadium, Stand, TierProfile } from './types'
+import type { Block, BowlShape, Club, Cutout, Dressing, Edge, Seat, SeatStatus, SlotId, Stadium, Stand, TierProfile } from './types'
 
 /** one block along a slot: stand id, label, width (relative to its neighbours), premium block */
 export type Cut = [stand: string, label: number, weight: number, central?: boolean, kind?: Block['kind']]
@@ -87,7 +87,7 @@ export interface StadiumSpec {
   stands: { id: string; name: string; price: number; closed?: boolean }[]
   ring: Partial<Record<SlotId, Deck[]>>
   soldOut: string[]
-  logo?: string
+  club: Club
   dressing?: Partial<Dressing>
   /** the paint colour of a seat */
   paint: (c: SeatContext) => number
@@ -174,7 +174,7 @@ export function buildStadium(spec: StadiumSpec): Stadium {
     blockIds: blocks.filter((b) => b.standId === s.id).map((b) => b.id),
   }))
 
-  return { id: spec.id, name: spec.name, city: spec.city, shape: spec.shape, tiers: spec.tiers, roof: spec.roof, stands, blocks, logo: spec.logo, dressing: spec.dressing }
+  return { id: spec.id, name: spec.name, city: spec.city, shape: spec.shape, tiers: spec.tiers, roof: spec.roof, stands, blocks, club: spec.club, dressing: spec.dressing }
 }
 
 function buildSeats(

@@ -1,6 +1,7 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // one ring of terraces round an eight-lane track, sunk into the ground except on the east, see memory/dunav.md
 const RING = 54.9
@@ -68,7 +69,7 @@ export const dunav: StadiumSpec = {
   id: 'dunav',
   name: '„Дунав“',
   city: 'Русе',
-  logo: '/assets/logos/dunav.png',
+  club: clubs.dunav,
   seed: 1949,
   shape,
   roof: { inner: 1.6, outer: 16.6, hInner: 9, hOuter: 7.6 },
@@ -115,7 +116,6 @@ export const dunav: StadiumSpec = {
       aisle: '#e3c22a', bareWalls: true, weathered: false, concrete: '#c4bcac', trim: '#1f4fa3', club: '#1f5fc4', screen: '#123a86',
       seats: { pad: '#22314f', back: '#1b2740' }, shelter: { color: '#2a63b8', opacity: 0.85 },
     },
-    homeKit: { shirt: '#f2f5f8', shorts: '#ffffff', socks: '#ffffff' },
   },
   soldOut: ['V-9', 'A-1'],
   // the sprint pocket, and the foot of the mast beside its stair

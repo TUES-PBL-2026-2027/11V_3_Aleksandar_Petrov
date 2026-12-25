@@ -1,7 +1,6 @@
-import { useLayoutEffect, useRef, type CSSProperties } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { Map as MapLibreMap } from 'maplibre-gl'
-import { insets } from './camera'
-import { solveCallouts, type CalloutBadge, type SafeRect } from './callouts'
+import { solveCallouts, type CalloutBadge } from './callouts'
 import type { Place } from './places'
 
 interface MarkersProps {
@@ -9,11 +8,13 @@ interface MarkersProps {
   kind: 'city' | 'stadium-pin'
   places: Place[]
   on: boolean
+  /** the pointer or focus is on a badge, a pick is likely */
+  onAim: (id: string) => void
   onPick: (id: string) => void
 }
 
 /** Badges pinned to the map. Positions go straight to the DOM on every map frame, never through state. */
-export function Markers({ map, kind, places, on, onPick }: MarkersProps) {
+export function Markers({ map, kind, places, on, onAim, onPick }: MarkersProps) {
   const list = useRef<HTMLUListElement>(null)
 
   useLayoutEffect(() => {
@@ -22,12 +23,11 @@ export function Markers({ map, kind, places, on, onPick }: MarkersProps) {
       return { svg, lines: [...svg.children], dot, badge, width: 0 }
     })
     let box: CalloutBadge
-    let rect: SafeRect
 
     const sync = () => {
       const snap = map.isMoving() ? (v: number) => v : Math.round
       const anchors = places.map(({ id, coords }, i) => ({ id, ...map.project(coords), halfW: nodes[i].width / 2 }))
-      for (const [i, c] of solveCallouts(anchors, box, rect).entries()) {
+      for (const [i, c] of solveCallouts(anchors, box).entries()) {
         const { svg, lines, dot, badge, width } = nodes[i]
         badge.style.transform = `translate3d(${snap(c.badgeX - width / 2)}px, ${snap(c.badgeY - box.top)}px, 0)`
         const showLeader = kind === 'stadium-pin' && c.hasLeader
@@ -57,9 +57,6 @@ export function Markers({ map, kind, places, on, onPick }: MarkersProps) {
         const radius = nodes[0].badge.querySelector<HTMLElement>('.stadium-pin__crest')!.offsetWidth / 2
         box = { top: radius, bottom: radius, radius, leader: 26 }
       }
-      const { top, bottom } = insets(map)
-      const { clientWidth, clientHeight } = map.getContainer()
-      rect = { minX: 8, maxX: clientWidth - 8, minY: top + 8, maxY: clientHeight - bottom }
       sync()
     }
 
@@ -75,12 +72,12 @@ export function Markers({ map, kind, places, on, onPick }: MarkersProps) {
 
   return (
     <ul className="markers" ref={list} data-on={on} inert={!on}>
-      {places.map(({ id, label, body }, i) => (
-        <li key={id} className="marker" style={{ '--i': i } as CSSProperties}>
+      {places.map(({ id, label, body }) => (
+        <li key={id} className="marker">
           <svg className="marker__leader" aria-hidden="true"><line /><line /></svg>
           <span className="marker__dot" aria-hidden="true" onClick={() => onPick(id)} />
           <div className="marker__badge">
-            <button type="button" className={kind} aria-label={label} onClick={() => onPick(id)}>{body}</button>
+            <button type="button" className={kind} aria-label={label} onPointerEnter={() => onAim(id)} onFocus={() => onAim(id)} onClick={() => onPick(id)}>{body}</button>
           </div>
         </li>
       ))}

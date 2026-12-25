@@ -21,8 +21,15 @@ Source: Poly Haven, https://polyhaven.com. Licence: CC0 1.0 Universal, https://p
 | --- | --- | --- | --- | --- |
 | `textures/paving_color.jpg`, `textures/paving_normal.jpg` | Concrete Pavement | Charlotte Baglioni | https://polyhaven.com/a/concrete_pavement | diffuse converted to neutral greyscale centered near sRGB 148 (1024 px) for clean tinting; `nor_gl` renormalized at 1024 px |
 | `textures/rubber_color.jpg`, `textures/rubber_normal.jpg` | Rubberized Track | Charlotte Baglioni | https://polyhaven.com/a/rubberized_track | diffuse downsampled to 512 px and converted from terracotta to neutral greyscale centered near sRGB 158; `nor_gl` downsampled to 512 px, damped to 0.72 strength and renormalized |
+| `textures/grain_hard.jpg`, red | Concrete Wall 008 | Dario Barresi, Charlotte Baglioni | https://polyhaven.com/a/concrete_wall_008 | brightness only, large stains filtered out, packed with `scripts/blender/prep_grain.py` (the same for every grain below) |
+| `textures/grain_hard.jpg`, green | Asphalt 04 | Jenelle van Heerden, Sergej Majboroda | https://polyhaven.com/a/asphalt_04 | same |
+| `textures/grain_hard.jpg`, blue | Plastered Wall | Amal Kumar | https://polyhaven.com/a/plastered_wall | same |
+| `textures/grain_soft.jpg`, red | Gravel Floor | Jenelle van Heerden, Matterfield | https://polyhaven.com/a/gravel_floor | same |
+| `textures/grain_soft.jpg`, blue | Gravelly Sand | Dario Barresi | https://polyhaven.com/a/gravelly_sand | same |
 
-The weathered concrete of the old open-air stands (`src/scene/concrete.ts`) is painted at load time on a canvas (grain, damp blotches, rain streaks) and paired with the Concrete 034 normal map; newer stands composite Concrete 034 with lighter load-time wear and share the same Concrete 034 normal map.
+`textures/grain_soft.jpg`, green is the brightness of Grass 004 from ambientCG above.
+
+The concrete of the stands (`src/scene/concrete.ts`) is Concrete 034, darker on the old open-air stands, with thin formwork joints drawn at load time and the concrete grain over it.
 
 `textures/minyor-graffiti.webp`: the fans' own murals and wall text at „Миньор“, redrawn from a [2021 StadiumDB photo](https://stadiumdb.com/stadiums/bul/stadion_minyor); the artwork belongs to its painters, used here only to show the real walls.
 
@@ -64,6 +71,12 @@ The weathered concrete of the old open-air stands (`src/scene/concrete.ts`) is p
 | `logos/hebar.png` | FC Hebar Pazardzhik crest | https://marek1915.com/wp-content/uploads/2026/11/Marek-hebar-refer-scaled.jpg | club trademark, used here only to show the home club on the home page, boards and banners |
 | `logos/marek.png` | FC Marek Dupnitsa crest | https://marek1915.com/wp-content/uploads/2026/11/Marek-hebar-refer-scaled.jpg | club trademark, used here only to show the home club on the home page, boards and banners |
 | `logos/lokomotiv-go.png` | OFC Lokomotiv Gorna Oryahovitsa crest | https://lokogo.bg/wp-content/uploads/2023/08/logo.png (official club site) | club trademark, used here only to show the home club on the home page, boards and banners |
+| `logos/fratria.png` | FC Fratria crest | https://commons.wikimedia.org/wiki/File:FC_Fratria_logo.png (made smaller) | listed on Commons as CC BY-SA 4.0; club trademark, used here only to show the visiting club on the scoreboards |
+| `logos/nesebar.png` | OFC Nesebar crest | https://en.wikipedia.org/wiki/File:Nesebar_logo.png (cropped) | non-free on Wikipedia, club trademark; used here only to show the visiting club on the scoreboards |
+| `logos/rilski-sportist.png` | FC Rilski Sportist Samokov crest | https://en.wikipedia.org/wiki/File:Rilski-sportist_small.png (white background removed) | non-free on Wikipedia, club trademark; used here only to show the visiting club on the scoreboards |
+| `logos/spartak-pleven.png` | OFC Spartak Pleven crest | https://en.wikipedia.org/wiki/File:OFC_Spartak.png | non-free on Wikipedia, club trademark; used here only to show the visiting club on the scoreboards |
+| `logos/sportist.png` | FC Sportist Svoge crest | https://en.wikipedia.org/wiki/File:Sportist_svoge.png (cropped) | non-free on Wikipedia, club trademark; used here only to show the visiting club on the scoreboards |
+| `logos/vihren.png` | OFC Vihren Sandanski crest | https://en.wikipedia.org/wiki/File:Vihren_logo_old.png (cropped) | non-free on Wikipedia, club trademark; used here only to show the visiting club on the scoreboards |
 
 `logos/spartak-tunnel.png` traces the lower tunnel emblem visible in the 2024 stadium drone footage, checked against the [pitch-side tunnel photo](https://darik.bg/stadion-spartak-gotov-za-macha-sas-slavia).
 

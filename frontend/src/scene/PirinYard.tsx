@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { DoubleSide } from 'three'
 import { noRaycast } from './band'
 import { LampBank } from './Floodlights'
+import { useGrain } from './grain'
 import { yardBag } from './ivayloYardKit'
 import { buildBend } from './pirinYardBend'
 import { buildGround } from './pirinYardGround'
@@ -21,6 +22,7 @@ function build() {
 
 /** the field's edge, the turf, the bend, the club house, the masts, the hill and the ground */
 export function PirinYard() {
+  const grain = useGrain()
   const { bag, lamps, hill } = useMemo(build, [])
   const crest = useCrest()
   const atlas = useMemo(() => signAtlas(crest), [crest])
@@ -30,7 +32,7 @@ export function PirinYard() {
   return <>
     <YantraParts bag={bag} />
     <mesh geometry={hill} raycast={noRaycast}>
-      <meshLambertMaterial vertexColors emissive="#1a2016" side={DoubleSide} />
+      <meshLambertMaterial vertexColors {...grain('land')} emissive="#1a2016" side={DoubleSide} />
     </mesh>
     {/* one side only, so no word is ever read backwards */}
     <Solid pieces={bag.pieces.sign}>

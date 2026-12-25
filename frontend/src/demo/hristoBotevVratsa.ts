@@ -1,6 +1,7 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // one concrete oval on earth banks round a new red track, after the satellite and photos up to october 2026, see memory/hristo-botev-vratsa.md
 export const RING = 55
@@ -109,7 +110,7 @@ export const hristoBotevVratsa: StadiumSpec = {
   id: 'hristo-botev-vratsa',
   name: '„Христо Ботев“',
   city: 'Враца',
-  logo: '/assets/logos/botev-vratsa.svg',
+  club: clubs.botevVratsa,
   seed: 1921,
   shape,
   // the roof is the building's own: only the cameras read this one
@@ -162,7 +163,6 @@ export const hristoBotevVratsa: StadiumSpec = {
       aisle: STONE, bareWalls: true, weathered: false, concrete: '#c4b69e', trim: '#0f6b3c', club: '#0f6b3c', screen: '#0b3d25',
       seats: { pad: '#1f7a45', back: '#17603a' }, shelter: { color: '#cfe3d6', opacity: 0.55 },
     },
-    homeKit: { shirt: '#138a4d', shorts: '#138a4d', socks: '#138a4d' },
   },
   soldOut: ['A-5', 'B-2'],
   omitSeat: ({ stand, row }) => stand === 'G' && row <= BARE_STEPS,

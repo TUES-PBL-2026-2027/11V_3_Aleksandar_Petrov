@@ -1,6 +1,7 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // terraces round a running track under the longest canopy in Bulgaria, after the club's block plan, the satellite and photos, see memory/ivaylo.md
 export const RING = 51.7
@@ -121,7 +122,7 @@ export const ivaylo: StadiumSpec = {
   id: 'ivaylo',
   name: '„Ивайло“',
   city: 'Велико Търново',
-  logo: '/assets/logos/etar.png',
+  club: clubs.etar,
   seed: 1958,
   shape,
   // the canopy is the stadium's own scenery: only the cameras read this one
@@ -182,7 +183,6 @@ export const ivaylo: StadiumSpec = {
       aisle: '#c2bba3', bareWalls: true, weathered: false, concrete: CONCRETE, trim: '#6a55b0', club: '#5b3fa8', screen: '#35217a',
       seats: { pad: '#5b3fa8', back: '#4a3290' }, shelter: { color: '#d8d6e0', opacity: 0.55 },
     },
-    homeKit: { shirt: '#5b3fb5', shorts: '#5b3fb5', socks: '#5b3fb5' },
   },
   soldOut: ['A-9', 'V-2'],
   omitSeat: ({ blockId, slot, row, along, depth }) => {

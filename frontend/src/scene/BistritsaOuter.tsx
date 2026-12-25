@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { noRaycast } from './band'
 import { paint } from './canvasTextures'
+import { useGrain } from './grain'
 
 /** read from the satellite grid; the far edge of the small pitch is estimated from the drone photo */
 const PITCH = { x: [-13.5, 38], z: [-92, -62.5] }
@@ -55,13 +56,14 @@ const parkingTexture = () => paint(size(PARKING)[0] * PX, size(PARKING)[1] * PX,
 
 /** the small training pitch behind the main stand and the car park behind the curve */
 export function BistritsaOuter() {
+  const grain = useGrain()
   const maps = useMemo(() => [pitchTexture(), parkingTexture()], [])
   useEffect(() => () => maps.forEach((t) => t.dispose()), [maps])
   return <>
     {[PITCH, PARKING].map((area, i) => (
       <mesh key={i} position={[(area.x[0] + area.x[1]) / 2, GROUND, (area.z[0] + area.z[1]) / 2]} rotation-x={-Math.PI / 2} raycast={noRaycast}>
         <planeGeometry args={[...size(area)]} />
-        <meshLambertMaterial map={maps[i]} emissive="#ffffff" emissiveMap={maps[i]} emissiveIntensity={0.16} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-8} />
+        <meshLambertMaterial map={maps[i]} emissive="#ffffff" emissiveMap={maps[i]} emissiveIntensity={0.16} {...grain(i ? 'asphalt' : 'grass')} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-8} />
       </mesh>
     ))}
   </>

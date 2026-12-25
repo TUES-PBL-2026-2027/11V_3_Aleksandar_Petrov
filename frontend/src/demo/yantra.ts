@@ -1,6 +1,7 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // one long stand of two tiers on the hillside, running out round both bends of a red track, after the satellite and photos up to 2026, see memory/yantra.md
 /** the first row on the straight stands at z = -RING; each bend turns round (x, r0 - RING) */
@@ -76,7 +77,7 @@ export const yantra: StadiumSpec = {
   id: 'yantra',
   name: '„Христо Ботев“',
   city: 'Габрово',
-  logo: '/assets/logos/yantra.png',
+  club: clubs.yantra,
   seed: 1919,
   shape,
   // there is no roof: only the cameras read this one
@@ -129,7 +130,6 @@ export const yantra: StadiumSpec = {
       aisle: '#e3b51c', bareWalls: true, weathered: true, trim: '#0f5a34', club: '#0f5a34', screen: '#0b3d25',
       seats: { pad: '#24443f', back: '#1b3531' }, shelter: { color: '#1f6a45', opacity: 1 },
     },
-    homeKit: { shirt: '#138a3e', shorts: '#138a3e', socks: '#138a3e' },
   },
   soldOut: ['B-3', 'V-3'],
   paint: ({ blockId, stand, slot, row, along, rand }) => {

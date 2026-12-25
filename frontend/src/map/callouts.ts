@@ -16,13 +16,6 @@ export interface CalloutBadge {
   leader: number
 }
 
-export interface SafeRect {
-  minX: number
-  maxX: number
-  minY: number
-  maxY: number
-}
-
 export interface Callout {
   id: string
   anchorX: number
@@ -63,11 +56,10 @@ const captionExit = (vx: number, vy: number, halfW: number, bottom: number) =>
  * Lay out crests around their projected anchors. Every step is a continuous function of the anchors,
  * so badges glide back onto them while the map zooms in. The result keeps the input order.
  */
-export function solveCallouts(anchors: CalloutAnchor[], badge: CalloutBadge, rect: SafeRect): Callout[] {
+export function solveCallouts(anchors: CalloutAnchor[], badge: CalloutBadge): Callout[] {
   const { top, bottom, radius, leader } = badge
   const height = top + bottom + GAP
   const radialPasses = leader > 0 ? RADIAL_PASSES : 0
-  const wide = rect.maxX - rect.minX > rect.maxY - rect.minY
   const out = anchors.map(({ id, x, y }): Callout => (
     { id, anchorX: x, anchorY: y, badgeX: x, badgeY: y, hasLeader: false, lineEndX: x, lineEndY: y }
   ))
@@ -127,11 +119,11 @@ export function solveCallouts(anchors: CalloutAnchor[], badge: CalloutBadge, rec
         const push = overlap(dx, dy, width, height)
         if (push === 0) continue
         worst = Math.max(worst, push)
-        // wedged against the safe rect: slide the shorter way out, then along the roomier side
+        // slide the shorter way out, then only vertically so a jammed cluster still settles
         if (pass >= radialPasses) {
           const shiftX = (width - Math.abs(dx)) / 2
           const shiftY = (height - Math.abs(dy)) / 2
-          if (pass < SHORT_WAY_PASSES ? shiftX < shiftY : wide) {
+          if (pass < SHORT_WAY_PASSES && shiftX < shiftY) {
             out[i].badgeX -= (Math.sign(dx) || 1) * shiftX
             out[j].badgeX += (Math.sign(dx) || 1) * shiftX
           } else {
@@ -146,16 +138,6 @@ export function solveCallouts(anchors: CalloutAnchor[], badge: CalloutBadge, rec
         out[j].badgeX += dx * half
         out[j].badgeY += dy * half
       }
-    }
-    // an anchor that leaves the safe rect takes its badge along instead of pinning it to the edge
-    for (const [i, { x, y, halfW }] of anchors.entries()) {
-      const c = out[i]
-      const badgeX = Math.max(Math.min(rect.minX, x) + halfW, Math.min(Math.max(rect.maxX, x) - halfW, c.badgeX))
-      const badgeY = Math.max(Math.min(rect.minY, y) + top, Math.min(Math.max(rect.maxY, y) - bottom, c.badgeY))
-      // clamping can create a new overlap, so it needs another pass
-      worst = Math.max(worst, Math.abs(badgeX - c.badgeX), Math.abs(badgeY - c.badgeY))
-      c.badgeX = badgeX
-      c.badgeY = badgeY
     }
     if (worst < TOLERANCE) break
   }

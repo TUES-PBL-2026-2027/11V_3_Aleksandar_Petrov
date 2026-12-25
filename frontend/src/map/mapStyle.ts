@@ -17,28 +17,23 @@ export const footprintPaint = (hot: boolean) => ({
 })
 const resting = footprintPaint(false)
 
-const ESRI_TILES = ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']
+const GOOGLE_TILES = [0, 1, 2, 3].map((host) => `https://mt${host}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}`)
 
 export const style: StyleSpecification = {
   version: 8,
   sources: {
     'esri-world-imagery': {
       type: 'raster',
-      tiles: ESRI_TILES,
+      tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
       tileSize: 256,
       maxzoom: 19,
       attribution: '© Esri, Maxar, Earthstar Geographics',
     },
     // the country view's own tiles, stretched under the sharp ones so a flight never shows holes
-    'esri-base': { type: 'raster', tiles: ESRI_TILES, tileSize: 256, maxzoom: 8 },
+    'google-base': { type: 'raster', tiles: GOOGLE_TILES, tileSize: 256, maxzoom: 8 },
     'google-satellite': {
       type: 'raster',
-      tiles: [
-        'https://mt0.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
-        'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
-        'https://mt2.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
-        'https://mt3.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
-      ],
+      tiles: GOOGLE_TILES,
       tileSize: 256,
       maxzoom: 20,
       attribution: '© Google',
@@ -50,9 +45,10 @@ export const style: StyleSpecification = {
   },
   layers: [
     { id: 'earth', type: 'background', paint: { 'background-color': '#0d121c' } },
-    { id: 'satellite-base', type: 'raster', source: 'esri-base' },
-    { id: 'satellite', type: 'raster', source: 'esri-world-imagery', paint: { 'raster-fade-duration': 150 } },
-    { id: 'google-satellite', type: 'raster', source: 'google-satellite', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 600 }, 'raster-fade-duration': 150 } },
+    { id: 'satellite-base', type: 'raster', source: 'google-base' },
+    { id: 'satellite', type: 'raster', source: 'google-satellite', paint: { 'raster-fade-duration': 150 } },
+    // lifted towards Google's paler colours, so the change is hard to see
+    { id: 'esri', type: 'raster', source: 'esri-world-imagery', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 600 }, 'raster-fade-duration': 150, 'raster-brightness-min': 0.09, 'raster-saturation': -0.25 } },
     ...Object.keys(AERIALS).map((id) => ({ id: `aerial-${id}`, type: 'raster' as const, source: `aerial-${id}`, minzoom: 12, paint: { 'raster-fade-duration': 0 } })),
     { id: 'world-mask', type: 'fill', source: 'world-mask', paint: { 'fill-color': '#120d15', 'fill-opacity': byZoom(7, 0.56, 10.5, 0) } },
     { id: 'bulgaria-glow', type: 'line', source: 'bulgaria-border', paint: { 'line-color': ROSE, 'line-width': 5, 'line-blur': 3, 'line-opacity': byZoom(8, 0.18, 11, 0) } },

@@ -1,6 +1,7 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt, slotLength } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // +x the clubhouse end, -x the bare curve, -z Сектор А cut into the hill, +z Сектор Б; see memory/minyor.md
 const shape: BowlShape = { a: 45, b: 8, r0: 42.5, centerZ: -2.7, bends: { NW: { x: -43, r0: 44.5 }, NE: { x: 39.2, r0: 43 } } }
@@ -84,7 +85,7 @@ export const minyor: StadiumSpec = {
   id: 'minyor',
   name: '„Миньор“',
   city: 'Перник',
-  logo: '/assets/logos/minyor.png',
+  club: clubs.minyor,
   seed: 1919,
   shape,
   // open all round: only the cameras read it
@@ -128,7 +129,6 @@ export const minyor: StadiumSpec = {
       seats: { pad: '#f2bf12', back: '#1d1d20' },
       shelter: { color: '#1d1d20', opacity: 1 },
     },
-    homeKit: { shirt: '#f2bf12', shorts: '#1b1b1e', socks: '#f2bf12' },
   },
   soldOut: ['A-8', 'B-2'],
   paint: ({ stand, blockId, slot, row, blockPosition, depth, along, rand }) => {

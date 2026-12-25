@@ -1,6 +1,7 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // metres from the pitch centre, with the clubhouse at negative z
 const SOUTH = -40.5
@@ -61,7 +62,7 @@ export const druzhba: StadiumSpec = {
   id: 'druzhba',
   name: '„Дружба“',
   city: 'Добрич',
-  logo: '/assets/logos/dobrudzha.png',
+  club: clubs.dobrudzha,
   seed: 1919,
   shape: SHAPE,
   roof: { inner: 0, outer: 0, hInner: ROOF.under, hOuter: ROOF.crest },
@@ -127,6 +128,5 @@ export const druzhba: StadiumSpec = {
       trim: '#365347', club: '#1b7546', screen: '#163324',
       seats: { pad: '#254d3a', back: '#236443' }, shelter: { color: '#365a44', opacity: 0.85 },
     },
-    homeKit: { shirt: '#f1c416', shorts: '#146845', socks: '#efc71b' },
   },
 }

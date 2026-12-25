@@ -67,32 +67,6 @@ export function bannerTexture(crest: HTMLImageElement | null) {
   })
 }
 
-/** mottled ground: a base colour with soft blots of the others and fine grain */
-export function mottled(base: string, blots: string[], count: number, radius: number, seed: number) {
-  const rand = rng(seed)
-  return paint(1024, 640, (g) => {
-    g.fillStyle = base
-    g.fillRect(0, 0, 1024, 640)
-    for (let i = 0; i < count; i++) {
-      const [x, y, r] = [rand() * 1024, rand() * 640, radius * (0.3 + rand())]
-      const color = blots[Math.floor(rand() * blots.length)]
-      const blot = g.createRadialGradient(x, y, 0, x, y, r)
-      blot.addColorStop(0, `${color}99`)
-      blot.addColorStop(1, `${color}00`)
-      g.fillStyle = blot
-      g.fillRect(x - r, y - r, r * 2, r * 2)
-    }
-    const px = g.getImageData(0, 0, 1024, 640)
-    for (let i = 0; i < px.data.length; i += 4) {
-      const n = (rand() - 0.5) * 18
-      px.data[i] += n
-      px.data[i + 1] += n
-      px.data[i + 2] += n
-    }
-    g.putImageData(px, 0, 0)
-  })
-}
-
 /** mowing stripes, one light and one dark per repeat */
 export const stripeTexture = () => paint(512, 512, (g) => {
   const rand = rng(7)

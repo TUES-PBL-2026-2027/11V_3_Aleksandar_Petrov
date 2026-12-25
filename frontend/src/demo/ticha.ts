@@ -1,6 +1,7 @@
 import type { Cut, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // a horseshoe of low terraces round the lawn, open towards the sports hall; measured on satellite and drone photos, see memory/ticha.md.
 // -z is the main stand (Сектор А), +x the curve with the visitors' terrace
@@ -81,7 +82,7 @@ export const ticha: StadiumSpec = {
   id: 'ticha',
   name: '„Тича“',
   city: 'Варна',
-  logo: '/assets/logos/cherno-more.svg',
+  club: clubs.chernoMore,
   seed: 1913,
   shape,
   roof: { inner: 5, outer: 19, hInner: 31, hOuter: 31 },
@@ -116,7 +117,6 @@ export const ticha: StadiumSpec = {
       seats: { pad: '#dfe2e0', back: '#eef0ee' },
       shelter: { color: '#eceeed', opacity: 1 },
     },
-    homeKit: { shirt: '#138a50', shorts: '#f0f1ef', socks: '#138a50' },
   },
   soldOut: ['A-6', 'B-5'],
   omitSeat: ({ slot, row, along, blockPosition }) => {

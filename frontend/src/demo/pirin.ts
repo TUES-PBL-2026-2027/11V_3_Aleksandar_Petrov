@@ -1,6 +1,7 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // one long seated stand on the hillside and two parts of bare steps round the bend beside it, after the satellite and photos of 2022 to 2026, see memory/pirin.md
 /** the first row on the straight stands at z = -RING; the bend turns round (BEND.x, BEND.r0 - RING) */
@@ -92,7 +93,7 @@ export const pirin: StadiumSpec = {
   id: 'pirin',
   name: '„Христо Ботев“',
   city: 'Благоевград',
-  logo: '/assets/logos/pirin.png',
+  club: clubs.pirin,
   seed: 1922,
   shape,
   // there is no roof: only the cameras read this one
@@ -128,7 +129,6 @@ export const pirin: StadiumSpec = {
       aisle: '#e3b51c', bareWalls: true, weathered: false, concrete: '#f6f3ea', trim: '#0f5a3c', club: '#0f5a3c', screen: '#0b3d2a',
       seats: { pad: '#0f5a3c', back: '#0c4630' }, shelter: { color: '#1f6a45', opacity: 1 },
     },
-    homeKit: { shirt: '#0f7a43', shorts: '#0f7a43', socks: '#0f7a43' },
   },
   soldOut: ['A-6'],
   omitSeat: ({ blockId, row, along }) => blockId === 'A-1' && cornerRow(row) > 0 && along < STAIRS.x[0] + CORNER[cornerRow(row) - 1],

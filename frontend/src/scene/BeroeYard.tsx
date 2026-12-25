@@ -1,14 +1,14 @@
 import { useEffect, useMemo } from 'react'
-import { Color, DoubleSide, Float32BufferAttribute, type WebGLProgramParametersWithUniforms } from 'three'
+import { Color, DoubleSide, Float32BufferAttribute } from 'three'
 import { noRaycast } from './band'
 import { buildEnd, SCOREBOARD } from './beroeYardEnd'
 import { buildLow } from './beroeYardLow'
 import { buildRing } from './beroeYardRing'
 import { boardTexture, graffitiTexture, greenFenceTexture, rustyFenceTexture } from './beroeYardTex'
 import { buildTrack } from './beroeYardTrack'
+import { useGrain } from './grain'
 import { Solid } from './LautaMainSolid'
 import { clubBag } from './minyorClubKit'
-import { mottled } from './minyorClubTex'
 import { useSurface } from './surfaces'
 import { useCrest } from './useCrest'
 import { useScoreScreen } from './useScoreScreen'
@@ -41,13 +41,6 @@ const FLAT: Record<string, string> = {
 const PAINTED = ['eastGrass', 'kerb', 'sand', 'water', 'concretePad', 'line']
 const SOLID_NAMES = Object.keys(FLAT).filter((n) => !PAINTED.includes(n))
 
-/** soft self-illumination so outer walls and slopes stay readable at dusk */
-const selfLit = (shader: WebGLProgramParametersWithUniforms) => {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    '#include <emissivemap_fragment>',
-    '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;',
-  )
-}
 
 function build() {
   const bag = clubBag()
@@ -86,15 +79,12 @@ function build() {
 
 /** part 2 of „Берое“: track, ring walks/fences, sprint cut, east gate, scoreboard end, low side and outside ground */
 export function BeroeYard() {
+  const grain = useGrain()
   const g = useMemo(build, [])
   const crest = useCrest()
   const rubber = useSurface('rubber')
   const boards = useMemo(() => boardTexture(crest), [crest])
   const tex = useMemo(() => ({
-    asphalt: mottled('#66686c', ['#57595e', '#79797e', '#605f5b'], 540, 38, 19),
-    beige: mottled('#ada594', ['#968e7d', '#beb6a5', '#8c8373'], 680, 36, 23),
-    bank: mottled('#456134', ['#364d28', '#5e7343', '#6b6550'], 780, 32, 29),
-    greenRubber: mottled('#2d7553', ['#235e42', '#3a8660', '#2b6a4d'], 520, 34, 31),
     fence: greenFenceTexture(),
     rustyFence: rustyFenceTexture(),
     graffiti: graffitiTexture(),
@@ -113,25 +103,25 @@ export function BeroeYard() {
 
   return <>
     <Solid pieces={g.asphalt}>
-      <meshLambertMaterial map={tex.asphalt} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+      <meshLambertMaterial color="#66676a" {...grain('asphalt')} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
     </Solid>
     <Solid pieces={g.beige}>
-      <meshLambertMaterial map={tex.beige} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />
+      <meshLambertMaterial color="#a79f8e" {...grain('concrete')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />
     </Solid>
     <Solid pieces={g.bank}>
-      <meshLambertMaterial map={tex.bank} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+      <meshLambertMaterial color="#4c6138" {...grain('grass')} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
     </Solid>
     <Solid pieces={g.greenRubber}>
-      <meshLambertMaterial map={tex.greenRubber} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-5} />
+      <meshLambertMaterial color="#2d7352" {...grain('rubber')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-5} />
     </Solid>
-    <Solid pieces={g.track} shadows>
+    <Solid pieces={g.track} shadows="receive">
       <meshLambertMaterial map={rubber.map} normalMap={rubber.normalMap} normalScale={[0.25, 0.25]} color="#d27461" side={DoubleSide} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-10} />
     </Solid>
     <Solid pieces={g.painted}>
       <meshLambertMaterial vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-6} polygonOffsetUnits={-24} />
     </Solid>
     <Solid pieces={g.flat}>
-      <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.1} roughness={0.92} side={DoubleSide} onBeforeCompile={selfLit} />
+      <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.1} roughness={0.92} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>
     <Solid pieces={g.glass}>
       <meshStandardMaterial color="#9bb2bd" emissive="#8c7548" emissiveIntensity={0.35} roughness={0.85} side={DoubleSide} />

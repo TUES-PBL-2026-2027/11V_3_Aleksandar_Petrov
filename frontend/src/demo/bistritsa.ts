@@ -1,6 +1,7 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // +x the nnw parking end, -x the sse hall, -z Сектор А, +z the ene booth; see memory/bistritsa.md, step 2
 /** the front walls, metres from the pitch centre */
@@ -122,7 +123,7 @@ export const bistritsa: StadiumSpec = {
   id: 'bistritsa',
   name: '„Бистрица“',
   city: 'София',
-  logo: '/assets/logos/cska-1948.svg',
+  club: clubs.cska1948,
   seed: 1948,
   shape,
   roof: { inner: 5, outer: 19, hInner: MAST_HEIGHT, hOuter: MAST_HEIGHT },
@@ -165,7 +166,6 @@ export const bistritsa: StadiumSpec = {
       seats: { pad: '#b81e2c', back: '#7a1820' },
       shelter: { color: '#26342c', opacity: 1 },
     },
-    homeKit: { shirt: '#cc1f2d', shorts: '#cc1f2d', socks: '#cc1f2d' },
   },
   soldOut: ['A-2', 'G-3'],
   omitSeat: ({ blockId, row, along }) => {

@@ -6,6 +6,7 @@ import { buildRoof } from './bistritsaMainRoof'
 import { buildStandDetails } from './bistritsaMainStand'
 import { dugoutWrapTexture, mainBoardTexture, roofUnderTexture, sageRoofTexture } from './bistritsaMainTex'
 import { meshTexture } from './canvasTextures'
+import { GROUND_GRAIN, useGrain } from './grain'
 import { Solid } from './LautaMainSolid'
 import { useCrest } from './useCrest'
 
@@ -19,6 +20,7 @@ function build() {
 
 /** Сектор А and its surroundings: roof, frames, rear cabin, walls, VIP/pit rails, fence, dugouts & corner house */
 export function BistritsaMain() {
+  const grain = useGrain()
   const pieces = useMemo(build, [])
   const crest = useCrest()
 
@@ -43,7 +45,7 @@ export function BistritsaMain() {
   return <>
     {FLAT.map(([name, color, glow, rough = 0.85]) => (
       <Solid key={name} pieces={pieces[name]}>
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} roughness={rough} side={DoubleSide} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} roughness={rough} {...grain(GROUND_GRAIN[name] ?? 'plaster')} side={DoubleSide} />
       </Solid>
     ))}
     <Solid pieces={pieces.roofTop}>

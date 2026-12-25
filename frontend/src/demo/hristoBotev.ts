@@ -1,5 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import type { TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // Stadion Hristo Botev ("Koleja", Plovdiv): rebuilt 2023-2026, numbers from memory/hristo-botev.md and OSM
 const MAIN: TierProfile = { d0: 0, h0: 1.7, rows: 24, rowDepth: 0.84, rise: 0.48, fascia: 1.7 }
@@ -77,7 +78,7 @@ export const hristoBotev: StadiumSpec = {
   name: '„Христо Ботев“',
   city: 'Пловдив',
   seed: 1912,
-  logo: '/assets/logos/botev-plovdiv.svg',
+  club: clubs.botevPlovdiv,
   // tight English-style closed bowl: 9.5 m behind goals, 8 m behind touchlines, 12 m corner radius
   shape: { a: 50, b: 30, r0: 12 },
   roof: { inner: -0.5, outer: 25.5, hInner: 18.8, hOuter: 21.8 },
@@ -122,7 +123,6 @@ export const hristoBotev: StadiumSpec = {
     ],
     awayBlocks: ['G-7', 'G-8'],
     dugoutLength: 8,
-    homeKit: { shirt: '#f4c314', shorts: '#181a1f', socks: '#f4c314' },
   },
   ticketPrice: (stand, label, base, kind) => {
     if (stand !== 'A') return base

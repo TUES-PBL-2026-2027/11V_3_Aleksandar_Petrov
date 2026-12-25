@@ -4,9 +4,9 @@ import { noRaycast } from './band'
 import { useConcrete } from './concrete'
 import { LampBank } from './Floodlights'
 import { GRASS_NORMAL_SCALE, useGrass } from './grass'
+import { useGrain } from './grain'
 import { Solid } from './LautaMainSolid'
 import { clubBag } from './minyorClubKit'
-import { mottled } from './minyorClubTex'
 import { useSurface } from './surfaces'
 import { useCrest } from './useCrest'
 import { useScoreScreen } from './useScoreScreen'
@@ -48,13 +48,6 @@ const BARS: Record<string, string> = {
   barsDark: '#303640',
 }
 
-/** each colour glows gently as itself so outer walls, masts and stairs read cleanly at dusk */
-const selfLit = (shader: WebGLProgramParametersWithUniforms) => {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    '#include <emissivemap_fragment>',
-    '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;',
-  )
-}
 
 /** subtle lane wear across the black-blue running track */
 const addTrackWear = (shader: WebGLProgramParametersWithUniforms) => {
@@ -100,6 +93,7 @@ function build() {
 
 /** track, green strips, shelters, fences, club panels, filled stairs, masts, video board and outer grounds */
 export function ArdaYard() {
+  const grain = useGrain()
   const { pieces, painted, flat, bars, lamps } = useMemo(build, [])
   const crest = useCrest()
   const screen = useScoreScreen(BOARD_W, BOARD_H)
@@ -111,10 +105,6 @@ export function ArdaYard() {
     endLawn: endLawnTexture(),
     wireMesh: wireMeshTexture(),
     bars: barFenceTexture(),
-    greenStrip: mottled('#7fc241', ['#6db134', '#8fd052', '#76b83b'], 650, 28, 19),
-    gravel: mottled('#c2b8a3', ['#afa48e', '#d1c8b4', '#b4aa96'], 950, 26, 23),
-    asphalt: mottled('#6d7076', ['#5b5e64', '#7e8086', '#66686e'], 540, 34, 29),
-    bank: mottled('#4c6433', ['#3f5629', '#5c7540', '#615f3d'], 920, 30, 37),
   }), [])
 
   useEffect(() => () => boards.dispose(), [boards])
@@ -126,22 +116,22 @@ export function ArdaYard() {
 
   return <>
     <Solid pieces={pieces.bank}>
-      <meshLambertMaterial map={tex.bank} emissive="#ffffff" emissiveMap={tex.bank} emissiveIntensity={0.14} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+      <meshLambertMaterial color="#4f6435" emissive="#ffffff" emissiveIntensity={0.14} {...grain('grass', true)} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
     </Solid>
     <Solid pieces={pieces.gravel}>
-      <meshLambertMaterial map={tex.gravel} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />
+      <meshLambertMaterial color="#c0b6a1" {...grain('gravel')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />
     </Solid>
     <Solid pieces={pieces.asphalt}>
-      <meshLambertMaterial map={tex.asphalt} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-6} />
+      <meshLambertMaterial color="#6c6f75" {...grain('asphalt')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-6} />
     </Solid>
     <Solid pieces={pieces.endLawn}>
       <meshLambertMaterial map={tex.endLawn} normalMap={grassNormal} normalScale={GRASS_NORMAL_SCALE} onBeforeCompile={addGrassDetail} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-5} />
     </Solid>
-    <Solid pieces={pieces.track} shadows>
+    <Solid pieces={pieces.track} shadows="receive">
       <meshLambertMaterial map={rubber.map} normalMap={rubber.normalMap} normalScale={[0.2, 0.2]} color="#7b8698" onBeforeCompile={addTrackWear} side={DoubleSide} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-10} />
     </Solid>
     <Solid pieces={pieces.greenStrip}>
-      <meshLambertMaterial map={tex.greenStrip} side={DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-14} />
+      <meshLambertMaterial color="#7ec141" {...grain('grass')} side={DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-14} />
     </Solid>
     <Solid pieces={painted}>
       <meshLambertMaterial vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-6} polygonOffsetUnits={-24} />
@@ -150,7 +140,7 @@ export function ArdaYard() {
       <meshStandardMaterial {...concrete.maps} color="#cbc6ba" emissive="#cbc6ba" emissiveIntensity={0.14} roughness={0.96} side={DoubleSide} />
     </Solid>
     <Solid pieces={flat}>
-      <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.14} roughness={0.82} side={DoubleSide} onBeforeCompile={selfLit} />
+      <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.14} roughness={0.82} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>
     <Solid pieces={pieces.clear}>
       <meshStandardMaterial color="#b4d0e2" transparent opacity={0.26} depthWrite={false} roughness={0.25} side={DoubleSide} />
@@ -162,7 +152,7 @@ export function ArdaYard() {
       <meshStandardMaterial map={tex.wireMesh} emissive="#ffffff" emissiveMap={tex.wireMesh} emissiveIntensity={0.14} transparent alphaTest={0.14} roughness={0.78} side={DoubleSide} />
     </Solid>
     <Solid pieces={bars}>
-      <meshStandardMaterial map={tex.bars} vertexColors emissive="#ffffff" emissiveMap={tex.bars} emissiveIntensity={0.14} transparent alphaTest={0.2} roughness={0.76} side={DoubleSide} onBeforeCompile={selfLit} />
+      <meshStandardMaterial map={tex.bars} vertexColors emissive="#ffffff" emissiveIntensity={0.14} transparent alphaTest={0.2} roughness={0.76} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>
     <LampBank matrices={lamps} mast />
     <mesh position={[sx, BOARD_CENTER_Y, sz]} rotation-y={BOARD_ROT_Y} raycast={noRaycast}>

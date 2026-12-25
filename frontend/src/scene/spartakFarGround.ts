@@ -1,8 +1,6 @@
-import { type BufferGeometry, CatmullRomCurve3, ClampToEdgeWrapping, Path as ShapePath, Shape, ShapeGeometry, Vector3 } from 'three'
-import { rng } from '../rng'
+import { CatmullRomCurve3, Path as ShapePath, Shape, ShapeGeometry, Vector3 } from 'three'
 import { stadium } from '../store'
 import { type Path, whole } from './band'
-import { paint } from './canvasTextures'
 import { type Bag, paths } from './spartakFarKit'
 
 type P = [x: number, z: number]
@@ -54,7 +52,7 @@ const rect = (x0: number, x1: number, z0: number, z1: number): P[] => [[x0, z0],
 
 export function buildGround(bag: Bag) {
   const edge = paths(whole(['N', 'NE', 'E', 'SE', 'S', 'SW', 'NW']), 0.35).flatMap((p: Path) => p.map(([x, z]): P => [x, z]))
-  bag.add('earth', earthUV(flat(edge, Y.earth, [rect(-LAWN.x, LAWN.x, -LAWN.z, LAWN.z)])))
+  bag.add('earth', flat(edge, Y.earth, [rect(-LAWN.x, LAWN.x, -LAWN.z, LAWN.z)]))
 
   // a quad from each pair of points to the next, so no triangulation can cut across the ring
   RING.forEach(([o, i], k) => {
@@ -91,45 +89,4 @@ export function buildGround(bag: Bag) {
   tube([gx - 1.6, 0.05, gz - 3], [gx - 1.6, 0.05, gz + 3])
   for (const x of [-68.8, -61.5]) tube([x, 0.08, -20.6], [x, 0.08, -18])
   tube([-68.8, 0.08, -20.6], [-61.5, 0.08, -20.6])
-}
-
-const EARTH = { x: 104, z: 66 }
-
-export function earthUV(g: BufferGeometry) {
-  const uv = g.getAttribute('uv')
-  const pos = g.getAttribute('position')
-  for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) / EARTH.x + 1) / 2, (1 - pos.getZ(i) / EARTH.z) / 2)
-  return g
-}
-
-/** dry earth, grass patches and grit in one map fitted to the whole bowl */
-export function earthTexture() {
-  const [w, h] = [4096, 2560]
-  const rand = rng(1918)
-  const map = paint(w, h, (g) => {
-    g.fillStyle = '#9b8c76'
-    g.fillRect(0, 0, w, h)
-    const tones = ['rgba(185,168,139,0.42)', 'rgba(116,103,87,0.36)', 'rgba(87,106,65,0.43)']
-    for (let i = 0; i < 980; i++) {
-      const [x, y, r] = [rand() * w, rand() * h, 22 + rand() ** 2 * 170]
-      const blot = g.createRadialGradient(x, y, 0, x, y, r)
-      blot.addColorStop(0, tones[i % tones.length])
-      blot.addColorStop(1, 'rgba(0,0,0,0)')
-      g.fillStyle = blot
-      g.fillRect(x - r, y - r, r * 2, r * 2)
-    }
-    for (let i = 0; i < 1700; i++) {
-      const [x, y] = [rand() * w, rand() * h]
-      for (let n = 0; n < 20; n++) {
-        g.fillStyle = rand() < 0.5 ? '#61673b' : '#7b8051'
-        g.fillRect(x + (rand() - 0.5) * 55, y + (rand() - 0.5) * 35, 1.6, 2 + rand() * 4)
-      }
-    }
-    for (let i = 0; i < 56000; i++) {
-      g.fillStyle = rand() < 0.5 ? 'rgba(55,48,38,0.36)' : 'rgba(210,198,170,0.4)'
-      g.fillRect(rand() * w, rand() * h, 1.5, 1.5)
-    }
-  })
-  map.wrapS = map.wrapT = ClampToEdgeWrapping
-  return map
 }

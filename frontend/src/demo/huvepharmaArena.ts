@@ -1,5 +1,6 @@
 import type { Cut, StadiumSpec } from '../stadium/build'
 import type { SlotId, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // four separate stands with open corners, measured on the satellite and drone photos, see memory/huvepharma-arena.md
 const shape = { a: 61.6, b: 40.3, r0: 0 }
@@ -99,7 +100,7 @@ export const huvepharmaArena: StadiumSpec = {
   id: 'huvepharma-arena',
   name: '„Хювефарма Арена“',
   city: 'Разград',
-  logo: '/assets/logos/ludogorets.svg',
+  club: clubs.ludogorets,
   seed: 1945,
   shape,
   roof: { inner: ROOF.front, outer: ROOF.back, hInner: ROOF.top, hOuter: ROOF.top },
@@ -134,7 +135,6 @@ export const huvepharmaArena: StadiumSpec = {
       seats: { pad: '#123c2a', back: '#0c2a1e' },
       shelter: { color: '#c4d4d6', opacity: 0.16, clear: true },
     },
-    homeKit: { shirt: '#008748', shorts: '#008748', socks: '#008748' },
   },
   soldOut: ['G-2', 'A1-1'],
   ticketPrice: (stand, label, base) => (stand === 'V' && (label === 3 || label === 4) ? 10 : base),

@@ -79,10 +79,10 @@ export function sectorFences() {
 
 const BAND = { tile: 24, height: 1.35 }
 
-/** the blue band along the top wall of the open bowl */
-export function topBand() {
+/** the blue band along the top wall of the open bowl; its plain back stands `behind` it */
+export function topBand(behind = 0) {
   const { profile } = stadium.blocks.find((b) => b.tier === 0 && b.slot === 'S')!
-  const paths = segPaths(stadium.shape, whole(SLOTS.filter((slot) => !['N', 'E', 'W'].includes(slot))), tierBack(profile) - 0.08)
+  const paths = segPaths(stadium.shape, whole(SLOTS.filter((slot) => !['N', 'E', 'W'].includes(slot))), tierBack(profile) - 0.08 + behind)
   const y = tierTop(profile) + 0.3
   return band([{ paths, y }, { paths, y: y + BAND.height }])
 }

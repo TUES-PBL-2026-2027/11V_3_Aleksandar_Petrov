@@ -14,7 +14,7 @@ const STADIUM_RANGE_M = 400
 /** how much further out a level holds than where it starts, so it doesn't flip back and forth at the limit */
 const ZOOM_SLACK = 0.3
 // long enough for most satellite tiles to arrive on the way
-const FLIGHT_MS = { country: 1300, city: 1600, stadium: 1200 }
+const FLIGHT_MS = { country: 1600, city: 2200, stadium: 1800 }
 
 export interface View {
   level: 'country' | 'city' | 'stadium'
@@ -26,7 +26,7 @@ export const cities = buildCities(venues)
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** px the masthead and the bottom dock take from the map */
-export function insets(map: MapLibreMap) {
+function insets(map: MapLibreMap) {
   const home = map.getContainer().parentElement!
   return {
     top: home.querySelector<HTMLElement>('.masthead')!.offsetHeight,
@@ -56,20 +56,29 @@ export function limitToBulgaria(map: MapLibreMap) {
   })
 }
 
-/** moves the camera to a view and returns where it will end up */
-export function frame(map: MapLibreMap, { level, city, venue }: View, animate = true) {
+/** where the camera of a view ends up, and how to get it there */
+function goal(map: MapLibreMap, { level, city, venue }: View) {
   let bounds: LngLatBoundsLike = BULGARIA_BOUNDS
   if (level === 'city') bounds = city!.bounds
   if (level === 'stadium') bounds = footprintRings.get(venue!.spec.id)!.reduce((box, point) => box.extend(point), new LngLatBounds())
   const options = { padding: padding(map, level), maxZoom: { country: 9, city: 14, stadium: 17.5 }[level], pitch: 0, bearing: 0 }
-  const target = map.cameraForBounds(bounds, options)!
+  return { bounds, options }
+}
+
+export function cameraOf(map: MapLibreMap, view: View) {
+  const { bounds, options } = goal(map, view)
+  return map.cameraForBounds(bounds, options)!
+}
+
+/** moves the camera to a view */
+export function frame(map: MapLibreMap, view: View, animate = true) {
+  const { bounds, options } = goal(map, view)
   map.fitBounds(bounds, {
     ...options,
-    duration: animate && !reducedMotion() ? FLIGHT_MS[level] : 0,
+    duration: animate && !reducedMotion() ? FLIGHT_MS[view.level] : 0,
     curve: 1.25,
     essential: true,
   })
-  return target
 }
 
 const nearest = <T,>(list: T[], at: (item: T) => [number, number], point: [number, number], range: number) => {

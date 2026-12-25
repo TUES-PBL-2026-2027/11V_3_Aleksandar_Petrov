@@ -1,6 +1,7 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // an oval of old concrete round a red track, a white main stand and nine seated blocks opposite that say МАРЕК, after the satellite and photos up to 2026, see memory/bonchuk.md
 /** every bend's own circle: it turns round (x, z) and its low front wall is r away from that */
@@ -90,7 +91,7 @@ export const bonchuk: StadiumSpec = {
   id: 'bonchuk',
   name: '„Бончук“',
   city: 'Дупница',
-  logo: '/assets/logos/marek.png',
+  club: clubs.marek,
   seed: 1915,
   shape,
   // the cameras read the roofs of the main stand here
@@ -133,7 +134,6 @@ export const bonchuk: StadiumSpec = {
       aisle: '#8d877b', bareWalls: true, weathered: false, concrete: '#fbf8ef', trim: '#20368f', club: '#20368f', screen: '#1a2a6b',
       seats: { pad: '#1f3a9c', back: '#1a2f7d' }, shelter: { color: '#20307f', opacity: 1 },
     },
-    homeKit: { shirt: '#c8182c', shorts: '#1b2350', socks: '#c8182c' },
   },
   soldOut: ['B-9', 'V-3'],
   omitSeat: ({ blockId, row }) => blockId in SEATED && (row < SEATED[blockId][0] || row > SEATED[blockId][1]),

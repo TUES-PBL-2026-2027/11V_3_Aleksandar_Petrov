@@ -12,6 +12,7 @@ import { Members } from './Members'
 import { useCrest } from './useCrest'
 import { useScoreScreen } from './useScoreScreen'
 import { LampBank } from './Floodlights'
+import { useGrain } from './grain'
 
 function build() {
   const kit = makeKit()
@@ -40,6 +41,7 @@ function Printed({ geometry, map, side }: { geometry: BufferGeometry; map: Retur
 
 /** the floodlight masts, the screens, the ground round the pitch and what closes the corners */
 export function HuvepharmaGrounds() {
+  const grain = useGrain()
   const paved = useCladding('paving')
   const g = useMemo(build, [])
   const crest = useCrest()
@@ -77,7 +79,7 @@ export function HuvepharmaGrounds() {
     <Printed geometry={g.banners} map={banner} />
     <Printed geometry={g.flags} map={flag} side={2} />
     <mesh geometry={g.banks} raycast={noRaycast} receiveShadow>
-      <meshLambertMaterial color="#46613a" emissive="#121c0e" />
+      <meshLambertMaterial color="#46613a" {...grain('grass')} emissive="#121c0e" />
     </mesh>
     <mesh geometry={g.mesh} raycast={noRaycast}>
       <meshStandardMaterial map={wire} color="#9aa3a8" transparent depthWrite={false} side={2} roughness={0.8} />

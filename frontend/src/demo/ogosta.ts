@@ -1,6 +1,7 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // separate stands round a red track by the river, after the satellite and club photos up to 2026, see memory/ogosta.md
 export const RING = 50.6
@@ -89,7 +90,7 @@ export const ogosta: StadiumSpec = {
   id: 'ogosta',
   name: '„Огоста“',
   city: 'Монтана',
-  logo: '/assets/logos/montana.png',
+  club: clubs.montana,
   seed: 1921,
   shape,
   // the box is the stadium's own scenery: only the cameras read this one
@@ -136,7 +137,6 @@ export const ogosta: StadiumSpec = {
       aisle: '#b3aa98', bareWalls: true, weathered: true, trim: '#1c4fa8', club: '#1c4fa8', screen: '#12305f',
       seats: { pad: '#2456b8', back: '#1a4391' }, shelter: { color: '#2b57a6', opacity: 1 },
     },
-    homeKit: { shirt: '#1d4fc4', shorts: '#1d4fc4', socks: '#1d4fc4' },
   },
   soldOut: ['A-3', 'B-3'],
   omitSeat: ({ blockId, row, along, depth }) => {

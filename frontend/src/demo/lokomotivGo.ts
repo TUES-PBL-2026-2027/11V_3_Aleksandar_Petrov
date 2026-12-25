@@ -1,6 +1,7 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // a wide old oval round a clay track, dug into the slope: black and white blocks beside a red roofed stand, wooden benches all round the rest, after the satellite and photos up to 2026, see memory/lokomotiv-go.md
 /** every bend's own circle: it turns round (x, z) and its low front wall is r away from that */
@@ -69,7 +70,7 @@ export const lokomotivGo: StadiumSpec = {
   id: 'lokomotiv-go',
   name: '„Локомотив“',
   city: 'Горна Оряховица',
-  logo: '/assets/logos/lokomotiv-go.png',
+  club: clubs.lokomotivGo,
   seed: 1932,
   shape,
   roof: { inner: 59.5, outer: 73, hInner: 11.6, hOuter: 9.4 },
@@ -113,7 +114,6 @@ export const lokomotivGo: StadiumSpec = {
       aisle: YELLOW, bareWalls: true, weathered: false, concrete: '#ece6d8', trim: '#8f8a80', club: '#b3202a', screen: '#17181b',
       seats: { pad: '#2b2c30', back: '#1f2023' }, shelter: { color: '#e6e2d3', opacity: 1, frame: '#e9ebec' },
     },
-    homeKit: { shirt: '#c5202b', shorts: '#1b1b1e', socks: '#c5202b' },
   },
   soldOut: ['V-2', 'B-1'],
   // the highest rows stop short where the terraces step down towards the gates

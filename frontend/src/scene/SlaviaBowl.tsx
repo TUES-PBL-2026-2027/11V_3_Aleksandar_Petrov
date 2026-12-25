@@ -10,10 +10,10 @@ import { Members } from './Members'
 import { PoleMasts, type PoleHead, type PoleMast } from './PoleMasts'
 import { buildCurveBenches } from './slaviaBowlBenches'
 import { matrixBag } from './slaviaBowlKit'
-import { createClockTextures, createDigitMatrixTextures, createTeamStripTextures, scoreFromSeed } from './slaviaBowlScoreboard'
+import { createClockTextures, createDigitMatrixTextures, createTeamStripTextures } from './slaviaBowlScoreboard'
 import { buildOpenStandAndPitchside } from './slaviaBowlStand'
 import { buildEndPassagesAndTower } from './slaviaBowlTower'
-import { useMatchClock } from './useScoreScreen'
+import { match } from '../match'
 
 // 24 floodlights per mast arranged in a wide 6x4 rectangular bank (euro-11)
 const MAST_HEAD: PoleHead = { cols: 6, rows: 4, dx: 0.68, dy: 0.62, tilt: 0.42 }
@@ -34,13 +34,11 @@ export function SlaviaBowl() {
   const { bag, tower, wings, stand } = useMemo(build, [])
   const concrete = useConcrete()
   const mesh = useMemo(meshTexture, [])
-  const { seed, seconds } = useMatchClock()
-  const [homeGoals, awayGoals] = scoreFromSeed(seed)
 
-  const clockTex = useMemo(() => createClockTextures(seconds), [seconds])
+  const clockTex = useMemo(() => createClockTextures(match.seconds), [])
   const stripTex = useMemo(createTeamStripTextures, [])
-  const homeTex = useMemo(() => createDigitMatrixTextures(homeGoals), [homeGoals])
-  const awayTex = useMemo(() => createDigitMatrixTextures(awayGoals), [awayGoals])
+  const homeTex = useMemo(() => createDigitMatrixTextures(match.score[0]), [])
+  const awayTex = useMemo(() => createDigitMatrixTextures(match.score[1]), [])
 
   useEffect(() => () => {
     clockTex.map.dispose()

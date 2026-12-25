@@ -4,11 +4,12 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { noRaycast } from './band'
 import { meshTexture, ribTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
+import { GROUND_GRAIN, useGrain } from './grain'
 import { Members } from './Members'
 import { backTexture, boardTexture, familyTexture, fasciaTexture, tarpTexture } from './spartakFarArt'
 import { ROOF, backBanner, buildCanopy } from './spartakFarCanopy'
 import { buildFront } from './spartakFarFront'
-import { buildGround, earthTexture, earthUV } from './spartakFarGround'
+import { buildGround } from './spartakFarGround'
 import { farBag } from './spartakFarKit'
 import { buildOuter } from './spartakFarOuter'
 import { TARP, TUNNEL, buildSteps, nosing } from './spartakFarSteps'
@@ -39,13 +40,13 @@ function build() {
   const backWidth = backBanner(bag)
   buildSteps(bag)
   buildOuter(bag)
-  bag.shells.bankEarth?.forEach(earthUV)
   const shells = Object.fromEntries(Object.entries(bag.shells).map(([name, list]) => [name, mergeGeometries(list)]))
   return { boxes: bag.boxes, shells, backWidth }
 }
 
 /** the ground inside the bowl, the front wall and fences, „Козирката“, the unsold steps, the scoreboard and the visitors' end */
 export function SpartakFar() {
+  const grain = useGrain()
   const { boxes, shells, backWidth } = useMemo(build, [])
   useEffect(() => () => Object.values(shells).forEach((g) => g.dispose()), [shells])
   const concrete = useConcrete()
@@ -60,7 +61,7 @@ export function SpartakFar() {
     rib.repeat.set(1 / 0.45, 1 / 3)
     const maps: Record<string, Texture> = {
       boards: boardTexture(crest), fascia: fasciaTexture(crest, ROOF.x1 - ROOF.x0, ROOF.fascia), family: familyTexture(crest),
-      breath: backTexture(crest, backWidth, 1.3), tarp: tarpTexture(tarpWidth, tarpHeight), earth: earthTexture(), rib, mesh,
+      breath: backTexture(crest, backWidth, 1.3), tarp: tarpTexture(tarpWidth, tarpHeight), rib, mesh,
     }
     return maps
   }, [crest, backWidth])
@@ -71,10 +72,10 @@ export function SpartakFar() {
     if (name in CONCRETE) return <meshLambertMaterial {...concrete.maps} normalScale={normalScale} color={CONCRETE[name]} side={2} />
     if (name === 'steps') return <meshLambertMaterial {...concrete.maps} color={concrete.color} vertexColors side={2} />
     // the ground layers are millimetres apart, too little to sort from far away
-    if (name === 'sand' || name === 'turf') return <meshLambertMaterial color={FLAT[name][0]} emissive={FLAT[name][0]} emissiveIntensity={FLAT[name][1]} {...over(2)} />
+    if (name === 'sand' || name === 'turf') return <meshLambertMaterial color={FLAT[name][0]} emissive={FLAT[name][0]} emissiveIntensity={FLAT[name][1]} {...grain(GROUND_GRAIN[name])} {...over(2)} />
     if (name === 'lane' || name === 'marking') return <meshLambertMaterial color={FLAT[name][0]} {...over(4)} />
-    if (name === 'earth' || name === 'bankEarth') return <meshLambertMaterial map={textures.earth} side={2} />
-    if (name === 'track') return <meshLambertMaterial color="#8d3440" emissive="#7a2b37" emissiveIntensity={0.3} {...over(2)} />
+    if (name === 'earth' || name === 'bankEarth') return <meshLambertMaterial color="#8b7f69" {...grain('earth')} side={2} />
+    if (name === 'track') return <meshLambertMaterial color="#8d3440" emissive="#7a2b37" emissiveIntensity={0.3} {...grain('rubber')} {...over(2)} />
     if (name === 'glass') return <meshStandardMaterial color="#c9dcea" roughness={0.3} transparent opacity={0.18} depthWrite={false} side={2} />
     if (name === 'cageMesh' || name === 'outerMesh') {
       return <meshStandardMaterial map={textures.mesh} color="#3a67b8" emissive="#22488a" emissiveIntensity={0.3} transparent opacity={0.75} depthWrite={false} side={2} />
@@ -83,7 +84,7 @@ export function SpartakFar() {
     if (map) return <meshStandardMaterial map={map} emissive="#ffffff" emissiveMap={map} emissiveIntensity={0.2} roughness={0.8} side={2} />
     const [color, glow] = FLAT[name]
     const ribbed = name === 'roofTop' || name === 'sheet' || name === 'sheetGrey' || name === 'soffit'
-    return <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} roughness={0.85} map={ribbed ? textures.rib : null} side={2} />
+    return <meshStandardMaterial color={color} emissive={color} emissiveIntensity={glow} roughness={0.85} map={ribbed ? textures.rib : null} {...grain(GROUND_GRAIN[name] ?? 'plaster')} side={2} />
   }
 
   const out = (TUNNEL.facing * Math.PI) / 180

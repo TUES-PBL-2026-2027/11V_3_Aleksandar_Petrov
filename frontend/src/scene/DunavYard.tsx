@@ -6,9 +6,9 @@ import { LANES, LANE_W, R_IN, TRK_N, TRK_S } from './dunavYardKit'
 import { buildOuter } from './dunavYardOuter'
 import { barTexture, boardTexture, meshTexture } from './dunavYardTex'
 import { buildTrack } from './dunavYardTrack'
+import { useGrain } from './grain'
 import { Solid } from './LautaMainSolid'
 import { clubBag } from './minyorClubKit'
-import { mottled } from './minyorClubTex'
 import { useSurface } from './surfaces'
 import { useCrest } from './useCrest'
 
@@ -48,13 +48,6 @@ const MESHES: Record<string, string> = {
   meshGreen: '#317a49',
 }
 
-/** each colour glows gently as itself so outer walls and fences read cleanly at dusk */
-const selfLit = (shader: WebGLProgramParametersWithUniforms) => {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    '#include <emissivemap_fragment>',
-    '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vColor.rgb;',
-  )
-}
 
 /** subtle lane wear on the brick-red running track round both half-circles */
 const addLaneWear = (shader: WebGLProgramParametersWithUniforms) => {
@@ -101,6 +94,7 @@ function build() {
 
 /** track, infield athletics areas, sprint pocket, shelters, fences, walk ring and outer banks */
 export function DunavYard() {
+  const grain = useGrain()
   const { pieces, painted, flat, bars, meshes } = useMemo(build, [])
   const crest = useCrest()
   const rubber = useSurface('rubber')
@@ -109,11 +103,6 @@ export function DunavYard() {
   const tex = useMemo(() => ({
     bars: barTexture(),
     mesh: meshTexture(),
-    blueRubber: mottled('#78b3da', ['#639ec7', '#8ec4e4', '#5b94bd'], 480, 32, 19),
-    infieldGrass: mottled('#64943a', ['#52802e', '#76a648', '#5b8934'], 620, 28, 23),
-    asphalt: mottled('#7c7d80', ['#68696d', '#908f92', '#74726e'], 540, 36, 29),
-    paving: mottled('#8d8b86', ['#797772', '#a19e96', '#84827d'], 580, 32, 31),
-    bank: mottled('#4f6c34', ['#415a29', '#607b43', '#626644'], 920, 30, 37),
   }), [])
 
   useEffect(() => () => boards.dispose(), [boards])
@@ -121,22 +110,22 @@ export function DunavYard() {
 
   return <>
     <Solid pieces={pieces.bank}>
-      <meshLambertMaterial map={tex.bank} emissive="#ffffff" emissiveMap={tex.bank} emissiveIntensity={0.14} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+      <meshLambertMaterial color="#526b37" emissive="#ffffff" emissiveIntensity={0.14} {...grain('grass', true)} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
     </Solid>
     <Solid pieces={pieces.asphalt}>
-      <meshLambertMaterial map={tex.asphalt} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />
+      <meshLambertMaterial color="#7b7b7e" {...grain('asphalt')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />
     </Solid>
     <Solid pieces={pieces.paving}>
-      <meshLambertMaterial map={tex.paving} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-5} />
+      <meshLambertMaterial color="#8c8a85" {...grain('concrete')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-5} />
     </Solid>
-    <Solid pieces={pieces.track} shadows>
+    <Solid pieces={pieces.track} shadows="receive">
       <meshLambertMaterial map={rubber.map} normalMap={rubber.normalMap} normalScale={[0.24, 0.24]} color="#e27461" onBeforeCompile={addLaneWear} side={DoubleSide} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-8} />
     </Solid>
     <Solid pieces={pieces.blueRubber}>
-      <meshLambertMaterial map={tex.blueRubber} side={DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-12} />
+      <meshLambertMaterial color="#75b0d6" {...grain('rubber')} side={DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-12} />
     </Solid>
     <Solid pieces={pieces.infieldGrass}>
-      <meshLambertMaterial map={tex.infieldGrass} side={DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-12} />
+      <meshLambertMaterial color="#63933a" {...grain('grass')} side={DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-12} />
     </Solid>
     <Solid pieces={painted}>
       <meshLambertMaterial vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-6} polygonOffsetUnits={-24} />
@@ -145,7 +134,7 @@ export function DunavYard() {
       <meshStandardMaterial {...concrete.maps} color="#cfc7b7" emissive="#cfc7b7" emissiveIntensity={0.14} roughness={0.96} side={DoubleSide} />
     </Solid>
     <Solid pieces={flat}>
-      <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.14} roughness={0.86} side={DoubleSide} onBeforeCompile={selfLit} />
+      <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.14} roughness={0.86} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>
     <Solid pieces={pieces.clear}>
       <meshStandardMaterial color="#3c566e" transparent opacity={0.26} depthWrite={false} roughness={0.3} side={DoubleSide} />
@@ -154,10 +143,10 @@ export function DunavYard() {
       <meshStandardMaterial map={boards} emissive="#ffffff" emissiveMap={boards} emissiveIntensity={0.18} roughness={0.85} side={DoubleSide} />
     </Solid>
     <Solid pieces={bars}>
-      <meshStandardMaterial map={tex.bars} vertexColors emissive="#ffffff" emissiveMap={tex.bars} emissiveIntensity={0.14} transparent alphaTest={0.22} roughness={0.75} side={DoubleSide} onBeforeCompile={selfLit} />
+      <meshStandardMaterial map={tex.bars} vertexColors emissive="#ffffff" emissiveIntensity={0.14} transparent alphaTest={0.22} roughness={0.75} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>
     <Solid pieces={meshes}>
-      <meshStandardMaterial map={tex.mesh} vertexColors emissive="#ffffff" emissiveMap={tex.mesh} emissiveIntensity={0.14} transparent alphaTest={0.15} roughness={0.8} side={DoubleSide} onBeforeCompile={selfLit} />
+      <meshStandardMaterial map={tex.mesh} vertexColors emissive="#ffffff" emissiveIntensity={0.14} transparent alphaTest={0.15} roughness={0.8} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>
   </>
 }

@@ -1,13 +1,12 @@
 import { ShapeUtils, Vector2, type Vector3 } from 'three'
-import { FAR_STAIRS, MAIN_STAIRS, minyor, TURNS } from '../demo/minyor'
+import { FAR_STAIRS, MAIN_STAIRS, TURNS } from '../demo/minyor'
 import { rng } from '../rng'
 import { rowDepth, rowHeight, slotAt, tierBack, tierFront, tierTop } from '../stadium/geometry'
-import type { Deck } from '../stadium/build'
 import type { SlotId } from '../stadium/types'
 import { ART, artUv, BIG_FILL, muralUv, TEXT_UV } from './minyorStandsArt'
 import { at, GROUND, length, Pile, stations } from './minyorStandsKit'
 
-import { backProfile, FAR, kindAt, type Kind, north, NOTCH, RING, type Run, sections, shape, STAIRS, tierAt, TERRACE, tiers, TOP, UPPER_TIER } from './minyorStandsBack'
+import { backProfile, FAR, kindAt, type Kind, north, NOTCH, RING, type Run, sections, shape, STAIRS, tierAt, TERRACE, TOP, UPPER_TIER } from './minyorStandsBack'
 
 const STEEL = '#26282b'
 const GREEN = '#27372d'
@@ -18,7 +17,6 @@ export function buildMinyorStands() {
   const concrete = new Pile()
   const grass = new Pile()
   const solid = new Pile()
-  const stains = new Pile()
   const grid = new Pile()
   const bars = new Pile()
   const art = new Pile()
@@ -209,27 +207,6 @@ export function buildMinyorStands() {
     }
   }
 
-  // worn edges and damp patches on the bare concrete benches
-  for (const [slot, decks] of Object.entries(minyor.ring!) as [SlotId, Deck[]][]) {
-    for (const deck of decks) {
-      if (!deck.standingCapacity) continue
-      const tier = tiers[deck.tier]
-      const clear = 1.1 / length(slot)
-      for (let r = 0; r < tier.rows; r++) {
-        for (let s = deck.start! + clear; s < deck.end! - clear;) {
-          const next = Math.min(deck.end! - clear, s + (1 + rand() * 4) / length(slot))
-          if (rand() < 0.6) {
-            const d = rowDepth(tier, r) + 0.02
-            const deep = 0.12 + rand() * rand() * 0.6
-            const y = rowHeight(tier, r) + 0.012
-            stains.quad(at(slot, s, d, y), at(slot, next, d, y), at(slot, next, d + deep, y), at(slot, s, d + deep * 0.6, y))
-          }
-          s = next
-        }
-      }
-    }
-  }
-
-  return Object.fromEntries(Object.entries({ concrete, grass, solid, stains, grid, bars, art, graffiti, cloth }).map(([k, p]) => [k, p.build()])) as
-    Record<'concrete' | 'grass' | 'solid' | 'stains' | 'grid' | 'bars' | 'art' | 'graffiti' | 'cloth', ReturnType<Pile['build']>>
+  return Object.fromEntries(Object.entries({ concrete, grass, solid, grid, bars, art, graffiti, cloth }).map(([k, p]) => [k, p.build()])) as
+    Record<'concrete' | 'grass' | 'solid' | 'grid' | 'bars' | 'art' | 'graffiti' | 'cloth', ReturnType<Pile['build']>>
 }

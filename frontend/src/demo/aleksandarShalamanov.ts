@@ -1,6 +1,7 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { pathPoint, slotAt, slotLength, SLOTS } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 const centerZ = -4.5
 const shape: BowlShape = { a: 40, b: 0, r0: 50, centerZ }
@@ -66,7 +67,7 @@ export const aleksandarShalamanov: StadiumSpec = {
   id: 'aleksandar-shalamanov',
   name: '„Александър Шаламанов“',
   city: 'София',
-  logo: '/assets/logos/slavia.svg',
+  club: clubs.slavia,
   seed: 1913,
   shape,
   roof: { inner: 27.5, outer: 48, hInner: SLAVIA_MAIN.canopyY[1], hOuter: SLAVIA_MAIN.canopyY[0] },
@@ -116,7 +117,6 @@ export const aleksandarShalamanov: StadiumSpec = {
       seats: { pad: club, back: club },
       shelter: { color: '#e4e6e3', opacity: 0.22, clear: true, frame: '#deded8' },
     },
-    homeKit: { shirt: club, shorts: club, socks: club },
   },
   soldOut: ['A-7', 'V-6'],
   paint: ({ blockId, blockPosition, row, rand }) => {

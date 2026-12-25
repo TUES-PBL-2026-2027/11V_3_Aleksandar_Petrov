@@ -1,6 +1,7 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
+import { clubs } from './clubs'
 
 // one ring of terraces round a black track, drawn after the club's own seat chart and the satellite, see memory/arda.md
 const RING = 55.6
@@ -105,7 +106,7 @@ export const arda: StadiumSpec = {
   id: 'arda',
   name: '„Арена Арда“',
   city: 'Кърджали',
-  logo: '/assets/logos/arda.png',
+  club: clubs.arda,
   seed: 1924,
   shape,
   roof: { inner: 4.8, outer: 21.6, hInner: ROOF.under[0], hOuter: ROOF.under[1] },
@@ -155,7 +156,6 @@ export const arda: StadiumSpec = {
       aisle: '#f2bf26', bareWalls: true, weathered: false, concrete: CONCRETE, trim: '#1c3f94', club: '#1c4fa8', screen: '#0f2f78',
       seats: { pad: '#e9edf0', back: '#cfd5da' }, shelter: { color: '#e8edf0', opacity: 0.6 },
     },
-    homeKit: { shirt: '#1f56c0', shorts: '#1f56c0', socks: '#1f56c0' },
   },
   soldOut: ['B-13', 'A-2'],
   omitSeat: ({ stand, blockId, row, along }) => {
