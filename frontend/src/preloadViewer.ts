@@ -1,0 +1,57 @@
+import { venues } from './venues'
+
+/** the lazy scenery chunk Scene.tsx mounts per stadium, checked by preloadViewer.test.js */
+export const SCENERY: Record<string, string> = {
+  'aleksandar-shalamanov': 'Slavia',
+  'lokomotiv-sofia': 'Lokomotiv',
+  'bistritsa': 'Bistritsa',
+  'minyor': 'Minyor',
+  'lazur': 'Lazur',
+  'beroe': 'Beroe',
+  'dunav': 'Dunav',
+  'arda': 'Arda',
+  'druzhba': 'Druzhba',
+  'ivaylo': 'Ivaylo',
+  'hristo-botev-vratsa': 'HristoBotevVratsa',
+  'ogosta': 'Ogosta',
+  'lovech': 'Lovech',
+  'yantra': 'Yantra',
+  'pirin': 'Pirin',
+  'hebar': 'Hebar',
+  'bonchuk': 'Bonchuk',
+  'lokomotiv-go': 'LokomotivGo',
+  'georgi-asparuhov': 'Gerena',
+  'vasil-levski': 'NationalStadium',
+  'hristo-botev': 'HristoBotev',
+  'huvepharma-arena': 'Huvepharma',
+  'hristo-bonev': 'Lauta',
+  'ticha': 'Ticha',
+  'spartak-varna': 'Spartak',
+}
+
+/** written at build time by vite.config.ts */
+interface Manifest { viewer: string[]; lazy: Record<string, string[]> }
+
+const started = new Set<string>()
+let manifest: Promise<Manifest> | undefined
+
+async function get(url: string) {
+  const response = await fetch(url, { priority: 'low' })
+  if (!response.ok) throw new Error(url)
+  return response
+}
+
+/** fills the http cache with everything /?stadium=<id> loads at startup, without evaluating any of it */
+export function preloadViewer(stadiumId: string): void {
+  const venue = venues.find(({ spec }) => spec.id === stadiumId)
+  if (import.meta.env.DEV || !venue) return
+  manifest ??= get('/viewer-manifest.json').then((r) => r.json() as Promise<Manifest>)
+  manifest.then(({ viewer, lazy }) => {
+    for (const url of [...viewer, ...lazy[SCENERY[stadiumId]] ?? [], venue.spec.logo]) {
+      if (!url || started.has(url)) continue
+      started.add(url)
+      // the body has to be read or the browser may not keep it
+      get(url).then((r) => r.arrayBuffer()).catch(() => started.delete(url))
+    }
+  }).catch(() => { manifest = undefined })
+}

@@ -1,0 +1,179 @@
+.home { background: var(--ink); }
+.home__map { position: absolute; inset: 0; font-family: var(--font); }
+.home .maplibregl-canvas:focus-visible { outline: 2px solid var(--balkan-hi); outline-offset: -2px; }
+
+.home .masthead::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--rose-hi);
+  transform-origin: left;
+  animation: loading 1.4s ease-in-out infinite alternate;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.home[data-loading="true"] .masthead::after,
+.home[data-late="true"] .masthead::after { opacity: 1; }
+
+.home__brand { padding: 0; border: 0; background: none; min-height: 44px; }
+
+/* buffering veil: shows once the camera has arrived and tiles are still missing, only blocks input in flight */
+.home__buffer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ink) 76%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 240ms var(--ease), visibility 240ms;
+}
+.home .overlay { z-index: 2; }
+.home__buffer[data-initial="true"] {
+  background: var(--ink);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.home__buffer[data-on="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.home__buffer[data-flying="true"] { opacity: 0; }
+.home__spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  border-top-color: var(--rose-hi);
+  animation: spin 720ms linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* markers: transparent, borderless crests & city names directly over satellite */
+.markers { margin: 0; padding: 0; list-style: none; transition: opacity 240ms ease-out, visibility 240ms; }
+.markers[data-on="false"] { opacity: 0; visibility: hidden; transition-duration: 140ms; }
+.marker { animation: reveal 240ms var(--ease) both; animation-delay: calc(60ms + var(--i) * 45ms); }
+.marker__leader, .marker__dot, .marker__badge { position: absolute; top: 0; left: 0; }
+.marker__leader { width: 1px; height: 1px; overflow: visible; pointer-events: none; transition: opacity 160ms ease-out; }
+.marker__leader line { stroke: var(--ink); stroke-width: 4; stroke-opacity: .68; stroke-linecap: round; }
+.marker__leader line + line { stroke: var(--paper); stroke-width: 1.5; stroke-opacity: 1; transition: stroke 140ms ease-out; }
+.marker__dot { width: 0; height: 0; cursor: pointer; will-change: transform; transition: opacity 160ms ease-out; }
+.marker__dot::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 2px var(--ink), 0 2px 6px #00000090;
+  transition: box-shadow 140ms ease-out;
+}
+.marker__dot::after { content: ''; position: absolute; inset: -14px; width: 28px; height: 28px; border-radius: 50%; }
+.marker__badge { z-index: 1; will-change: transform; }
+.marker:has(:focus-visible) .marker__badge { z-index: 2; }
+
+.city, .stadium-pin {
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  white-space: nowrap;
+  transition: transform 160ms var(--ease);
+}
+.city img, .stadium-pin img, .home-card__crest img { display: block; object-fit: contain; -webkit-user-drag: none; }
+
+.city { gap: 5px; }
+.city__crests { display: flex; align-items: center; gap: 7px; }
+.city__crests img {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px 5px #080409cc) drop-shadow(0 0 1.5px #080409ee);
+}
+.city__name {
+  font: 800 15.5px/1.1 var(--font);
+  letter-spacing: -.01em;
+  color: var(--paper);
+  text-shadow: 0 1px 2px #080409, 0 2px 10px #080409e6, 0 0 3px #080409;
+  transition: color 140ms ease-out;
+}
+
+.stadium-pin__crest {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+}
+.stadium-pin__crest img {
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 4px 10px #080409b8) drop-shadow(0 1px 3px #080409e6);
+}
+
+.city:focus-visible, .stadium-pin:focus-visible { outline: 2px solid var(--balkan-hi); outline-offset: 2px; border-radius: 4px; }
+.marker:has(:focus-visible) line + line { stroke: var(--rose-hi); }
+
+@media (hover: hover) and (pointer: fine) {
+  .marker:hover .marker__badge { z-index: 2; }
+  .marker:hover line + line { stroke: var(--rose-hi); }
+  .marker:hover .marker__dot::before { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--rose-hi); }
+  .marker:hover .city { transform: translateY(-2px) scale(1.04); }
+  .marker:hover .city__name { color: var(--rose-hi); }
+  .marker:hover .stadium-pin { transform: scale(1.1); }
+  .home__brand:hover { color: var(--rose-hi); }
+}
+.marker .city:active, .marker .stadium-pin:active { transform: scale(.95); }
+
+/* bottom dock */
+.home .dock { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: end; }
+.home-card {
+  grid-area: 1 / 1;
+  width: min(100%, 460px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px 12px 16px;
+  border-top: 2px solid var(--rose-hi);
+  transition: opacity 220ms ease-out, visibility 220ms;
+}
+.home-card[data-on="false"] { opacity: 0; visibility: hidden; transition-duration: 140ms; }
+.home-card__crest { flex: none; }
+.home-card__crest img { width: 40px; height: 40px; }
+.home-card__text { flex: 1; min-width: 0; }
+.home-card h2 { margin: 0; font: 750 17px/1.2 var(--font); letter-spacing: -.01em; }
+.home-card p { margin: 3px 0 0; font-size: 13px; line-height: 1.25; color: var(--ash); }
+
+.home__veil { position: absolute; inset: 0; z-index: 5; background: var(--ink); opacity: 0; pointer-events: none; transition: opacity 240ms ease-out; }
+.home[data-leaving="true"] .home__veil { opacity: 1; pointer-events: auto; }
+
+@media (max-width: 760px) {
+  .city__crests { gap: 6px; }
+  .city__crests img { width: 26px; height: 26px; }
+  .city__name { font-size: 14.5px; }
+  .stadium-pin__crest { width: 46px; height: 46px; }
+  .stadium-pin__crest img { width: 42px; height: 42px; }
+  .home-card { gap: 11px; padding: 10px 10px 10px 12px; }
+  .home-card__crest img { width: 34px; height: 34px; }
+  .home-card h2 { font-size: 15px; }
+  .home-card p { font-size: 12px; }
+  .home-card .btn { padding-inline: 12px; }
+}
+
+@media (max-width: 360px) {
+  .home-card { gap: 8px; padding-left: 9px; }
+  .home-card__crest img { width: 28px; height: 28px; }
+  .home-card h2 { font-size: 14px; }
+  .home-card .btn { padding-inline: 9px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home .masthead::after, .home__spinner { animation: none; }
+  .home *, .home *::before { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; transition-delay: 0ms !important; }
+  .marker .city, .marker .stadium-pin { transform: none !important; }
+}
