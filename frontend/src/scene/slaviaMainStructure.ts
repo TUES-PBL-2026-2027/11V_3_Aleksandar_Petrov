@@ -176,9 +176,14 @@ export function buildSlaviaBuilding(parts: SlaviaMainParts) {
 export function slaviaFasciaText() {
   return paint(4056, 128, (g) => {
     g.fillStyle = '#303137'
-    g.font = signFont(700, 134)
+    g.font = signFont(600, 134, false, 'round')
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    Array.from('СЛАВИЯ').forEach((letter, i) => g.fillText(letter, 2028 + (i - 2.5) * 440, 68))
+    // the Л on the wall is a plain pointed Λ
+    Array.from('С АВИЯ').forEach((letter, i) => g.fillText(letter, 2028 + (i - 2.5) * 440, 68))
+    const x = 2028 - 1.5 * 440
+    g.beginPath()
+    for (const [px, py] of [[-42, 116], [-8, 21], [8, 21], [42, 116], [26, 116], [0, 44], [-26, 116]]) g.lineTo(x + px, py)
+    g.fill()
   })
 }

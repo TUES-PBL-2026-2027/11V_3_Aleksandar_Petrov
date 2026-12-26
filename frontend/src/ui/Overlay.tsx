@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ButtonHTMLAttributes } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { COLORS } from '../colors'
 import { formatPrice } from '../format'
-import { MAX_SEATS, blockById, freePlaces, seatById, soldOut, stadium, standById, useStore } from '../store'
+import { MAX_SEATS, blockById, freePlaces, seatById, soldOut, stadium, onlyBlock, standById, useStore } from '../store'
 import { Labels } from './Labels'
 import { blockLabel } from './blockLabel'
 import { buildStandMap } from './blockMap'
@@ -10,7 +10,7 @@ import { buildStandMap } from './blockMap'
 const STATUS_ITEMS = [
   [COLORS.available, 'Свободно'],
   [COLORS.held, 'Запазено'],
-  [COLORS.sold, 'Заето'],
+  [COLORS.sold, 'Разпродадено'],
   [COLORS.mine, 'Твое'],
 ]
 const ORDER_LIMIT = `До ${MAX_SEATS} места на поръчка`
@@ -83,9 +83,9 @@ function Location() {
     level, standId, blockId,
   })))
   if (level === 'overview') return null
-  const parts: { label: string; action?: () => void }[] = [{ label: 'Стадион', action: goOverview }]
+  const parts: { label: string; action?: () => void }[] = [{ label: stadium.name, action: goOverview }]
   if (standId) parts.push({ label: standById.get(standId)!.name, action: () => goStand(standId) })
-  if (blockId) parts.push({ label: blockLabel(blockById.get(blockId)!) })
+  if (blockId && !onlyBlock(standId!)) parts.push({ label: blockLabel(blockById.get(blockId)!) })
 
   return (
     <nav className="route fade" aria-label="Избор на място">
@@ -132,12 +132,12 @@ function BlockStrip() {
           {map.cells.map(({ block, colStart, colEnd, rowStart, rowEnd }) => {
             const closed = soldOut.has(block.id)
             const hot = hoveredId === block.id
-            const shortName = block.kind === 'lodge' ? `ВИП ${block.label}` : block.label
+            const shortName = block.vip ? `ВИП ${block.label}` : block.label
             return (
               <button
                 key={block.id}
                 type="button"
-                className={`block-strip__cell${block.kind === 'lodge' ? ' block-strip__cell--vip' : ''}${hot ? ' is-hot' : ''}`}
+                className={`block-strip__cell${block.vip ? ' block-strip__cell--vip' : ''}${hot ? ' is-hot' : ''}`}
                 style={{ gridColumn: `${colStart} / ${colEnd}`, gridRow: `${rowStart} / ${rowEnd}` }}
                 disabled={closed}
                 aria-label={`${blockLabel(block)}, ${closed ? 'Разпродадено' : formatPrice(block.price)}`}
@@ -147,7 +147,7 @@ function BlockStrip() {
                 onBlur={clearHover}
               >
                 <span className="block-strip__name">{shortName}</span>
-                <span className="block-strip__price num">{closed ? 'Заето' : formatPrice(block.price)}</span>
+                <span className="block-strip__price num">{closed ? 'Разпродадено' : formatPrice(block.price)}</span>
               </button>
             )
           })}
@@ -184,7 +184,7 @@ function SeatCard() {
   if (preview) {
     const { block } = seatById.get(preview)!
     return (
-      <aside className="ticket ticket--preview fade num" aria-label={block.kind ? `Изглед от мястото, ${blockLabel(block)}` : 'Изглед от мястото'}>
+      <aside className="ticket ticket--preview fade num" aria-label={block.vip ? `Изглед от мястото, ${blockLabel(block)}` : 'Изглед от мястото'}>
         <strong>{ticketName(preview)}</strong>
         <strong>{formatPrice(block.price)}</strong>
         <Button className="btn--primary" onClick={back}>

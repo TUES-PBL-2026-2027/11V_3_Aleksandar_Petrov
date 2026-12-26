@@ -7,11 +7,11 @@ const SECTOR_SEATS = { A: 2841, B: 5340, V: 4742, G: 5617 }
 describe('balgarska armia', () => {
   const st = buildStadium(balgarskaArmia)
   const seats = st.blocks.flatMap((b) => b.seats)
-  const inStand = (id: string) => st.blocks.filter((b) => b.standId === id).flatMap((b) => b.seats)
+  const inStand = (id: string) => st.blocks.filter((b) => b.id.startsWith(`${id}-`)).flatMap((b) => b.seats)
 
-  it('names the stadium and its four sectors', () => {
+  it('names the stadium, its four sectors and the visitors’ one', () => {
     expect(st).toMatchObject({ name: '„Българска армия“', city: 'София' })
-    expect(st.stands.map((s) => s.name)).toEqual(['Сектор А', 'Сектор Б', 'Сектор В', 'Сектор Г'])
+    expect(st.stands.map((s) => s.name)).toEqual(['Сектор А', 'Сектор Б', 'Сектор В', 'Сектор Г', 'Сектор Гости'])
   })
 
   it('matches the real capacity of each sector within 5%', () => {
@@ -39,12 +39,12 @@ describe('balgarska armia', () => {
   })
 
   it('puts V on the long side opposite A, with B and G at the two ends and B6 and B7 in the A/B corner', () => {
-    const slots = (id: string) => [...new Set(st.blocks.filter((b) => b.standId === id).map((b) => b.slot))]
+    const slots = (id: string) => [...new Set(st.blocks.filter((b) => b.id.startsWith(`${id}-`)).map((b) => b.slot))]
     expect(slots('A')).toEqual(['S'])
     expect(slots('V')).toContain('N')
     expect(slots('B')).toContain('E')
     expect(slots('G')).toContain('W')
-    expect(st.blocks.filter((b) => b.standId === 'B' && ['6', '7'].includes(b.label)).map((b) => b.slot)).toEqual(['SE', 'SE'])
+    expect(st.blocks.filter((b) => b.standId === 'GUESTS').map((b) => b.slot)).toEqual(['SE', 'SE'])
   })
 
   it('paints white seats only in sector V, spelling the club name', () => {

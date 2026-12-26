@@ -42,9 +42,9 @@ export const MAIN_END = 28
  * 2 and 3 as x of their inner side and degrees round the bend of the outer one, 1 and 4 in degrees
  */
 export const EXITS = { inner: [-39.3, 41], outer: 6, ends: 23, overRows: 3 } as const
-/** the sprint straight runs on here, so the front wall of block 9 stays straight and cuts its lowest rows */
+/** the sprint straight runs on here, so the front wall of block 11 stays straight and cuts its lowest rows */
 export const SPRINT = { wall: -51, front: -53, end: 72.5 } as const
-/** degrees of the front limit in a row of block 9 */
+/** degrees of the front limit in a row of block 11 */
 const sprintAngle = (radius: number) => Math.acos(Math.min(1, (shape.centerZ! - SPRINT.front) / radius)) * 180 / Math.PI
 const sprintInset = Array.from({ length: 10 }, (_, r) => r).flatMap((r) => {
   const metres = (MAIN_END - sprintAngle(RING + r * lower.rowDepth)) * RING * Math.PI / 180
@@ -84,12 +84,12 @@ const WORD: [column: number, rows: string[]][] = [
 /** white seats counted on a straight photo: each glyph with its first column in a block of `seats`, and the columns that are white all the way */
 const LETTERS: Record<string, { seats: number; white: number[]; glyphs: [column: number, rows: string[]][] }> = {
   'A-6': { seats: 42, white: [0, 41], glyphs: WORD },
-  'A-8': { seats: 42, white: [0, 41], glyphs: WORD },
+  'A-10': { seats: 42, white: [0, 41], glyphs: WORD },
   'A-7': { seats: 14, white: [0], glyphs: [
     [2, ['..##', '.###', '####', ...Array<string>(7).fill('..##')]],
     [8, ['.###.', '#####', '##.##', '##.##', '#####', '.####', '...##', '...##', '#####', '####.']],
   ] },
-  'C-7': { seats: 14, white: [13], glyphs: [
+  'A-9': { seats: 14, white: [13], glyphs: [
     [1, ['.###.', '#####', '##.##', '...##', '...##', '..##.', '.##..', '##...', '#####', '#####']],
     [7, ['##.##', '##.##', '##.##', '##.##', '#####', '#####', ...Array<string>(4).fill('...##')]],
   ] },
@@ -132,8 +132,7 @@ export const ivaylo: StadiumSpec = {
   numberFromFirstSeat: true,
   stands: [
     { id: 'A', name: 'Сектор А', price: 8 },
-    { id: 'C', name: 'Сектор А, център', price: 8 },
-    { id: 'VIP', name: 'ВИП', price: 25 },
+    { id: 'VIP', within: 'A', price: 25 },
     { id: 'B', name: 'Сектор Б', price: 5 },
     { id: 'V', name: 'Сектор В', price: 5 },
     { id: 'G', name: 'Сектор Г', price: 5 },
@@ -148,15 +147,15 @@ export const ivaylo: StadiumSpec = {
     N: [
       straight(0, 0, north(L[1]), [['A', 6, 1]], { ends: [FIRST_STAIR, undefined] }),
       straight(0, north(L[1]), north(L[2]), [['A', 7, 1]]),
-      straight(1, north(L[2]), north(L[3]), [['C', 1, 1]]),
-      straight(0, north(L[3]), 1, [['C', 7, L[4] - L[3]], ['A', 8, L[5] - L[4]]], { ends: [undefined, 0.35] }),
+      straight(1, north(L[2]), north(L[3]), [['A', 8, 1]]),
+      straight(0, north(L[3]), 1, [['A', 9, L[4] - L[3]], ['A', 10, L[5] - L[4]]], { ends: [undefined, 0.35] }),
       straight(2, 0, north(UPPER.box[0]), [['A', 2, 1]], { ends: [0, 0] }),
       straight(2, north(UPPER.box[1]), 1, [['A', 3, 1]], { ends: [0, 0.2] }),
       straight(3, north(UPPER.box[0] + 1.2), north(UPPER.box[1] - 1.2), [['VIP', 1, 1]], { ends: [0, 0] }),
       straight(4, north(UPPER.box[0] + 1.2), north(UPPER.box[1] - 1.2), [['VIP', 2, 1]], { ends: [0, 0] }),
     ],
     NE: [
-      turn('NE', 0, [-90, MAIN_END - 90], [['A', 9]], { ends: [0.35, 0], endInset: sprintInset, insetAt: 'end', profile: { ...lower, apron: SPRINT.front - shape.centerZ! + RING } }),
+      turn('NE', 0, [-90, MAIN_END - 90], [['A', 11]], { ends: [0.35, 0], endInset: sprintInset, insetAt: 'end', profile: { ...lower, apron: SPRINT.front - shape.centerZ! + RING } }),
       turn('NE', 2, [EXITS.outer - 92, EXITS.ends - 90], [['A', 4]]),
       turn('NE', 8, NE, [['B', 1], ['B', 2]], { standingCapacity: arc(NE[0], NE[2], northEast) }),
     ],
@@ -176,38 +175,39 @@ export const ivaylo: StadiumSpec = {
   dressing: {
     sectorCameraBounds: { x: [-86, 86], z: [-62, 45] },
     // fences, shelters, the tunnel and the board are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
+    signFaces: ['plain'],
     turf: { x: LAWN[1], z: 36.2, outline: lawn },
     look: {
       aisle: '#c2bba3', bareWalls: true, weathered: false, concrete: CONCRETE, trim: '#6a55b0', club: '#5b3fa8', screen: '#35217a',
       seats: { pad: '#5b3fa8', back: '#4a3290' }, shelter: { color: '#d8d6e0', opacity: 0.55 },
     },
   },
-  soldOut: ['A-9', 'V-2'],
+  soldOut: ['A-11', 'V-2'],
   omitSeat: ({ blockId, slot, row, along, depth }) => {
     const inUpper = Math.abs(along - (blockId === 'A-2' ? UPPER.stairs[0] : UPPER.stairs[1])) < UPPER.stairHalf + SEAT / 2
     if (blockId === 'A-2') return inUpper || (row > EXITS.overRows && along < EXITS.inner[0] + SEAT / 2)
     if (blockId === 'A-3') return inUpper
-    if (blockId === 'C-1') return row === 1 && along > L[2] + 1.05 + 2 * SEAT && along < L[3] - 1.05 - 2 * SEAT
+    if (blockId === 'A-8') return row === 1 && along > L[2] + 1.05 + 2 * SEAT && along < L[3] - 1.05 - 2 * SEAT
     if (blockId.startsWith('VIP')) return Math.abs(along - (UPPER.box[0] + UPPER.box[1]) / 2) < SEAT
     if (slot !== 'NE') return false
     // degrees round the bend from the end of the straight
     const deg = 45 + along / (RING + depth) * 180 / Math.PI
     if (blockId === 'A-4') return row > EXITS.overRows && deg < EXITS.outer
-    return blockId === 'A-9' && deg > sprintAngle(RING + (row - 1) * lower.rowDepth) - 0.3 && row <= sprintInset.length
+    return blockId === 'A-11' && deg > sprintAngle(RING + (row - 1) * lower.rowDepth) - 0.3 && row <= sprintInset.length
   },
   paint: ({ blockId, row, blockPosition, along, rand }) => {
     const middle = (UPPER.box[0] + UPPER.box[1]) / 2
     // the ends of the rows on both sides of the box's own stair are white
     if (blockId.startsWith('VIP')) return worn(Math.abs(along - middle) < SEAT * 2 || Math.abs(along - middle) > SEAT * 8 ? WHITE : PURPLE, rand)
-    if (blockId === 'C-1') {
+    if (blockId === 'A-8') {
       const column = Math.floor((along - (L[2] + L[3]) / 2) / SEAT + CASTLE[0].length / 2)
       return worn(CASTLE[castle.rows - row]?.[column] === '#' ? WHITE : PURPLE, rand)
     }
     const word = LETTERS[blockId]
     if (word) {
-      const [from, to, left, right] = { 'A-6': [L[0], L[1], FIRST_STAIR, 1.05], 'A-7': [L[1], L[2], 1.05, 1.05], 'C-7': [L[3], L[4], 1.05, 1.05], 'A-8': [L[4], L[5], 1.05, 0.35] }[blockId]!
+      const [from, to, left, right] = { 'A-6': [L[0], L[1], FIRST_STAIR, 1.05], 'A-7': [L[1], L[2], 1.05, 1.05], 'A-9': [L[3], L[4], 1.05, 1.05], 'A-10': [L[4], L[5], 1.05, 0.35] }[blockId]!
       const x = blockPosition * (to - from)
       const column = Math.floor((x - (left + (to - from) - right) / 2) / SEAT + word.seats / 2 + 0.01)
       if (word.white.includes(column) || word.glyphs.some(([first, rows]) => rows[rows.length - (row - UNDER)]?.[column - first] === '#')) return worn(WHITE, rand)

@@ -2,10 +2,23 @@ import { RepeatWrapping } from 'three'
 import { paint } from './canvasTextures'
 import { fillFit, signFont } from './signFont'
 
+/** the club's banners use one heavy condensed face */
+export const clubFont = (px: number) => signFont(800, px, false, 'condensed')
+
+/** the slogan as printed: a big first word over the rest, spaced a little wider than it; centred on x, y */
+export function slogan(g: CanvasRenderingContext2D, x: number, y: number, px: number) {
+  g.font = clubFont(px)
+  g.fillText('ЧЕСТТА', x, y - px * 0.25)
+  g.font = clubFont(px / 2)
+  g.letterSpacing = `${px * 0.05}px`
+  g.fillText('ПРЕДИ ВСИЧКО', x, y + px * 0.43)
+  g.letterSpacing = '0px'
+}
+
 function drawLogo(g: CanvasRenderingContext2D, logo: HTMLImageElement | null, cx: number, cy: number, size: number) {
   if (!logo) {
     g.fillStyle = '#f2f3f5'
-    g.font = signFont(900, Math.round(size * 0.36))
+    g.font = clubFont(Math.round(size * 0.36))
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     fillFit(g, '1948', cx, cy, size)
@@ -68,16 +81,15 @@ export function mainBoardTexture(logo: HTMLImageElement | null) {
     g.textBaseline = 'middle'
 
     drawLogo(g, logo, 86, h / 2, 76)
-    g.font = signFont(800, 50)
+    g.font = clubFont(50)
     g.fillText('ЦСКА 1948', 300, h / 2 + 2)
 
     drawLogo(g, logo, 512, h / 2, 76)
-    g.font = signFont(800, 30)
-    fillFit(g, 'ЧЕСТТА ПРЕДИ ВСИЧКО', 748, h / 2 + 1, 350)
+    slogan(g, 748, h / 2, 66)
 
     g.fillStyle = '#f2f3f5'
     g.fillRect(944, 24, 3, h - 48)
-    g.font = signFont(900, 40)
+    g.font = clubFont(40)
     fillFit(g, '1948', 985, h / 2 + 2, 60)
   })
   t.wrapS = t.wrapT = RepeatWrapping
@@ -102,10 +114,9 @@ export function dugoutWrapTexture(logo: HTMLImageElement | null, mode: 'team' | 
       drawLogo(g, logo, w / 2, h / 2, 168)
       return
     }
-    g.font = signFont(800, 46)
-    fillFit(g, 'ЧЕСТТА ПРЕДИ ВСИЧКО', 370, h / 2, 640)
+    slogan(g, 370, h / 2, 120)
     drawLogo(g, logo, 836, h / 2, 152)
-    g.font = signFont(900, 64)
+    g.font = clubFont(64)
     g.fillText('1948', 1090, h / 2 + 2)
   })
   return t

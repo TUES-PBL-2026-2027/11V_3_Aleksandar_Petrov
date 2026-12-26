@@ -2,8 +2,8 @@ import { useFrame } from '@react-three/fiber'
 import { memo, useCallback, useLayoutEffect, useRef } from 'react'
 import { Matrix4, Vector3 } from 'three'
 import { formatPrice } from '../format'
-import { SLOTS, pathPoint, rowDepth, slotLength } from '../stadium/geometry'
-import { blockById, minPrice, stadium, standSoldOut, useStore, type Hover } from '../store'
+import { minPrice, stadium, standSoldOut, useStore, type Hover } from '../store'
+import { standCentre } from './blockMap'
 
 type Label = {
   id: string
@@ -118,43 +118,10 @@ export function LabelProjector() {
   return null
 }
 
-const sectors: Label[] = stadium.stands.map((stand) => {
-  const blocks = stand.blockIds.map((id) => blockById.get(id)!)
-  const top = Math.max(...blocks.map(b => b.tier))
-  const upper = blocks.filter(b => b.tier === top)
-  const middle = stadium.id === 'vasil-levski' && stand.id === 'A'
-    ? blockById.get('A-lodge-2')!
-    : upper[Math.floor(upper.length / 2)]
-  const [x, y, z] = middle.centroid
-  const position = new Vector3(x, y + 16, z)
-  if (stadium.id === 'georgi-asparuhov' && stand.id === 'V') {
-    const centre = upper.find((block) => block.slot === 'S')!
-    const back = rowDepth(centre.profile, centre.profile.rows)
-    const p = pathPoint(stadium.shape, 'S', 0.5, back)
-    position.set(p.x, y + 15, p.z)
-  }
-  if (stadium.id === 'georgi-asparuhov' && stand.id === 'B') {
-    const spans = upper.slice().sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || a.s0 - b.s0).map((block) => {
-      const d = rowDepth(block.profile, block.profile.rows / 2)
-      const length = slotLength(stadium.shape, block.slot, d) * (block.s1 - block.s0)
-      return { block, d, length }
-    })
-    let distance = spans.reduce((total, span) => total + span.length, 0) / 2
-    for (const { block, d, length } of spans) {
-      if (distance <= length) {
-        const s = block.s0 + (block.s1 - block.s0) * (distance / length)
-        const point = pathPoint(stadium.shape, block.slot, s, d)
-        position.set(point.x, y + 16, point.z)
-        break
-      }
-      distance -= length
-    }
-  }
-  return {
-    id: stand.id, name: stand.name, price: stand.closed ? 'Затворено' : standSoldOut.has(stand.id) ? 'Разпродадено' : `От ${formatPrice(minPrice(stand.id))}`, closed: standSoldOut.has(stand.id),
-    position,
-  }
-})
+const sectors: Label[] = stadium.stands.map(({ id, name, closed }) => ({
+  id, name, closed: standSoldOut.has(id), position: new Vector3(...standCentre(stadium, id)),
+  price: closed ? 'Затворено' : standSoldOut.has(id) ? 'Разпродадено' : `От ${formatPrice(minPrice(id))}`,
+}))
 
 export function Labels() {
   const labels = useStore((s) => (s.labelsReady && s.level === 'overview' ? sectors : undefined))

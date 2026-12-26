@@ -34,23 +34,23 @@ function nameTexture() {
   return paint(NAME.half * 2 * PX, Math.round(NAME.height * PX * 1.2), (g) => {
     const { width, height } = g.canvas
     g.fillStyle = '#f4f6f4'
-    g.font = signFont(700, NAME.height * PX / SIGN_CAP, true)
+    g.font = signFont(400, NAME.height * PX / SIGN_CAP, true, 'block')
     g.textAlign = 'center'
-    const edge = NAME.height * PX * 0.55
+    const edge = NAME.height * PX * 0.7
     ;[...NAME.text].forEach((letter, i) => g.fillText(letter, edge + (width - 2 * edge) * i / (NAME.text.length - 1), height - NAME.height * PX * 0.1))
   })
 }
 
-/** PFC lighter, then LUDOGORETS bold italic */
+/** PFC lighter, then LUDOGORETS heavy, both italic */
 function signTexture() {
   return paint((SIGN.to - SIGN.from) * PX, SIGN.height * PX, (g) => {
     const { width, height } = g.canvas
     const size = 0.75 * PX / SIGN_CAP
-    const words: [string, string][] = [['PFC ', signFont(500, size)], ['LUDOGORETS', signFont(700, size, true)]]
+    const words: [string, string][] = [['PFC ', signFont(500, size, true, 'plain')], ['LUDOGORETS', signFont(400, size, true, 'block')]]
     const widths = words.map(([text, font]) => ((g.font = font), g.measureText(text).width))
-    const squeeze = Math.min(1, (width - 20) / (widths[0] + widths[1]))
+    const squeeze = Math.min(1, (width - 40) / (widths[0] + widths[1]))
     g.fillStyle = '#ffffff'
-    g.translate(width - (widths[0] + widths[1]) * squeeze - 10, height * 0.875)
+    g.translate(width - (widths[0] + widths[1]) * squeeze - 30, height * 0.875)
     g.scale(squeeze, squeeze)
     words.forEach(([text, font], i) => {
       g.font = font

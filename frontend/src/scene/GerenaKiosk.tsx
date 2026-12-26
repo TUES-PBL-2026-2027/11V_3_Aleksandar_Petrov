@@ -1,3 +1,4 @@
+import { useTexture } from '@react-three/drei'
 import { useMemo } from 'react'
 import { BoxGeometry, Color, Float32BufferAttribute, type Matrix4 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
@@ -49,98 +50,24 @@ function windowTextures() {
   return { map: draw(false), glow: draw(true) }
 }
 
-function signTexture() {
+function signTexture(mark: HTMLImageElement) {
   return paint(2400, 440, (g) => {
     g.fillStyle = '#0f3a85'
     g.fillRect(0, 0, 2400, 440)
     g.fillStyle = '#ffffff'
     g.fillRect(0, 0, 2400, 14)
     g.fillRect(0, 426, 2400, 14)
-    g.font = '360px Impact, "Arial Narrow", sans-serif'
-    g.textBaseline = 'alphabetic'
-    g.lineJoin = 'miter'
-    g.miterLimit = 4
-    g.lineWidth = 10
-    g.strokeStyle = '#ffffff'
-    const word = 'СЕКТОР'
-    const wordWidth = g.measureText(word).width
-    const emblem = 340
-    const gap = 50
-    const left = (2400 - (wordWidth + gap + emblem)) / 2
-    g.fillStyle = '#ffffff'
-    g.fillText(word, left, 330)
-    g.strokeText(word, left, 330)
-    emblemMark(g, left + wordWidth + gap + emblem / 2, 220, emblem)
+    const height = 380
+    const width = height * mark.naturalWidth / mark.naturalHeight
+    g.drawImage(mark, (2400 - width) / 2, (440 - height) / 2, width, height)
   })
-}
-
-function emblemMark(g: CanvasRenderingContext2D, cx: number, cy: number, size: number) {
-  const gold = '#d9a93a'
-  const leaf = (x: number, y: number, angle: number, len: number) => {
-    g.save()
-    g.translate(x, y)
-    g.rotate(angle)
-    g.beginPath()
-    g.ellipse(0, 0, len, len * 0.38, 0, 0, Math.PI * 2)
-    g.fill()
-    g.restore()
-  }
-  g.fillStyle = gold
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 9; i++) {
-      const t = i / 8
-      const a = Math.PI * (0.62 - t * 1.12)
-      const r = size * 0.5
-      const x = cx + side * Math.cos(a) * r * 0.98
-      const y = cy + 12 - Math.sin(a) * r * 0.98
-      const tangent = side * (Math.PI / 2 - a) * -1 + (side > 0 ? 0 : Math.PI)
-      leaf(x, y, tangent + side * 0.5, size * 0.1)
-      leaf(x - side * size * 0.05, y, tangent - side * 0.6, size * 0.08)
-    }
-  }
-  const w = size * 0.7
-  const top = cy - size * 0.42
-  const bottom = cy + size * 0.5
-  const shield = () => {
-    g.beginPath()
-    g.moveTo(cx - w / 2, top)
-    g.lineTo(cx + w / 2, top)
-    g.lineTo(cx + w / 2, cy + size * 0.1)
-    g.quadraticCurveTo(cx + w / 2, bottom - size * 0.12, cx, bottom)
-    g.quadraticCurveTo(cx - w / 2, bottom - size * 0.12, cx - w / 2, cy + size * 0.1)
-    g.closePath()
-  }
-  shield()
-  g.lineWidth = 22
-  g.strokeStyle = gold
-  g.stroke()
-  g.save()
-  shield()
-  g.clip()
-  g.fillStyle = '#ffffff'
-  g.fillRect(cx - w, top, w * 2, bottom - top)
-  g.fillStyle = '#1a4fb0'
-  g.beginPath()
-  g.moveTo(cx - w / 2, top)
-  g.lineTo(cx + w / 2, top)
-  g.lineTo(cx - w / 2, cy + size * 0.28)
-  g.closePath()
-  g.fill()
-  g.restore()
-  g.font = '230px Impact, "Arial Narrow", sans-serif'
-  g.textAlign = 'center'
-  g.lineWidth = 12
-  g.strokeStyle = '#ffffff'
-  g.fillStyle = '#0c1f4d'
-  g.strokeText('Б', cx, cy + size * 0.22)
-  g.fillText('Б', cx, cy + size * 0.22)
-  g.textAlign = 'left'
 }
 
 export function GerenaKiosk({ position }: { position: [number, number, number] }) {
   const body = useMemo(bodyGeometry, [])
   const windows = useMemo(windowTextures, [])
-  const sign = useMemo(signTexture, [])
+  const mark = useTexture('/assets/textures/georgi-asparuhov-sector-b.webp')
+  const sign = useMemo(() => signTexture(mark.image as HTMLImageElement), [mark])
   const band = SIZE.width - 0.4
   return (
     <group position={[position[0], position[1] + PLINTH, position[2]]}>

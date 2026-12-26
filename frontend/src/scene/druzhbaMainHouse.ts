@@ -99,10 +99,10 @@ export function rearSignTexture(logo: HTMLImageElement | null) {
     g.fillRect(0, 132, 1200, 4)
     g.textBaseline = 'middle'
     g.fillStyle = '#f1ede0'
-    g.font = signFont(800, 76)
+    g.font = signFont(700, 76, false, 'tall')
     g.fillText('Добруджа 1919', 160, 76)
     g.textAlign = 'right'
-    g.font = signFont(800, 46)
+    g.font = signFont(700, 46, false, 'tall')
     g.fillText('Добрич', 1140, 77)
     if (logo) g.drawImage(logo, 39, 23, 98, 98)
   })

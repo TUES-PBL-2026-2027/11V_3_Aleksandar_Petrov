@@ -1,4 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
+import { signFont } from './signFont'
 
 const DIGITS: Record<number, string[]> = {
   0: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
@@ -154,7 +155,7 @@ export function createClockTextures(seconds: number) {
 
 /** recessed dark team-name strip: СЛАВИЯ | ГОСТИ */
 export function createTeamStripTextures() {
-  const w = 1024
+  const w = 1354
   const h = 128
   const cv = document.createElement('canvas')
   const em = document.createElement('canvas')
@@ -179,15 +180,27 @@ export function createTeamStripTextures() {
   g.fillStyle = '#111315'
   g.fillRect(w / 2 - 5, 0, 10, h)
 
+  // the board's letter plates: heavy condensed capitals, their Л a pointed one no face has
+  const cap = 88
   const drawLabel = (ctx: CanvasRenderingContext2D, text: string, cx: number, color: string) => {
     ctx.save()
-    ctx.translate(cx, h / 2 + 3)
-    ctx.scale(0.84, 1.06)
-    ctx.font = '800 88px "Arial Narrow", "Roboto Condensed", "Impact", sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
+    ctx.font = signFont(800, cap / 0.711, false, 'condensed')
+    ctx.letterSpacing = '5px'
+    ctx.textAlign = 'left'
+    ctx.textBaseline = 'alphabetic'
     ctx.fillStyle = color
-    ctx.fillText(text, 0, 0)
+    const letters = Array.from(text)
+    const widths = letters.map((letter) => (letter === 'Л' ? cap * 0.66 + 8 : ctx.measureText(letter).width))
+    let x = cx - widths.reduce((a, b) => a + b) / 2
+    const y = (h + cap) / 2
+    letters.forEach((letter, i) => {
+      if (letter === 'Л') {
+        ctx.beginPath()
+        for (const [px, py] of [[0, 0], [0.21, 1], [0.45, 1], [0.66, 0], [0.45, 0], [0.33, 0.66], [0.21, 0]]) ctx.lineTo(x + 3 + px * cap, y - py * cap)
+        ctx.fill()
+      } else ctx.fillText(letter, x, y)
+      x += widths[i]
+    })
     ctx.restore()
   }
 

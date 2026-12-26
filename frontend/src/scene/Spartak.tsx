@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { EndWalls } from './EndWalls'
 import { PoleMasts } from './PoleMasts'
 import { SpartakFar } from './SpartakFar'
@@ -9,9 +10,11 @@ const MASTS = [
 ]
 const HEAD = { cols: 6, rows: 4, dx: 0.88, dy: 1, tilt: 0.42 }
 
+const SITE: ComponentProps<typeof Surroundings>['site'] = { rect: [-92, -62, 92, 62], color: '#3c5236', y: -0.6 }
+
 export function Spartak() {
   return <>
-    <Surroundings reach={32} glow="#4b5566" />
+    <Surroundings reach={32} glow="#4b5566" site={SITE} />
     <EndWalls />
     <SpartakMain />
     <SpartakFar />

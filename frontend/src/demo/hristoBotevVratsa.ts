@@ -120,11 +120,12 @@ export const hristoBotevVratsa: StadiumSpec = {
   numberFromFirstSeat: true,
   stands: [
     { id: 'A', name: 'Сектор А', price: 8 },
-    { id: 'VIP', name: 'ВИП Ложа', price: 20 },
-    { id: 'SVIP', name: 'Супер ВИП', price: 40 },
+    { id: 'VIP', within: 'A', price: 20 },
+    { id: 'SVIP', within: 'A', price: 40 },
     { id: 'B', name: 'Сектор Б', price: 6 },
     { id: 'V', name: 'Сектор В', price: 6 },
     { id: 'G', name: 'Сектор Г', price: 6 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 6, guests: ['B-1', 'B-2', 'B-3'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -134,8 +135,8 @@ export const hristoBotevVratsa: StadiumSpec = {
       straight(1, north(LODGE[0]), north(TUNNEL[0]), 'VIP', 1, [2.2, 2.8]),
       straight(1, north(TUNNEL[1]), north(LODGE[1]), 'VIP', 2, [2.2, 2.2]),
       straight(0, north(LODGE[1]), 1, 'A', 4, [2.2, 0]),
-      straight(2, north(SUPER[0]), north(MIDDLE), 'SVIP', 1, [1.5, 0.9]),
-      straight(2, north(MIDDLE), north(SUPER[1]), 'SVIP', 2, [0.9, 1.5]),
+      straight(2, north(SUPER[0]), north(MIDDLE), 'SVIP', 3, [1.5, 0.9]),
+      straight(2, north(MIDDLE), north(SUPER[1]), 'SVIP', 4, [0.9, 1.5]),
     ],
     NE: [
       turn('NE', 0, NW[0], NW[1], 'A', 5, [0, 4.3]),
@@ -156,8 +157,9 @@ export const hristoBotevVratsa: StadiumSpec = {
   },
   dressing: {
     // fences, shelters, the tunnel and the board are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
+    signFaces: ['plain'],
     turf: { x: LAWN, z: KERB.r, outline: lawn },
     look: {
       aisle: STONE, bareWalls: true, weathered: false, concrete: '#c4b69e', trim: '#0f6b3c', club: '#0f6b3c', screen: '#0b3d25',

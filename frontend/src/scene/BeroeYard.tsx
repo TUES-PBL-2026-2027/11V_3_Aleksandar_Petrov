@@ -7,6 +7,7 @@ import { buildRing } from './beroeYardRing'
 import { boardTexture, graffitiTexture, greenFenceTexture, rustyFenceTexture } from './beroeYardTex'
 import { buildTrack } from './beroeYardTrack'
 import { useGrain } from './grain'
+import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import { clubBag } from './minyorClubKit'
 import { useSurface } from './surfaces'
@@ -83,14 +84,16 @@ export function BeroeYard() {
   const g = useMemo(build, [])
   const crest = useCrest()
   const rubber = useSurface('rubber')
+  const writing = useCrest('/assets/textures/beroe-graffiti.webp')
   const boards = useMemo(() => boardTexture(crest), [crest])
   const tex = useMemo(() => ({
     fence: greenFenceTexture(),
     rustyFence: rustyFenceTexture(),
-    graffiti: graffitiTexture(),
   }), [])
+  const graffiti = useMemo(() => graffitiTexture(writing), [writing])
 
   useEffect(() => () => boards.dispose(), [boards])
+  useEffect(() => () => graffiti.dispose(), [graffiti])
   useEffect(() => () => Object.values(tex).forEach((t) => t.dispose()), [tex])
 
   // LED screen centered inside the right 63% (-z) half of the scoreboard
@@ -117,9 +120,7 @@ export function BeroeYard() {
     <Solid pieces={g.track} shadows="receive">
       <meshLambertMaterial map={rubber.map} normalMap={rubber.normalMap} normalScale={[0.25, 0.25]} color="#d27461" side={DoubleSide} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-10} />
     </Solid>
-    <Solid pieces={g.painted}>
-      <meshLambertMaterial vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-6} polygonOffsetUnits={-24} />
-    </Solid>
+    <GroundPaint pieces={g.painted} lift={6} />
     <Solid pieces={g.flat}>
       <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.1} roughness={0.92} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>
@@ -136,7 +137,7 @@ export function BeroeYard() {
       <meshStandardMaterial map={boards} emissive="#ffffff" emissiveMap={boards} emissiveIntensity={0.2} roughness={0.86} side={DoubleSide} />
     </Solid>
     <Solid pieces={g.graffiti}>
-      <meshStandardMaterial map={tex.graffiti} emissive="#ffffff" emissiveMap={tex.graffiti} emissiveIntensity={0.14} roughness={0.92} side={DoubleSide} />
+      <meshStandardMaterial map={graffiti} emissive="#ffffff" emissiveMap={graffiti} emissiveIntensity={0.14} roughness={0.92} side={DoubleSide} />
     </Solid>
     <mesh position={[screenX, screenY, screenZ]} rotation-y={Math.PI / 2} raycast={noRaycast}>
       <planeGeometry args={[screenW, screenH]} />

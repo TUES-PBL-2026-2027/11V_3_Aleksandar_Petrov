@@ -137,7 +137,7 @@ export function buildEndPassagesAndTower(bag: MatrixBag) {
     bag.concrete.push(boxMatrix((xInner + xOuter) / 2 + (isEast ? 1.6 : 0), 0.015, 0, 0, floorLen, 0.05, end.half * 2 + 0.1))
   }
 
-  // east (Г) white concrete portal bridge flush with walkY (~7.71), clear open rectangular passage underneath
+  // east (Г) white concrete portal bridge a hair above walkY (~7.71), clear open rectangular passage underneath
   const portalX = east.backX + PORTAL_D / 2 + 0.15
   const northEdgeZ = -(east.half + 2.6)
   const southEdgeZ = east.half + 3.6
@@ -145,7 +145,7 @@ export function buildEndPassagesAndTower(bag: MatrixBag) {
   const portalCenterZ = (northEdgeZ + southEdgeZ) / 2
   bag.white.push(boxMatrix(portalX, PASSAGE_H / 2, -(east.half + 1.3), 0, PORTAL_D, PASSAGE_H, 2.6))
   bag.white.push(boxMatrix(portalX, PASSAGE_H / 2, east.half + 1.8, 0, PORTAL_D, PASSAGE_H, 3.6))
-  const lintelH = walkY - PASSAGE_H
+  const lintelH = walkY + 0.02 - PASSAGE_H
   bag.white.push(boxMatrix(portalX, PASSAGE_H + lintelH / 2, portalCenterZ, 0, PORTAL_D, lintelH, portalSpan))
   // thin dark drip lip facing the pitch along the bottom edge of the portal lintel
   bag.darkSteel.push(boxMatrix(portalX - PORTAL_D / 2 - 0.02, PASSAGE_H + 0.05, 0, 0, 0.06, 0.1, east.half * 2 + 0.2))

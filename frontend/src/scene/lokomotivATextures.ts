@@ -1,7 +1,7 @@
 import { RepeatWrapping } from 'three'
 import { rng } from '../rng'
 import { paint } from './canvasTextures'
-import { fillFit, fillSpread, signFont } from './signFont'
+import { fillFit, signFont } from './signFont'
 
 const RED = '#c4202a'
 const DARK_RED = '#8f1c20'
@@ -23,10 +23,22 @@ export function fasciaSignTexture() {
       g.fillRect(rand() * 8192, 0, 30 + rand() * 180, 187)
     }
     g.fillStyle = DARK_RED
-    g.font = signFont(800, 172)
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    fillSpread(g, 'ФК·ЛОКОМОТИВ СОФИЯ·АД', 4096, 99, 3700)
+    // the wall's cut letters have a pointed Л, which the face does not
+    g.font = signFont(400, 172, false, 'block')
+    const cap = g.measureText('П').actualBoundingBoxAscent
+    const letters = Array.from('ФК·ЛОКОМОТИВ СОФИЯ·АД')
+    const widths = letters.map((letter) => (letter === 'Л' ? cap * 0.86 : g.measureText(letter).width))
+    const gap = (2900 - widths.reduce((a, b) => a + b)) / (letters.length - 1)
+    const y = 99 + cap / 2
+    let x = 4096 - 1450
+    letters.forEach((letter, i) => {
+      if (letter === 'Л') {
+        g.beginPath()
+        for (const [px, py] of [[0, 0], [0.3, 1], [0.58, 1], [0.86, 0], [0.61, 0], [0.43, 0.66], [0.25, 0]]) g.lineTo(x + px * cap, y - py * cap)
+        g.fill()
+      } else g.fillText(letter, x, y)
+      x += widths[i] + gap
+    })
   })
 }
 
@@ -51,15 +63,15 @@ export function hallPanelTexture(crest: HTMLImageElement | null) {
     }
 
     g.fillStyle = '#f2f0eb'
-    g.font = signFont(800, 40)
+    g.font = signFont(400, 40, false, 'block')
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     g.fillText('ЛОКОМОТИВ', 256, 340)
     g.fillStyle = RED
-    g.font = signFont(800, 34)
+    g.font = signFont(400, 34, false, 'block')
     g.fillText('СОФИЯ', 256, 386)
     g.fillStyle = '#d4d0c8'
-    g.font = signFont(700, 30)
+    g.font = signFont(400, 30, false, 'block')
     g.fillText('1929', 256, 434)
   })
 }
@@ -79,13 +91,12 @@ export function tunnelHoodTexture(crest: HTMLImageElement | null) {
       g.drawImage(crest, 150 - w / 2, 128 - h / 2, w, h)
     }
     g.fillStyle = '#f0eee9'
-    g.font = signFont(800, 64)
+    g.font = signFont(900, 112, false, 'slab')
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.fillText('1929', 650, 96)
-    g.fillStyle = RED
-    g.font = signFont(800, 66)
-    fillFit(g, 'ЛОКОМОТИВ СОФИЯ', 650, 166, 780)
+    g.fillText('1929', 650, 100)
+    g.font = signFont(700, 54, false, 'slab')
+    fillFit(g, 'ФК ЛОКОМОТИВ', 650, 182, 780)
   })
 }
 
@@ -108,7 +119,7 @@ export function perimeterBannerTexture(crest: HTMLImageElement | null) {
         g.drawImage(crest, cx - 320 - w / 2, 64 - h / 2, w, h)
       }
       g.fillStyle = '#f0eee9'
-      g.font = signFont(800, 46)
+      g.font = signFont(400, 46, false, 'block')
       g.textAlign = 'center'
       g.textBaseline = 'middle'
       fillFit(g, 'ЛОКОМОТИВ СОФИЯ  1929', cx + 50, 66, 620)

@@ -9,7 +9,7 @@ import { badge, BLUE, board, CLUB, RED, type Sheet, WHITE, write, type Draw } fr
 /** z of a point `d` metres behind the main stand's first row */
 export const mainZ = (d: number) => pathPoint(stadium.shape, 'N', 0.5, d).z
 const xAt = (s: number) => pathPoint(stadium.shape, 'N', s, 0).x
-const BLOCKS = stadium.blocks.filter((b) => b.slot === 'N').map((b) => ({ x0: xAt(b.s0), x1: xAt(b.s1), t: b.profile, label: b.label, stand: b.standId })).sort((a, b) => a.x0 - b.x0)
+const BLOCKS = stadium.blocks.filter((b) => b.slot === 'N').map((b) => ({ x0: xAt(b.s0), x1: xAt(b.s1), t: b.profile, label: b.label, id: b.id })).sort((a, b) => a.x0 - b.x0)
 const [WEST, EAST] = [BLOCKS[0], BLOCKS[BLOCKS.length - 1]]
 const FRONT = mainZ(tierFront(WEST.t))
 const WALL = WEST.t.h0
@@ -31,9 +31,9 @@ function frontage(bag: Bag, boards: Sheet) {
     }
   }
   for (const block of BLOCKS) {
-    const text = block.stand === 'A' ? `Сектор А · Блок ${ROMAN[Number(block.label) - 1]}` : block.stand === 'VIPS' ? 'ВИП Юг' : 'ВИП Север'
+    const text = block.id.startsWith('A-') ? `Сектор А · Блок ${ROMAN[Number(block.label) - 1]}` : block.id === 'VIPS-1' ? 'ВИП Юг' : 'ВИП Север'
     const x = (block.x0 + block.x1) / 2
-    boards.put(bag, text, [x - 0.8, 1.42, FRONT + 0.09], [x + 0.8, 1.42, FRONT + 0.09], 0.32, board(text, WHITE, '#1a2c55'), 130)
+    boards.put(bag, text, [x - 0.8, 1.42, FRONT + 0.09], [x + 0.8, 1.42, FRONT + 0.09], 0.32, board(text, WHITE, '#1a2c55', false, 'plain', 700), 130)
   }
   // thin rails up both ends of the stand
   for (const [x, t] of [[x0 + 0.1, WEST.t], [x1 - 0.1, EAST.t]] as const) {
@@ -63,7 +63,7 @@ function closing(bag: Bag) {
     if (a.t.rows !== b.t.rows) face(bag, CONCRETE, [b.x0, mainZ(tierBack(a.t)) - 0.15], [b.x0, mainZ(tierBack(b.t)) - 0.15], -0.05, rowHeight(deep, deep.rows - 1) + 0.6)
   }
   // the platform beside the way out
-  const vip = BLOCKS.find((b) => b.stand === 'VIPN')!
+  const vip = BLOCKS.find((b) => b.id === 'VIPN-2')!
   const z = mainZ(rowDepth(vip.t, PLATFORM_ROWS))
   fence(bag, [TUNNEL[1], rowHeight(vip.t, PLATFORM_ROWS - 1), z], [BOX.x[1], rowHeight(vip.t, PLATFORM_ROWS - 1), z], 0.9)
 
@@ -86,7 +86,7 @@ function closing(bag: Bag) {
 
 function tunnel(bag: Bag) {
   const [a, b] = TUNNEL
-  const sides = BLOCKS.filter((x) => x.stand !== 'A')
+  const sides = BLOCKS.filter((x) => !x.id.startsWith('A-'))
   cheek(bag, CONCRETE, (d) => [a, mainZ(d)], sides[0].t)
   cheek(bag, CONCRETE, (d) => [b, mainZ(d)], sides[1].t)
   const back = mainZ(tierBack(sides[0].t))
@@ -157,7 +157,7 @@ function shelters(bag: Bag, boards: Sheet) {
     for (const [x, out] of [[x0, -1], [x1, 1]] as const) {
       bag.quad(blue, [x, 0, zb], [x, 0, zf], [x, 1.55, zf], [x, 1.75, zb])
       const px = x + out * 0.02
-      boards.put(bag, word, [px, 1.05, out > 0 ? zf - 0.1 : zb + 0.1], [px, 1.05, out > 0 ? zb + 0.1 : zf - 0.1], 0.28, board(word, WHITE, '#1b3a7c'), 130)
+      boards.put(bag, word, [px, 1.05, out > 0 ? zf - 0.1 : zb + 0.1], [px, 1.05, out > 0 ? zb + 0.1 : zf - 0.1], 0.28, board(word, WHITE, '#1b3a7c', false, 'plain', 700), 130)
     }
   }
 }

@@ -137,6 +137,7 @@ export const beroe: StadiumSpec = {
     { id: 'B', name: 'Сектор Б', price: 8 },
     { id: 'V', name: 'Сектор В', price: 5 },
     { id: 'G', name: 'Сектор Г', price: 5 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 10, guests: ['G-11', 'G-12'] },
   ],
   ticketPrice: (stand, label, base) => (stand === 'A' && label >= 21 ? 25 : base),
   ring: {
@@ -163,9 +164,10 @@ export const beroe: StadiumSpec = {
   dressing: {
     sectorCameraBounds: { x: [-88, 88], z: [-52, 52] },
     // fences, shelters, the tunnel and the scoreboard are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
     turf: { x: 55.3, z: 36.4 },
+    signFaces: ['plain', 'round'],
     look: {
       aisle: '#d9c23c', bareWalls: true, weathered: false, concrete: '#cfc8ba', trim: '#2f8a5b', club: '#12804a', screen: '#0f5a37',
       seats: { pad: '#2b9a62', back: '#12804a' }, shelter: { color: '#1a9b74', opacity: 0.8 },

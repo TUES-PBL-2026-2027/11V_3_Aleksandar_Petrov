@@ -119,8 +119,8 @@ function gate(bag: Bag, boards: Sheet) {
   boards.put(bag, 'gate', [x - 0.11, 4.4, z1 - 0.7], [x - 0.11, 4.4, z0 + 0.7], 1.3, beamSign, 110)
   const mid = (z0 + z1) / 2
   bag.box('flat|#3f7fc4', [x, 6.35, mid], 0.1, 1.3, 1.4)
-  const top: Draw = (g, w, h, crest) => {
-    crestBoard(WHITE)(g, w, h, crest)
+  const top: Draw = (g, w, h, crest, marks) => {
+    crestBoard(WHITE)(g, w, h, crest, marks)
     g.fillStyle = RED
     g.fillRect(0, h * 0.94, w, h * 0.06)
     g.fillStyle = BLUE

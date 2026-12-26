@@ -82,6 +82,7 @@ export const lokomotivGo: StadiumSpec = {
     { id: 'B', name: 'Сектор Б', price: 6 },
     { id: 'V', name: 'Сектор В', price: 6 },
     { id: 'G', name: 'Сектор Г', price: 6 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 6, guests: ['G-1', 'G-2', 'G-3'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -107,7 +108,8 @@ export const lokomotivGo: StadiumSpec = {
   },
   dressing: {
     // fences, shelters, benches, boards and the video screen are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    sectorCameraBounds: { x: [-86, 86], z: [-50, 50] },
+    openAir: true, ownFence: true, signFaces: ['plain', 'condensed'], boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
     turf: { x: LAWN.right + LAWN.r + 0.6, z: LAWN.r + 0.2, outline: lawn },
     look: {

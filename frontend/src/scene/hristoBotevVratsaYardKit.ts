@@ -39,13 +39,13 @@ export const degOf = (s: Station) => Math.atan2(s.nz, s.nx) / rad
 const ORDER = ['NW', 'N', 'NE', 'SE', 'S', 'SW']
 /** every built block but the seats under the roof, clockwise from the north-west */
 export const STATIONS: Station[] = stadium.blocks
-  .filter((b) => b.standId !== 'SVIP')
+  .filter((b) => !b.id.startsWith('SVIP-'))
   .sort((a, b) => ORDER.indexOf(a.slot) - ORDER.indexOf(b.slot) || a.s0 - b.s0)
   .flatMap((b) => {
     const n = Math.max(1, Math.ceil((b.s1 - b.s0) * slotLength(stadium.shape, b.slot, 10)))
     return Array.from({ length: n + 1 }, (_, i) => {
       const p = pathPoint(stadium.shape, b.slot, b.s0 + (b.s1 - b.s0) * i / n, 0)
-      return { x: p.x, z: p.z, nx: p.nx, nz: p.nz, slot: b.slot, t: b.profile, back: tierBack(b.profile), top: tierTop(b.profile), lodge: b.standId === 'VIP', bare: !!b.standing }
+      return { x: p.x, z: p.z, nx: p.nx, nz: p.nz, slot: b.slot, t: b.profile, back: tierBack(b.profile), top: tierTop(b.profile), lodge: b.vip, bare: !!b.standing }
     })
   })
 

@@ -1,7 +1,6 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import { AMBULANCE_PASSAGE, ambulanceBay } from '../demo/georgiAsparuhov'
 import { rng } from '../rng'
-import { drawLine, lineWidth } from './signFont'
 import { pathPoint } from '../stadium/geometry'
 import { stadium } from '../store'
 import { GROUND, RING } from './gerenaSite'
@@ -18,7 +17,7 @@ function capsule(g: CanvasRenderingContext2D, r: number) {
   g.closePath()
 }
 
-export function groundTexture() {
+export function groundTexture(slogan: HTMLImageElement) {
   const rand = rng(1914)
   const { size, px } = GROUND
   const n = size * px
@@ -70,12 +69,10 @@ export function groundTexture() {
   g.save()
   g.translate(-60, 0)
   g.rotate(Math.PI / 2)
-  let y = 0
-  for (const [text, cap] of [['ПОДКРЕПЯЙ', 3.6], ['ЛЕВСКИ', 7], ['ДОКРАЙ', 3.6]] as const) {
-    const line = { text }
-    drawLine(g, line, -lineWidth(g, line, cap) / 2, y + cap, cap, '#ffffff')
-    y += cap + 1.6
-  }
+  const deep = 17.4
+  const wide = deep * slogan.naturalWidth / slogan.naturalHeight
+  // twice: the paint is see-through in the picture and nearly white in the photo
+  for (let i = 0; i < 2; i++) g.drawImage(slogan, -wide / 2, 0, wide, deep)
   g.restore()
 
   // poured slabs: expansion joints, a drain round the foot of the stands and broad old stains

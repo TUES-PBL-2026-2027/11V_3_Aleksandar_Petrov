@@ -9,9 +9,10 @@ export type Shot = { pos: Vector3; target: Vector3; fov?: number }
 
 const probe = new PerspectiveCamera(FOV)
 const v = new Vector3()
+const UP = new Vector3(0, 1, 0)
 
 /** places the camera in front of the blocks, tilted down by `elev`, as close as it can while every seat stays in frame */
-export function frameBlocks(blocks: Block[], elev: number, aspect: number, fov = FOV, width = FIT.x): Shot {
+export function frameBlocks(blocks: Block[], elev: number, aspect: number, fov = FOV, width = FIT.x, yaw = 0): Shot {
   const pts: Vector3[] = []
   let nx = 0
   let nz = 0
@@ -27,7 +28,7 @@ export function frameBlocks(blocks: Block[], elev: number, aspect: number, fov =
   const max = pts.reduce((m, p) => m.max(p), pts[0].clone())
   const target = min.clone().add(max).multiplyScalar(0.5)
   const n = Math.hypot(nx, nz)
-  const dir = new Vector3((-nx / n) * Math.cos(elev), Math.sin(elev), (-nz / n) * Math.cos(elev))
+  const dir = new Vector3((-nx / n) * Math.cos(elev), Math.sin(elev), (-nz / n) * Math.cos(elev)).applyAxisAngle(UP, MathUtils.degToRad(yaw))
   probe.fov = fov
   probe.aspect = aspect
   probe.updateProjectionMatrix()
@@ -51,6 +52,7 @@ export function frameBlocks(blocks: Block[], elev: number, aspect: number, fov =
 }
 
 export function frameSector(blocks: Block[], aspect: number, { shape, dressing }: Stadium): Shot {
+  const view = dressing?.views?.[blocks[0].standId]
   const phone = aspect < 1
   const facing = (axis: 0 | 1) => Math.abs(blocks.reduce((sum, block) => sum + block.normal[axis], 0))
   const longSide = facing(1) > facing(0)
@@ -63,14 +65,17 @@ export function frameSector(blocks: Block[], aspect: number, { shape, dressing }
   const standardLimit = phone ? 124 : 68
   const narrowest = phone ? 84 : 46
   for (let field = narrowest; field <= standardLimit; field += 2) {
-    const shot = frameBlocks(blocks, angle, aspect, field, 0.96)
+    const shot = frameBlocks(blocks, view?.tilt ? MathUtils.degToRad(view.tilt) : angle, aspect, field, 0.96, view?.yaw)
     if (inside(shot.pos) || (!bounds && field === standardLimit)) return shot
   }
   // show the depth of broad terraces while keeping the camera in front of the opposite stand
   const tilt = MathUtils.degToRad(phone ? 29 : 23)
-  const widest = 166
-  for (let field = standardLimit + 2; ; field += 2) {
+  // any wider and the ends of the picture stretch
+  const widest = phone ? 134 : 80
+  for (let field = standardLimit + 2; field <= widest; field += 2) {
     const shot = frameBlocks(blocks, tilt, aspect, field, 0.96)
-    if (inside(shot.pos) || field === widest) return shot
+    if (inside(shot.pos)) return shot
   }
+  // a sector that curls round the pitch is seen from above the opposite stand
+  return frameBlocks(blocks, MathUtils.degToRad(phone ? 40 : 34), aspect, phone ? 72 : FOV, 0.96)
 }

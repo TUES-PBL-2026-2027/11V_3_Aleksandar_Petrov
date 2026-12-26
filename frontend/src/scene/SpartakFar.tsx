@@ -5,6 +5,7 @@ import { noRaycast } from './band'
 import { meshTexture, ribTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
 import { GROUND_GRAIN, useGrain } from './grain'
+import { GroundPaint } from './GroundPaint'
 import { Members } from './Members'
 import { backTexture, boardTexture, familyTexture, fasciaTexture, tarpTexture } from './spartakFarArt'
 import { ROOF, backBanner, buildCanopy } from './spartakFarCanopy'
@@ -40,14 +41,16 @@ function build() {
   const backWidth = backBanner(bag)
   buildSteps(bag)
   buildOuter(bag)
-  const shells = Object.fromEntries(Object.entries(bag.shells).map(([name, list]) => [name, mergeGeometries(list)]))
-  return { boxes: bag.boxes, shells, backWidth }
+  const { lane, marking, ...rest } = bag.shells
+  const paint = { lane, marking }
+  const shells = Object.fromEntries(Object.entries(rest).map(([name, list]) => [name, mergeGeometries(list)]))
+  return { boxes: bag.boxes, shells, paint, backWidth }
 }
 
 /** the ground inside the bowl, the front wall and fences, „Козирката“, the unsold steps, the scoreboard and the visitors' end */
 export function SpartakFar() {
   const grain = useGrain()
-  const { boxes, shells, backWidth } = useMemo(build, [])
+  const { boxes, shells, paint, backWidth } = useMemo(build, [])
   useEffect(() => () => Object.values(shells).forEach((g) => g.dispose()), [shells])
   const concrete = useConcrete()
   const crest = useCrest()
@@ -73,7 +76,6 @@ export function SpartakFar() {
     if (name === 'steps') return <meshLambertMaterial {...concrete.maps} color={concrete.color} vertexColors side={2} />
     // the ground layers are millimetres apart, too little to sort from far away
     if (name === 'sand' || name === 'turf') return <meshLambertMaterial color={FLAT[name][0]} emissive={FLAT[name][0]} emissiveIntensity={FLAT[name][1]} {...grain(GROUND_GRAIN[name])} {...over(2)} />
-    if (name === 'lane' || name === 'marking') return <meshLambertMaterial color={FLAT[name][0]} {...over(4)} />
     if (name === 'earth' || name === 'bankEarth') return <meshLambertMaterial color="#8b7f69" {...grain('earth')} side={2} />
     if (name === 'track') return <meshLambertMaterial color="#8d3440" emissive="#7a2b37" emissiveIntensity={0.3} {...grain('rubber')} {...over(2)} />
     if (name === 'glass') return <meshStandardMaterial color="#c9dcea" roughness={0.3} transparent opacity={0.18} depthWrite={false} side={2} />
@@ -92,6 +94,7 @@ export function SpartakFar() {
   const turn = Math.atan2(-screen[0], -screen[2])
 
   return <>
+    {Object.entries(paint).map(([name, pieces]) => <GroundPaint key={name} pieces={pieces} lift={4} color={FLAT[name][0]} />)}
     {Object.entries(shells).map(([name, geometry]) => (
       <mesh key={name} geometry={geometry} raycast={noRaycast}>{material(name)}</mesh>
     ))}

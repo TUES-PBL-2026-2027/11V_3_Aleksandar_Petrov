@@ -69,7 +69,6 @@ export function buildMasts(bag: Bag) {
 /** asphalt before the building, flat grass behind the ends, the slope behind В and a fence round it all */
 export function buildGround(bag: Bag) {
   const rect = (x0: number, z0: number, x1: number, z1: number): P[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]
-  bag.flat('land|#55693c', rect(-EDGE.x, EDGE.north, EDGE.x, SLOPE.from), -0.02, rect(-TURF.x, -TURF.z, TURF.x, TURF.z))
   bag.flat('mark|#57585e', rect(-60, -85, 60, -55.5), -0.012)
   // the light walk between the lawn and the main stand
   bag.flat('mark|#b9b5aa', rect(-56, -49.4, 56, -TURF.z), -0.008)

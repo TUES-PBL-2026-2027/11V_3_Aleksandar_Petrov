@@ -6,6 +6,7 @@ import { buildOuter } from './druzhbaYardOuter'
 import { barTexture, boardTexture, greenTarp, meshTexture, plainTarp, stoneTexture, trackTexture } from './druzhbaYardTex'
 import { buildTrack } from './druzhbaYardTrack'
 import { useGrain } from './grain'
+import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import { clubBag } from './minyorClubKit'
 import { useCrest } from './useCrest'
@@ -96,9 +97,7 @@ export function DruzhbaYard() {
     <Solid pieces={pieces.techTurf}>
       <meshLambertMaterial color="#2d8538" {...grain('grass')} side={DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-14} />
     </Solid>
-    <Solid pieces={painted}>
-      <meshLambertMaterial vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-6} polygonOffsetUnits={-24} />
-    </Solid>
+    <GroundPaint pieces={painted} lift={6} />
     <Solid pieces={pieces.concrete}>
       <meshStandardMaterial {...concrete.maps} color="#c2bcb0" emissive="#c2bcb0" emissiveIntensity={0.13} roughness={0.96} side={DoubleSide} />
     </Solid>

@@ -92,6 +92,7 @@ export const ticha: StadiumSpec = {
   stands: [
     { id: 'A', name: 'Сектор А', price: 8 },
     { id: 'B', name: 'Сектор Б', price: 8 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 8, guests: ['B-1', 'B-2'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -107,8 +108,10 @@ export const ticha: StadiumSpec = {
     SW: [{ tier: 1, priceFactor: 1, end: BENDS.farLeft, cuts: [['B', 7, 1]] }],
   },
   dressing: {
+    awayFence: { kind: 'mesh', colour: '#3b4048', sides: [0, 2.4] },
+    signFaces: ['plain'],
     sectorCameraBounds: { x: [-75, 79], z: [-39, 39] },
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     dugoutSlot: 'N', dugoutLength: 7.5, dugoutFrom: 13, dugoutSeats: { rows: 1, pitch: 0.6 },
     boardsOff: 6.9, boardsEnds: 3.6, boardsEndsHalf: 35, boardless: ['N'], turf: { x: 84, z: 44.3, outline: LAWN },
     look: {

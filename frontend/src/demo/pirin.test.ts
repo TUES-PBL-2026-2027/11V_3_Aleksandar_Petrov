@@ -17,7 +17,7 @@ describe('„Христо Ботев“, Благоевград', () => {
   })
 
   it('has about the 5427 seats the club counts and a thousand places on the bend', () => {
-    const count = (stand: string) => stadium.blocks.filter((b) => b.standId === stand).reduce((n, b) => n + b.seats.length, 0)
+    const count = (stand: string) => stadium.blocks.filter((b) => b.id.startsWith(`${stand}-`)).reduce((n, b) => n + b.seats.length, 0)
     expect(count('A')).toBeGreaterThan(5150)
     expect(count('A')).toBeLessThan(5500)
     expect(count('B')).toBeGreaterThan(800)
@@ -178,7 +178,4 @@ describe('„Христо Ботев“, Благоевград', () => {
     `)
   })
 
-  it('has no away sector', () => {
-    expect(pirin.dressing?.awayBlocks).toEqual([])
-  })
 })

@@ -1,6 +1,7 @@
 import { Shape } from 'three'
 import { ivaylo, KERB, SPRINT } from '../demo/ivaylo'
 import { A, type Bag, CZ, type P, polar, R, steps, WHITE } from './ivayloYardKit'
+import { clearOfBend } from './paintLines'
 
 const LANE = 1.22
 const RUBBER = 'track|#94453a'
@@ -37,8 +38,12 @@ export function buildTrack(bag: Bag) {
     const r = KERB.r + k * LANE
     line([...bend(1, r, -90, 90), ...bend(-1, r, 90, 270), [KERB.x, KERB.z - r]], k ? 0.06 : 0.22)
   }
-  // the sprint straight runs on past the bend, nine lanes wide
-  for (let k = 0; k <= 9; k++) line([[KERB.x, KERB.z - KERB.r - k * LANE], [SPRINT.end - 0.3, KERB.z - KERB.r - k * LANE]], 0.06, 0.019)
+  // the sprint straight runs on past the bend, nine lanes wide, drawn from where it leaves the bend so the lanes never cross
+  for (let k = 0; k <= 9; k++) {
+    const r = KERB.r + k * LANE
+    const from = KERB.x + clearOfBend(r, KERB.r + 8 * LANE)
+    if (from < SPRINT.end - 0.3) line([[from, KERB.z - r], [SPRINT.end - 0.3, KERB.z - r]], 0.06, 0.019)
+  }
   const top = KERB.z - KERB.r
   for (const x of [-30, 12, 68.2]) line([[x, top], [x, top - 9 * LANE]], 0.08, 0.022)
   for (let n = 1; n <= 9; n++) {

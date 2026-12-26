@@ -37,7 +37,4 @@ describe('„Арена Арда“', () => {
     `)
   })
 
-  it('has no away sector', () => {
-    expect(arda.dressing?.awayBlocks).toEqual([])
-  })
 })

@@ -3,6 +3,7 @@ import { Color, DoubleSide, Float32BufferAttribute, type Texture } from 'three'
 import { useConcrete } from './concrete'
 import type { Bag } from './ivayloYardKit'
 import { useGrain } from './grain'
+import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 
 
@@ -32,9 +33,7 @@ export function YantraParts({ bag, panel }: { bag: Bag; panel?: Texture }) {
     {pieces.track && <Solid pieces={pieces.track} shadows="receive">
       <meshLambertMaterial vertexColors {...grain('rubber')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-6} />
     </Solid>}
-    {pieces.mark && <Solid pieces={pieces.mark}>
-      <meshLambertMaterial vertexColors {...grain('land')} side={DoubleSide} polygonOffset polygonOffsetFactor={-5} polygonOffsetUnits={-20} />
-    </Solid>}
+    {pieces.mark && <GroundPaint pieces={pieces.mark} lift={5} grained />}
     {pieces.concrete && <Solid pieces={pieces.concrete}>
       <meshStandardMaterial {...maps} vertexColors emissive="#3a3832" emissiveIntensity={0.3} roughnessMap={null} roughness={0.96} side={DoubleSide} />
     </Solid>}

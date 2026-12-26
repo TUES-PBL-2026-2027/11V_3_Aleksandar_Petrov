@@ -63,7 +63,6 @@ export function clubBoardTexture(height: number, panel: string, logo: HTMLImageE
 const SCREEN_ROWS = 448
 
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
-const shade = (c: number[], k: number) => `rgb(${c.map((x) => Math.min(255, Math.round(x * k))).join(',')})`
 const mix = (a: string, b: string, k: number) => `rgb(${rgb(a).map((x, i) => Math.round(x + (rgb(b)[i] - x) * k)).join(',')})`
 
 // LED pixel pitch of the video screen texture, in texels
@@ -182,25 +181,6 @@ export function ribTexture() {
   return metres(t, RIB, SHEET)
 }
 
-// translucent roof strip: pale louvred panels in a dark frame
-export const PANEL = { across: 5.5, up: 2.7 }
-export function panelTexture() {
-  const t = paint(128, 128, (g) => {
-    g.fillStyle = '#d4dce4'
-    g.fillRect(0, 0, 128, 128)
-    for (let k = 0; k < 9; k++) {
-      g.fillStyle = 'rgba(255,255,255,0.4)'
-      g.fillRect(3, 6 + k * 13.5, 125, 4)
-      g.fillStyle = 'rgba(70,82,96,0.45)'
-      g.fillRect(3, 10 + k * 13.5, 125, 3)
-    }
-    g.fillStyle = '#4f5964'
-    g.fillRect(0, 0, 128, 5)
-    g.fillRect(0, 0, 5, 128)
-  })
-  return metres(t, PANEL.across, PANEL.up)
-}
-
 /** light-grey roof sheeting seen from above: standing seams down the slope, a cross joint every LEAF.up metres */
 export const LEAF = { across: 4.8, up: 9 }
 export function deckTopTexture() {
@@ -235,49 +215,32 @@ function onEdgeUv(t: CanvasTexture, bay: number) {
   return t
 }
 
-/**
- * the glazed strip along the opening seen from above: pale louvred panels in dark frames, braced with an X in every third one.
- * the emissive map keeps the strip lit from the stands below and tints it with the LED row on its outer edge
- */
-export const STRIP_PANEL = 5.5
-export function stripTopTextures(glow: string) {
-  const [pw, h, panels, bars] = [128, 128, 3, 10]
-  const red = rgb(glow)
-  const pale = [158, 164, 174]
-  const draw = (face: (b: number) => string, line: string, base: string) => paint(pw * panels, h, (g) => {
-    g.fillStyle = base
-    g.fillRect(0, 0, pw * panels, h)
-    for (let p = 0; p < panels; p++) {
-      const x = p * pw
-      for (let b = 0; b < bars; b++) {
-        g.fillStyle = face(b)
-        g.fillRect(x, (b * h) / bars, pw, h / bars - 2)
-      }
-      g.strokeStyle = line
-      g.fillStyle = line
+/** the strip along the opening: clear corrugated panels in dark frames, four bars across, braced with an X in every third one */
+const STRIP_PANEL = 5.5
+export function stripTexture() {
+  const [pw, h, panels] = [256, 256, 3]
+  const t = paint(pw * panels, h, (g) => {
+    for (let x = 0; x < pw * panels; x += 8) {
+      g.fillStyle = 'rgba(214,222,230,0.26)'
       g.fillRect(x, 0, 4, h)
-      g.fillRect(x, 0, pw, 3)
-      g.fillRect(x, h - 3, pw, 3)
-      if (p === 1) {
-        g.lineWidth = 4
-        g.beginPath()
-        g.moveTo(x, 0)
-        g.lineTo(x + pw, h)
-        g.moveTo(x + pw, 0)
-        g.lineTo(x, h)
-        g.stroke()
-      }
+      g.fillStyle = 'rgba(176,186,198,0.38)'
+      g.fillRect(x + 4, 0, 4, h)
     }
+    g.fillStyle = g.strokeStyle = '#2b3037'
+    for (let p = 0; p < panels; p++) {
+      g.fillRect(p * pw, 0, 18, h)
+      for (let b = 0; b <= 4; b++) g.fillRect(p * pw, Math.min(b * h / 4, h - 5), pw, 5)
+    }
+    g.lineWidth = 5
+    g.beginPath()
+    g.moveTo(pw, 0)
+    g.lineTo(2 * pw, h)
+    g.moveTo(2 * pw, 0)
+    g.lineTo(pw, h)
+    g.stroke()
   })
-  const map = draw((b) => (b % 2 ? '#c9d1d9' : '#dce2e8'), '#434a54', '#8b949e')
-  const emissive = draw((b) => {
-    const v = 1 - (b + 0.5) / bars
-    const t = Math.min(1, Math.max(0, (v - 0.45) / 0.55)) ** 1.5
-    const c = pale.map((x, i) => x + (red[i] * 1.1 - x) * t)
-    return shade(c, 0.82 + 0.18 * (b % 2))
-  }, '#20252b', '#000')
-  for (const t of [map, emissive]) onEdgeUv(t, STRIP_PANEL * panels)
-  return { map, emissive }
+  onEdgeUv(t, STRIP_PANEL * panels)
+  return t
 }
 
 /** horizontal louvres on the faces of the roof plant enclosures, one repeat per face */

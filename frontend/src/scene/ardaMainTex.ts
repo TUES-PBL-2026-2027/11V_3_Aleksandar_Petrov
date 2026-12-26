@@ -50,7 +50,8 @@ export function pfcArdaFasciaTex() {
   g.fillStyle = '#f4f6f9'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = signFont(900, 94)
+  g.font = signFont(700, 125, false, 'condensed')
+  g.letterSpacing = '10px'
   drawScaledText(g, 'PFC ARDA', w / 2, h / 2 + 3, 29)
   return toTex(cv)
 }
@@ -69,8 +70,8 @@ export function tunnelRoofTex() {
   g.strokeRect(4, 4, w - 8, h - 8)
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = signFont(700, 100)
-  g.letterSpacing = '10px'
+  g.font = signFont(700, 105, false, 'condensed')
+  g.letterSpacing = '20px'
   g.fillStyle = '#15286b'
   drawScaledText(g, 'ARENA  ARDA', w / 2, h * 0.49, 2.72, { color: 'rgba(214, 220, 230, 0.8)', width: 5 })
   return toTex(cv)
@@ -87,9 +88,9 @@ export function canopySignTex() {
   g.fillStyle = '#f4f7fb'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = signFont(700, 98)
-  g.letterSpacing = '16px'
-  drawScaledText(g, 'PFC  ARDA  1924', w / 2, h / 2 + 3, 18.9)
+  g.font = signFont(700, 128, false, 'condensed')
+  g.letterSpacing = '17px'
+  drawScaledText(g, 'PFC ARDA 1924', w / 2, h / 2 + 3, 18.9)
   return toTex(cv)
 }
 
@@ -103,8 +104,8 @@ export function roofLettersTex() {
     ctx.save()
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.font = signFont(700, 222)
-    ctx.letterSpacing = '52px'
+    ctx.font = signFont(700, 278, false, 'condensed')
+    ctx.letterSpacing = '66px'
     ctx.lineJoin = 'round'
     if (glow) {
       ctx.shadowColor = '#a6ccff'

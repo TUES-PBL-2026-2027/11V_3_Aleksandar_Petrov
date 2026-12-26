@@ -5,6 +5,7 @@ import { useConcrete } from './concrete'
 import { LampBank } from './Floodlights'
 import { GRASS_NORMAL_SCALE, useGrass } from './grass'
 import { useGrain } from './grain'
+import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import { clubBag } from './minyorClubKit'
 import { useSurface } from './surfaces'
@@ -133,9 +134,7 @@ export function ArdaYard() {
     <Solid pieces={pieces.greenStrip}>
       <meshLambertMaterial color="#7ec141" {...grain('grass')} side={DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-14} />
     </Solid>
-    <Solid pieces={painted}>
-      <meshLambertMaterial vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-6} polygonOffsetUnits={-24} />
-    </Solid>
+    <GroundPaint pieces={painted} lift={6} />
     <Solid pieces={pieces.concrete}>
       <meshStandardMaterial {...concrete.maps} color="#cbc6ba" emissive="#cbc6ba" emissiveIntensity={0.14} roughness={0.96} side={DoubleSide} />
     </Solid>

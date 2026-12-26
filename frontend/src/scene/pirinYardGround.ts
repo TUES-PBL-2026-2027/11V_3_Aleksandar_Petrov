@@ -8,17 +8,12 @@ const PATH = 'track|#35806a'
 const PAVED = 'mark|#a9a69d'
 const EDGE = { west: -118, east: 110, south: 60 }
 
-/** the flat site, falling away gently all round */
+/** the bare yard inside the fence */
 function site(bag: Bag) {
   const land = 'land|#6f6b59'
-  const grass = 'land|#4a5432'
   bag.flat(land, rect(EDGE.west, STRIP, EDGE.east, EDGE.south), -0.04)
   bag.flat(land, rect(EDGE.west, MAIN.back, MAIN.from, STRIP), -0.04)
   bag.flat(land, rect(MAIN.to, MAIN.back, EDGE.east, STRIP), -0.04)
-  const [w, e, s, n] = [EDGE.west, EDGE.east, EDGE.south, MAIN.back]
-  bag.quad(grass, [w, -0.04, s], [e, -0.04, s], [e + 22, -0.62, s + 30], [w - 22, -0.62, s + 30])
-  bag.quad(grass, [e, -0.04, s], [e, -0.04, n], [e + 22, -0.62, n], [e + 22, -0.62, s + 30])
-  bag.quad(grass, [w, -0.04, n], [w, -0.04, s], [w - 22, -0.62, s + 30], [w - 22, -0.62, n])
   const rail: P[] = [[EDGE.west, -52], [EDGE.west, EDGE.south], [EDGE.east, EDGE.south], [EDGE.east, -20]]
   fence(bag, rail.map((p) => up(p, -0.04)), 1.8, { key: STEEL, gap: 0.6, post: 3 })
 }

@@ -24,12 +24,29 @@ const BLACK = '#1b1b1e'
 const YELLOW = '#e0a91c'
 const RED = '#bd3533'
 
+/** a football, as printed on the balcony banner and on the club's boards */
+export function ball(g: CanvasRenderingContext2D, x: number, y: number, r: number, skin: string, patch: string) {
+  g.fillStyle = skin
+  g.beginPath()
+  g.arc(x, y, r, 0, Math.PI * 2)
+  g.fill()
+  g.fillStyle = patch
+  for (const [d, size] of [[0, 0.36], [0.82, 0.19]]) {
+    for (let i = 0; i < (d ? 5 : 1); i++) {
+      const a = -Math.PI / 2 + i * Math.PI * 0.4
+      g.beginPath()
+      for (let k = 0; k < 5; k++) g.lineTo(x + r * (d * Math.cos(a) + size * Math.cos(a + k * Math.PI * 0.4)), y + r * (d * Math.sin(a) + size * Math.sin(a + k * Math.PI * 0.4)))
+      g.fill()
+    }
+  }
+}
+
 export function panelTexture(crest: HTMLImageElement | null) {
   return paint(W, H, (g) => {
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    const text = (words: string, x: number, y: number, cap: number, colour: string, room: number) => {
-      g.font = signFont(800, cap / SIGN_CAP)
+    const text = (words: string, x: number, y: number, cap: number, colour: string, room: number, face: 'condensed' | 'plain' = 'condensed', weight = 800) => {
+      g.font = signFont(weight, cap / SIGN_CAP, false, face)
       g.fillStyle = colour
       fillFit(g, words, x, y, room)
     }
@@ -60,17 +77,17 @@ export function panelTexture(crest: HTMLImageElement | null) {
           g.fill()
         }
       }
-      image(w * 0.47, h / 2, h * 0.72)
-      g.letterSpacing = '5px'
-      text('ОФК ЛОКОМОТИВ', (200 + w * 0.47 - 40) / 2, h / 2 + 2, 48, INK, w * 0.47 - 250)
-      text('ГОРНА ОРЯХОВИЦА', (w * 0.47 + 40 + w - 200) / 2, h / 2 + 2, 48, INK, w * 0.53 - 250)
+      ball(g, w * 0.47, h / 2, h * 0.27, INK, WHITE)
+      g.letterSpacing = '9px'
+      text('ОФК ЛОКОМОТИВ', (200 + w * 0.47 - 40) / 2, h / 2 + 2, 48, INK, w * 0.47 - 250, 'plain', 700)
+      text('ГОРНА ОРЯХОВИЦА', (w * 0.47 + 40 + w - 200) / 2, h / 2 + 2, 48, INK, w * 0.53 - 250, 'plain', 700)
       g.letterSpacing = '0px'
     })
     board('slope', BLACK, (w, h) => text('ЛОКОМОТИВ', w / 2, h / 2, 90, YELLOW, w * 0.9))
     board('lip', YELLOW, (w, h) => text('ЛОКОМОТИВ', w / 2, h / 2 + 1, 50, BLACK, w * 0.92))
     board('sign', RED, (w, h) => {
       image(60, h / 2, h * 0.94)
-      text('СТАДИОН ЛОКОМОТИВ', (w + 120) / 2, h / 2 + 2, 66, WHITE, w - 150)
+      text('СТАДИОН ЛОКОМОТИВ', (w + 120) / 2, h / 2 + 2, 66, WHITE, w - 150, 'plain')
     })
     board('crest', WHITE, (w, h) => image(w / 2, h / 2, h * 0.92))
   })

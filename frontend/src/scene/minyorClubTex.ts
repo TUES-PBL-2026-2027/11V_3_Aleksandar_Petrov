@@ -23,9 +23,9 @@ export function bannerTexture(crest: HTMLImageElement | null) {
     g.textBaseline = 'middle'
     g.textAlign = 'center'
     const fill = ([x, y, w, h]: number[], color: string) => { g.fillStyle = color; g.fillRect(x, y, w, h) }
-    const text = (s: string, x: number, y: number, px: number, color: string, room: number) => {
+    const text = (s: string, x: number, y: number, px: number, color: string, room: number, face?: 'plain') => {
       g.fillStyle = color
-      g.font = signFont(800, px)
+      g.font = signFont(face ? 700 : 800, px, false, face)
       fillFit(g, s, x, y, room)
     }
     const hammers = (x: number, y: number, size: number, color: string) => {
@@ -50,8 +50,8 @@ export function bannerTexture(crest: HTMLImageElement | null) {
     text('ИСТОРИЯ И ТРАДИЦИИ', 262, 150, 54, '#f4f1e6', 720)
     text('ОТ 1919 ГОДИНА', 262, 212, 54, '#f4f1e6', 720)
     g.textAlign = 'center'
-    text('РУДНИЧАР', 1536, 105, 160, BLACK, 940)
-    text('ПЕРНИШКА МИНЕРАЛНА ВОДА', 1536, 210, 46, BLACK, 940)
+    text('МИНЬОР', 1536, 105, 160, BLACK, 940)
+    text('ПЕРНИК', 1536, 205, 84, BLACK, 940)
     badge(160, 382, 220)
     for (let i = 0; i < 5; i += 2) fill([320 + i * 64, 256, 64, 252], '#e9e4cf')
     text('МИНЬОР ПЕРНИК', 1344, 286, 46, BLACK, 900)
@@ -61,8 +61,8 @@ export function bannerTexture(crest: HTMLImageElement | null) {
     text('ПЕРНИК', 768, 638, 120, BLACK, 360)
     hammers(1280, 640, 190, YELLOW)
     text('1919', 1792, 638, 150, BLACK, 360)
-    text('ОБЩИНА', 400, 845, 104, BLACK, 620)
-    text('ПЕРНИК', 400, 948, 104, BLACK, 620)
+    text('ОБЩИНА', 400, 845, 104, BLACK, 620, 'plain')
+    text('ПЕРНИК', 400, 948, 104, BLACK, 620, 'plain')
     badge(860, 893, 200)
   })
 }

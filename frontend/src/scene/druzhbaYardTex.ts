@@ -4,10 +4,11 @@ import { paint } from './canvasTextures'
 import { drawLine, type Lettering, lineWidth } from './signFont'
 import { CTR_Z, NORTH_X, R_IN, SOUTH_X, TRACK_UV } from './druzhbaYardKit'
 
-const CLUB: Lettering = { text: 'ДОБРУДЖА', italic: true }
-const TOWN: Lettering = { text: 'ДОБРИЧ', italic: true }
-const YEAR: Lettering = { text: '1919', italic: true }
-const SMALL: Lettering = { text: 'ПРОФЕСИОНАЛЕН ФУТБОЛЕН КЛУБ · 1919', weight: 500, italic: true }
+// tall narrow capitals, like the ones round the crest
+const CLUB: Lettering = { text: 'ДОБРУДЖА', weight: 700, face: 'tall' }
+const TOWN: Lettering = { ...CLUB, text: 'ДОБРИЧ' }
+const YEAR: Lettering = { ...CLUB, text: '1919' }
+const SMALL: Lettering = { text: 'ПРОФЕСИОНАЛЕН ФУТБОЛЕН КЛУБ · 1919', weight: 500, face: 'tall' }
 
 const GREEN = '#167042'
 const DARK_GREEN = '#0e4d2d'
@@ -91,8 +92,6 @@ export function boardTexture(crest: HTMLImageElement | null) {
   })
 }
 
-/** the covers lie almost flat, so letters of normal width look flattened from the pitch */
-const NARROW = 0.76
 /** the curve covers in metres: from the walkway to the rim, and along the terrace (the plain one repeats) */
 export const TARP = { height: 11.7, green: 43, plain: 25.4 }
 const TARP_PX = 60
@@ -176,21 +175,21 @@ export const greenTarp = (crest: HTMLImageElement | null) => cover(TARP.green, 4
   dot(37.6, 9.2, 0.6, white)
   dot(38.6, 3.3, 0.7, green)
   if (crest) g.drawImage(crest, 8.6, 1.5, 7.2, 8.4)
-  drawLine(g, { text: 'ПФК' }, 17.8, 4.3, 2.5, white, NARROW)
-  drawLine(g, { text: CLUB.text }, 17.8, 7.9, 2.5 * 0.68, white, NARROW)
-  drawLine(g, SMALL, 17.9, 9.4, 0.5, white, NARROW)
+  drawLine(g, { ...CLUB, text: 'ПФК' }, 17.8, 4.3, 2.5, white)
+  drawLine(g, CLUB, 17.8, 7.9, 2.5 * 0.68, white)
+  drawLine(g, SMALL, 17.9, 9.4, 0.5, white)
 })
 
 /** the other two covered curves: one colour, the name large and slanted, one small line under it */
 export const plainTarp = () => cover(TARP.plain, 87, (g) => {
   const { plain: w, height: h } = TARP
   const cap = 2.7
-  const x = (w - lineWidth(g, CLUB, cap) * NARROW) / 2
+  const x = (w - lineWidth(g, CLUB, cap)) / 2
   const ink = '#17402a'
   g.fillStyle = '#d9b02c'
   g.fillRect(0, 0, w, h)
-  drawLine(g, CLUB, x, 6.2, cap, ink, NARROW)
-  drawLine(g, SMALL, x + 3.4, 8.3, 0.66, ink, NARROW)
+  drawLine(g, CLUB, x, 6.2, cap, ink)
+  drawLine(g, SMALL, x + (lineWidth(g, CLUB, cap) - lineWidth(g, SMALL, 0.66)) / 2, 8.3, 0.66, ink)
 })
 
 // simple deterministic 2d value noise for natural earth/cinder variation

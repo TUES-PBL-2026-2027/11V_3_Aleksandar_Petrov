@@ -209,7 +209,7 @@ export function buildStands(bag: Bag) {
 
   const wallAt = (run: Run) => run.line(back(run.tier) + run.path - 0.06)
   const low = (run: Run) => top(run.tier)
-  // the left bend: red behind V-5 and A-1, a low grey wall behind the others
+  // the left bend: red behind V-6 and A-1, a low grey wall behind the others
   const leftLen = path(wallAt(runs.left)).length
   const v5 = leftLen * ((254 - 171.6) / (274 - 171.6))
   sheets(bag, wallAt(runs.left), low(runs.left), (s) => (s > v5 ? RED : '#99968d'), (s) => (s > v5 ? 2 : 0.7))

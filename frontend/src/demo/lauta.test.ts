@@ -4,7 +4,7 @@ import { lauta } from './lauta'
 
 const stadium = buildStadium(lauta)
 const seats = stadium.blocks.flatMap((b) => b.seats)
-const count = (...stands: string[]) => stadium.blocks.filter((b) => stands.includes(b.standId)).reduce((n, b) => n + b.seats.length, 0)
+const count = (...stands: string[]) => stadium.blocks.filter((b) => stands.includes(b.id[0])).reduce((n, b) => n + b.seats.length, 0)
 
 describe('„Христо Бонев“', () => {
   // the numbers the city gave for each finished stand

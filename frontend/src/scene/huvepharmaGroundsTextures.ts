@@ -102,11 +102,14 @@ const crest = (g: CanvasRenderingContext2D, logo: HTMLImageElement | null, x: nu
   g.drawImage(logo, x - w / 2, y - h / 2, w, h)
 }
 
-const word = (g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, room: number) => {
-  g.fillStyle = '#f4f6f4'
+/** the grey of the raised letters on G's gate */
+const STEEL = '#a9adb0'
+
+const word = (g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, room: number, color = '#f4f6f4', face: 'block' | 'plain' = 'block') => {
+  g.fillStyle = color
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = signFont(800, size)
+  g.font = signFont(face === 'block' ? 400 : 700, size, false, face)
   fillFit(g, text, x, y, room)
 }
 
@@ -140,12 +143,14 @@ export function signTexture(logo: HTMLImageElement | null) {
     word(g, 'ЛУДОГОРЕЦ', 512, 392, 128, 900)
     g.fillStyle = '#17191c'
     g.fillRect(0, 480, 1024, 268)
-    word(g, 'LUDOGORETS ARENA', 512, 553, 96, 960)
+    word(g, 'LUDOGORETS ARENA', 512, 553, 96, 960, STEEL)
     g.strokeStyle = '#d7dad8'
     g.lineWidth = 5
     g.strokeRect(10, 630, 364, 108)
-    word(g, 'Г', 56, 686, 92, 60)
-    word(g, 'СЕКТОР Г', 232, 686, 52, 250)
+    word(g, 'Г', 48, 688, 96, 60, STEEL)
+    word(g, 'СЕКТОР', 192, 662, 44, 190, STEEL, 'plain')
+    word(g, 'SECTOR', 192, 712, 44, 190, STEEL, 'plain')
+    word(g, 'G', 334, 688, 96, 70, STEEL)
   })
 }
 

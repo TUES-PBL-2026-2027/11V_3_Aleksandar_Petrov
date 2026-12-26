@@ -4,6 +4,7 @@ import {
   ovalPts, R_IN, R_OUT, ringPt, samplesOf, TRK_N, TRK_S, tube,
 } from './dunavYardKit'
 import type { ClubBag } from './minyorClubKit'
+import { clearOfBend } from './paintLines'
 
 const LINE_W = 0.055
 const Y_TRACK = 0.004
@@ -143,11 +144,11 @@ export function buildTrack(bag: ClubBag) {
     y: Y_LINE,
   }))))
 
-  // west sprint straight extension into the NE pocket (ending cleanly at 100 m start line 67.3)
+  // the sprint straight runs on to the 100 m start line in the pocket, drawn from where it leaves the bend so the lanes never cross
   for (let i = 0; i <= LANES; i++) {
-    const z = -(R_IN + i * LANE_W)
-    const xEnd = i === 0 ? 66.2 : 67.3
-    lineSeg(bag, 'line', TRK_N, z, xEnd, z, LINE_W, Y_LINE)
+    const r = R_IN + i * LANE_W
+    const from = TRK_N + clearOfBend(r, R_OUT)
+    if (from < 67.3) lineSeg(bag, 'line', from, -r, 67.3, -r, LINE_W, Y_LINE)
   }
   // finish line (-32.7), 100 m start line (67.3), and staggered 400 m start ticks on the south curve
   lineSeg(bag, 'line', -32.7, -R_IN, -32.7, -R_OUT, 0.1, Y_LINE)

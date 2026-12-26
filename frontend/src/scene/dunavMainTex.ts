@@ -97,11 +97,34 @@ export function bannerTexture() {
   g.fillStyle = '#11224d'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = signFont(900, 94, true)
+  g.font = signFont(800, 125, true, 'condensed')
   fillFit(g, 'ОБЩИНА', w * 0.24, h * 0.47, w * 0.4)
   fillFit(g, 'РУСЕ', w * 0.74, h * 0.47, w * 0.36)
 
   return toTex(cv)
+}
+
+// the board's own lamps: 5 x 7 dots per sign, one number per row, its bits left to right
+const DOTS: Record<string, number[]> = {
+  0: [14, 17, 19, 21, 25, 17, 14], 1: [4, 12, 4, 4, 4, 4, 14], 2: [14, 17, 1, 2, 4, 8, 31], 3: [31, 2, 4, 2, 1, 17, 14], 4: [2, 6, 10, 18, 31, 2, 2],
+  5: [31, 16, 30, 1, 1, 17, 14], 6: [6, 8, 16, 30, 17, 17, 14], 7: [31, 1, 2, 4, 8, 8, 8], 8: [14, 17, 17, 14, 17, 17, 14], 9: [14, 17, 17, 15, 1, 2, 12],
+  ':': [0, 4, 4, 0, 4, 4, 0], ' ': [0, 0, 0, 0, 0, 0, 0],
+  Д: [6, 10, 10, 10, 10, 31, 17], У: [17, 17, 17, 15, 1, 17, 14], Н: [17, 17, 17, 31, 17, 17, 17], А: [14, 17, 17, 31, 17, 17, 17], В: [30, 17, 17, 30, 17, 17, 30],
+  Г: [31, 16, 16, 16, 16, 16, 16], О: [14, 17, 17, 17, 17, 17, 14], С: [14, 17, 16, 16, 16, 17, 14], Т: [31, 4, 4, 4, 4, 4, 4], И: [17, 17, 19, 21, 25, 17, 17],
+}
+
+function ledText(g: CanvasRenderingContext2D, text: string, cx: number, cy: number, pitch: number) {
+  const left = cx - (text.length * 6 - 1) * pitch / 2
+  g.beginPath()
+  ;[...text].forEach((sign, i) => DOTS[sign].forEach((bits, row) => {
+    for (let col = 0; col < 5; col++) {
+      if (!(bits & 16 >> col)) continue
+      const [x, y] = [left + (i * 6 + col + 0.5) * pitch, cy + (row - 3) * pitch]
+      g.moveTo(x + pitch * 0.42, y)
+      g.arc(x, y, pitch * 0.42, 0, Math.PI * 2)
+    }
+  }))
+  g.fill()
 }
 
 /** 11 x 3 m scoreboard: white club panels at both ends, matte black red-LED matrix in the middle */
@@ -144,7 +167,7 @@ export function scoreboardTextures(crest: HTMLImageElement | null, { score, time
       g.fill()
     }
     g.fillStyle = '#1b2f66'
-    g.font = signFont(900, 42)
+    g.font = signFont(800, 46, false, 'plain')
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     fillFit(g, 'РУСЕ', x + sideW / 2, pad + innerH - 42, sideW - 24)
@@ -170,23 +193,17 @@ export function scoreboardTextures(crest: HTMLImageElement | null, { score, time
   // glowing red LED typography (clock, team names, score)
   const drawLed = (ctx: CanvasRenderingContext2D, glow: boolean) => {
     ctx.save()
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'middle'
     if (glow) {
       ctx.shadowColor = '#ff1f1a'
       ctx.shadowBlur = 14
     }
     ctx.fillStyle = glow ? '#ff3a2e' : '#ff4b3e'
-    ctx.font = '800 66px "Consolas", "Courier New", monospace'
-    ctx.fillText(time, w / 2, pad + 56)
+    ledText(ctx, time, w / 2, pad + 56, 7)
 
     ctx.fillStyle = glow ? '#ff2b22' : '#ff3d33'
-    ctx.font = signFont(800, 44)
-    fillFit(ctx, 'ДУНАВ', ledX + ledW * 0.27, pad + 132, ledW * 0.44)
-    fillFit(ctx, 'ГОСТИ', ledX + ledW * 0.73, pad + 132, ledW * 0.44)
-
-    ctx.font = '800 68px "Consolas", "Courier New", monospace'
-    ctx.fillText(score.join('  :  '), w / 2, pad + 206)
+    ledText(ctx, 'ДУНАВ', ledX + ledW * 0.27, pad + 132, 5)
+    ledText(ctx, 'ГОСТИ', ledX + ledW * 0.73, pad + 132, 5)
+    ledText(ctx, score.join(' : '), w / 2, pad + 206, 8)
     ctx.restore()
   }
   drawLed(g, false)

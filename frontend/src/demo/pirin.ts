@@ -104,6 +104,7 @@ export const pirin: StadiumSpec = {
   stands: [
     { id: 'A', name: 'Сектор А', price: 5 },
     { id: 'B', name: 'Сектор Б', price: 5 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 8, guests: ['B-1', 'B-2'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -122,7 +123,7 @@ export const pirin: StadiumSpec = {
   },
   dressing: {
     // fences, shelters and the masts are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, signFaces: ['plain', 'tall'], boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
     turf: { x: 86, z: 42, outline: lawn },
     look: {

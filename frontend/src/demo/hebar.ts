@@ -135,6 +135,7 @@ export const hebar: StadiumSpec = {
     { id: 'A', name: 'Сектор А', price: 8 },
     { id: 'B', name: 'Сектор Б', price: 5 },
     { id: 'V', name: 'Сектор В', price: 5 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 10, guests: ['B-1'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -154,7 +155,7 @@ export const hebar: StadiumSpec = {
   },
   dressing: {
     // fences, shelters, boards and the video screen are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, signFaces: ['round'], boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
     turf: LAWN,
     look: {

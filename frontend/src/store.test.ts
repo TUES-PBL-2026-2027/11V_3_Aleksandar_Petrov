@@ -1,5 +1,5 @@
 import { beforeEach, expect, it } from 'vitest'
-import { MAX_SEATS, blockById, soldOutStands, stadium, useStore } from './store'
+import { MAX_SEATS, blockById, soldOutStands, standById, stadium, useStore } from './store'
 
 const state = useStore.getState
 const { goBlock, goStand, goOverview, step, back, selectSeat, viewFromSeat, addSelected, removeFromCart } = state()
@@ -107,6 +107,19 @@ it('keeps pending seats across blocks and adds or removes them from any level ex
   expect(state().selected).toEqual([free[0]])
   addSelected()
   expect(state()).toMatchObject({ selected: [], cart: [free[0]] })
+})
+
+it('opens a sector with one block straight on that block, and goes back to the stadium from it', () => {
+  const { blockIds } = standById.get('B')!
+  const rest = blockIds.filter((id) => id !== 'B-5')
+  blockIds.splice(0, blockIds.length, 'B-5')
+  goStand('B')
+  expect(state()).toMatchObject({ level: 'block', blockId: 'B-5' })
+  back()
+  expect(state().level).toBe('overview')
+  step(1)
+  expect(state()).toMatchObject({ level: 'block', blockId: 'B-5' })
+  blockIds.push(...rest)
 })
 
 it('marks a sector sold out only when every block in it is', () => {

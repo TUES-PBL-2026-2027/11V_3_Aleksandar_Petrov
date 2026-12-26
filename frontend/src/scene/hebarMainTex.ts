@@ -24,7 +24,8 @@ export function panelTexture(crest: HTMLImageElement | null) {
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     const text = (words: string, x: number, y: number, px: number, colour: string, room: number) => {
-      g.font = signFont(800, px)
+      // the club's own letters on the roof are a Futura-like face, so its boards here take it too
+      g.font = signFont(700, px, false, 'round')
       g.fillStyle = colour
       fillFit(g, words, x, y, room)
     }
@@ -98,7 +99,7 @@ export const LETTERS = { w: 10, h: 1.15 }
 export function lettersTexture() {
   const px = 100
   return paint(LETTERS.w * px, LETTERS.h * px, (g) => {
-    g.font = signFont(800, 0.93 * px / SIGN_CAP)
+    g.font = signFont(800, 0.84 * px / SIGN_CAP, false, 'round')
     g.textAlign = 'left'
     g.textBaseline = 'alphabetic'
     g.lineJoin = 'round'

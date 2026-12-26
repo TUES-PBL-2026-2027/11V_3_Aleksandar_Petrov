@@ -24,7 +24,7 @@ export function board1913Texture() {
     g.lineWidth = 10
     g.strokeRect(5, 5, 622, 118)
     g.fillStyle = '#12814f'
-    g.font = signFont(800, 84)
+    g.font = signFont(800, 84, false, 'plain')
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     g.fillText('1913', 316, 68)

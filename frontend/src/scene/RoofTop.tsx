@@ -6,7 +6,7 @@ import { rng } from '../rng'
 import { stadium } from '../store'
 import { useCladding } from './architecture'
 import { along, band, beamMatrix, boxMatrix, noRaycast, segPaths, whole } from './band'
-import { deckTopTexture, louvreTexture, stripTopTextures } from './canvasTextures'
+import { deckTopTexture, louvreTexture, stripTexture } from './canvasTextures'
 import { STRIP, deckTop, mainSlot } from './layout'
 import { Members } from './Members'
 
@@ -18,8 +18,6 @@ const TRUSS = { spacing: 2.4, height: 1.5, inset: 0.2, strut: 7.2, reach: 3.4, s
 // louvred plant enclosures in a row along the outer edge of the main side, ducts on their fronts
 const PLANT = { from: 0.08, to: 0.92, back: 3, depth: 5, long: [5, 12], high: [2, 2.4, 2.8], gap: [0.6, 1.5] }
 const METAL = '#dfe3e8'
-// the glazed strip's own tone, so no coloured wash is mixed into it
-const PALE = '#9ea4ae'
 // metres down the slope of the opaque sheet
 const FALL = Math.hypot(outer - inner - STRIP, deckTop(outer) - deckTop(inner + STRIP))
 // plant enclosure: the top face reads the plain strip at the foot of the louvre texture
@@ -108,15 +106,16 @@ export function RoofTop() {
   const clad = useCladding()
   const { deck, strip, tubes, units } = useMemo(buildTop, [])
   const leaf = useMemo(deckTopTexture, [])
-  const glaze = useMemo(() => stripTopTextures(PALE), [])
+  const glaze = useMemo(stripTexture, [])
   const louvre = useMemo(louvreTexture, [])
   return (
     <group>
       <mesh geometry={deck} raycast={noRaycast} receiveShadow>
         <meshStandardMaterial map={leaf} color={METAL} emissive={METAL} emissiveMap={leaf} emissiveIntensity={0.2} roughness={0.5} metalness={0.3} envMapIntensity={0.6} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} {...clad({ bay: [9.6, 4.5], dark: [0, FALL], edge: FALL - 2.3, wear: 0.25 })} />
       </mesh>
+      {/* the pitch and the stands show through the clear panels */}
       <mesh geometry={strip} raycast={noRaycast}>
-        <meshStandardMaterial map={glaze.map} emissive="#ffffff" emissiveMap={glaze.emissive} emissiveIntensity={0.16} roughness={0.7} metalness={0.05} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+        <meshStandardMaterial map={glaze} emissive="#ffffff" emissiveMap={glaze} emissiveIntensity={0.35} transparent depthWrite={false} side={2} roughness={0.35} metalness={0.05} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
       </mesh>
       <Members matrices={tubes} tube>
         <meshStandardMaterial color={COLORS.steel} emissive={COLORS.steel} emissiveIntensity={0.12} metalness={0.5} roughness={0.4} envMapIntensity={0.7} />

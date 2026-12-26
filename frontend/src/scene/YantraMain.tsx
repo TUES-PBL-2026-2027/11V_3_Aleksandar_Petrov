@@ -17,7 +17,9 @@ function build() {
 export function YantraMain() {
   const bag = useMemo(build, [])
   const crest = useCrest()
-  const panel = useMemo(() => panelTexture(crest), [crest])
+  const word = useCrest('/assets/textures/yantra-word.webp')
+  const motto = useCrest('/assets/textures/yantra-motto.webp')
+  const panel = useMemo(() => panelTexture(crest, word, motto), [crest, word, motto])
   useEffect(() => () => panel.dispose(), [panel])
   return <YantraParts bag={bag} panel={panel} />
 }

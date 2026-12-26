@@ -52,7 +52,8 @@ export function signAtlas(crest: HTMLImageElement | null) {
       g.fillRect(x, y, w, h)
       if (text) {
         g.fillStyle = fg
-        g.font = signFont(800, h * 0.64)
+        // the town's board is set wide on the photos, the club's words as on its roof
+        g.font = signFont(800, h * 0.64, false, text.includes('ПАЗАРДЖИК') ? 'wide' : 'round')
         fillFit(g, text, x + w / 2, y + h * 0.54, w * 0.9)
       } else if (crest) {
         const high = h * 0.9

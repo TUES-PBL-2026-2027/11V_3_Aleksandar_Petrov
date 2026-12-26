@@ -17,8 +17,8 @@ describe('„Градски стадион“, Ловеч', () => {
   })
 
   it('has about as many seats as the club plan', () => {
-    const count = (stand: string) => stadium.blocks.filter((b) => b.standId === stand).reduce((n, b) => n + b.seats.length, 0)
-    for (const [stand, plan] of [['V', 3510], ['B', 1290], ['G', 1400], ['L', 280], ['VIP', 256]] as const) {
+    const count = (stand: string) => stadium.blocks.filter((b) => (stand === 'A-vip' ? b.vip : b.id.startsWith(`${stand}-`))).reduce((n, b) => n + b.seats.length, 0)
+    for (const [stand, plan] of [['V', 3510], ['B', 1290], ['G', 1400], ['A-vip', 536]] as const) {
       expect(Math.abs(count(stand) / plan - 1)).toBeLessThan(0.12)
     }
   })
@@ -43,7 +43,4 @@ describe('„Градски стадион“, Ловеч', () => {
     `)
   })
 
-  it('has no away sector', () => {
-    expect(lovech.dressing?.awayBlocks).toEqual([])
-  })
 })

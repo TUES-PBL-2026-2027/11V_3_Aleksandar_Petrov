@@ -111,7 +111,7 @@ export const lazur: StadiumSpec = {
   dressing: {
     sectorCameraBounds: { x: [-85, 85], z: [-46, 42] },
     // roofs, fences, shelters and boards are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [], signFaces: ['plain'],
     boardless: ['N', 'E', 'S', 'W'],
     turf: { x: 57.7, z: 39.2 },
     look: {

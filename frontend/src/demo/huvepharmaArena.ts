@@ -96,6 +96,9 @@ const edges = (row: number, along: number, cuts: number[], ends: number) => {
   return (off > beside && off < beside + 1.05) || (Math.abs(along) > ends - 2 - 1.05)
 }
 
+/** blocks in the middle of sector A: two below, one above */
+export const CENTRE = [3, 4, 5]
+
 export const huvepharmaArena: StadiumSpec = {
   id: 'huvepharma-arena',
   name: '„Хювефарма Арена“',
@@ -107,26 +110,26 @@ export const huvepharmaArena: StadiumSpec = {
   tiers: [newStand, motiStand, oldStand, centreLower, centreUpper],
   seatWidth: SEAT,
   stands: [
-    { id: 'C', name: 'Централна трибуна', price: 15 },
     { id: 'A', name: 'Сектор А', price: 8 },
-    { id: 'A1', name: 'Сектор А1', price: 8 },
     { id: 'B', name: 'Сектор Б „Моци“', price: 5 },
     { id: 'V', name: 'Сектор В', price: 6 },
     { id: 'G', name: 'Сектор Г', price: 5 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 5, guests: ['G-1', 'G-2', 'G-3', 'G-4'] },
   ],
   ring: {
     N: [
-      { tier: 2, priceFactor: 1, vomitories: false, ...run('N', MAIN_CUTS.slice(0, 3), named('A1', [1, 2])) },
-      { tier: 3, priceFactor: 1, vomitories: false, notch: { front: TUNNEL_BOX.half, back: TUNNEL_BOX.half, rows: TUNNEL_BOX.rows }, ...run('N', [MAIN_CUTS[2], 0, MAIN_CUTS[3]], named('C', [1, 2])) },
-      { tier: 4, priceFactor: 1, vomitories: false, ...run('N', MAIN_CUTS.slice(2, 4), named('C', [3])) },
-      { tier: 2, priceFactor: 1, vomitories: false, ...run('N', MAIN_CUTS.slice(3), named('A', [1, 2, 3])) },
+      { tier: 2, priceFactor: 1, vomitories: false, ...run('N', MAIN_CUTS.slice(0, 3), named('A', [1, 2])) },
+      { tier: 3, priceFactor: 1, vomitories: false, notch: { front: TUNNEL_BOX.half, back: TUNNEL_BOX.half, rows: TUNNEL_BOX.rows }, ...run('N', [MAIN_CUTS[2], 0, MAIN_CUTS[3]], named('A', CENTRE.slice(0, 2))) },
+      { tier: 4, priceFactor: 1, vomitories: false, ...run('N', MAIN_CUTS.slice(2, 4), named('A', CENTRE.slice(2))) },
+      { tier: 2, priceFactor: 1, vomitories: false, ...run('N', MAIN_CUTS.slice(3), named('A', [6, 7, 8])) },
     ],
     E: [{ tier: 0, priceFactor: 1, vomitories: [1, 2, 3], ...run('E', [-END_HALF, ...END_ENTRANCES, END_HALF], named('G', [1, 2, 3, 4])) }],
     S: [{ tier: 0, priceFactor: 1, vomitories: [1, 2, 3, 4, 5], ...run('S', [-LONG_HALF, ...V_ENTRANCES, LONG_HALF], named('V', [1, 2, 3, 4, 5, 6])) }],
     W: [{ tier: 1, priceFactor: 1, vomitories: [1, 2, 3], ...run('W', [-END_HALF, ...END_ENTRANCES, END_HALF], named('B', [1, 2, 3, 4])) }],
   },
   dressing: {
-    openAir: true, boxStand: '', tunnelSlot: 'N', videoCorners: [], ribbonSlots: [], awayBlocks: [],
+    signFaces: ['plain', 'block'],
+    openAir: true, boxStand: '', tunnelSlot: 'N', videoCorners: [], ribbonSlots: [],
     gates: [{ slot: 'W', s: 0.33 }, { slot: 'W', s: 0.67 }, { slot: 'S', s: 0.33 }, { slot: 'S', s: 0.67 }],
     dugoutLength: 12.8, dugoutFrom: 7.2, dugoutSeats: { rows: 1, pitch: 0.95 },
     look: {
@@ -136,18 +139,17 @@ export const huvepharmaArena: StadiumSpec = {
       shelter: { color: '#c4d4d6', opacity: 0.16, clear: true },
     },
   },
-  soldOut: ['G-2', 'A1-1'],
-  ticketPrice: (stand, label, base) => (stand === 'V' && (label === 3 || label === 4) ? 10 : base),
+  soldOut: ['G-2', 'A-1'],
+  ticketPrice: (stand, label, base) => (stand === 'V' && (label === 3 || label === 4) ? 10 : stand === 'A' && CENTRE.includes(label) ? 15 : base),
   omitSeat: ({ slot, along, depth }) => slot === 'N' && depth < centreUpper.d0 && Math.abs(along) < TUNNEL_BOX.half + TUNNEL_BOX.stair,
-  paint: ({ stand, slot, row, along, rand, depth }) => {
+  paint: ({ stand, blockId, slot, row, along, rand, depth }) => {
     const shades = slot === 'N' ? OLD_GREEN : GREEN
     const shade = shades[Math.floor(rand() * shades.length)]
     const white = {
       V: () => (row <= newStand.portal!.row && edges(row, along, V_ENTRANCES, Infinity)) || inLetter(V_LETTERS, row, along),
       B: () => edges(row, along, END_ENTRANCES, END_HALF) || inLetter(MOTI_LETTERS, row, along),
       G: () => edges(row, along, END_ENTRANCES, END_HALF),
-      C: () => depth < centreUpper.d0 && inCentreDigit(row, along),
-    }[stand] ?? (() => MAIN_CUTS.some((c) => Math.abs(Math.abs(along - c) - oldStand.aisle!) < 1.05))
+    }[stand] ?? (() => CENTRE.some((label) => blockId === `A-${label}`) ? depth < centreUpper.d0 && inCentreDigit(row, along) : MAIN_CUTS.some((c) => Math.abs(Math.abs(along - c) - oldStand.aisle!) < 1.05))
     if (slot === 'S' && row > 17 && Math.abs(along) < V_ENTRANCES[3]) return VIP
     return white() ? WHITE : shade
   },

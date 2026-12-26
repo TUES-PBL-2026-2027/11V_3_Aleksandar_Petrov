@@ -132,9 +132,10 @@ export const bistritsa: StadiumSpec = {
   numberFromFirstSeat: true,
   stands: [
     { id: 'A', name: 'Сектор А', price: 15 },
-    { id: 'VIP', name: 'ВИП', price: 50 },
+    { id: 'VIP', within: 'A', price: 50 },
     { id: 'G', name: 'Сектор Г', price: 12 },
     { id: 'V', name: 'Сектор В', price: 12 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 20, guests: ['V-1'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -152,8 +153,10 @@ export const bistritsa: StadiumSpec = {
     S: [{ tier: 2, priceFactor: 1, start: south(TERRACE.to), end: south(TERRACE.from), standingCapacity: 300, ends: [0, 0], cuts: [['V', 1, 1]] }],
   },
   dressing: {
+    awayFence: { kind: 'mesh', colour: '#1f5138', front: 3, sides: [3, 3], gateAt: 0.05 },
     sectorCameraBounds: { x: [-56, 56], z: [-40, 38] },
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    views: { 'G-1': { yaw: 24 }, 'V-1': { yaw: 28 } },
+    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [], signFaces: ['condensed'],
     // the arched shelters and the tunnel are the stadium's own scenery, so no slot gets the shared ones
     boardsOff: 4, boardsEnds: 3.5, boardsEndsHalf: 34, boardless: ['N'],
     turf: {

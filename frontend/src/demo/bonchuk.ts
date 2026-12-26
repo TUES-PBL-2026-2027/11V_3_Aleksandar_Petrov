@@ -67,10 +67,10 @@ const PICTURES: Record<string, string[]> = {
   'B-8': ['', '......ooooo...', '.......oooo...', '........ooo...', '.........##...'],
 }
 /** the bend beside the main stand, block by block */
-const SIDES: Record<string, number> = { 'V-1': BLUE, 'V-2': WHITE, 'V-3': WHITE, 'V-4': BLUE, 'V-5': WHITE, 'A-1': BLUE, 'A-2': RED, 'A-3': WHITE, 'A-4': BLUE, 'A-5': RED, 'B-10': RED, 'B-11': WHITE }
+const SIDES: Record<string, number> = { 'V-2': BLUE, 'V-3': WHITE, 'V-4': WHITE, 'V-5': BLUE, 'V-6': WHITE, 'A-1': BLUE, 'A-2': RED, 'A-3': WHITE, 'A-4': BLUE, 'A-5': RED, 'B-10': RED, 'B-11': WHITE }
 /** rows with seats where a block has bare steps too */
 const SEATED: Record<string, [from: number, to: number]> = {
-  'V-1': [1, 10], 'V-2': [2, 10], 'V-3': [2, 10], 'V-4': [2, 10], 'V-5': [4, 10], 'A-1': [4, 10], 'A-2': [5, 9], 'A-3': [5, 9], 'A-4': [5, 9], 'A-5': [9, 11],
+  'V-2': [1, 10], 'V-3': [2, 10], 'V-4': [2, 10], 'V-5': [2, 10], 'V-6': [4, 10], 'A-1': [4, 10], 'A-2': [5, 9], 'A-3': [5, 9], 'A-4': [5, 9], 'A-5': [9, 11],
   'B-10': [13, 15], 'B-11': [13, 15],
 }
 
@@ -82,8 +82,8 @@ const deck = (tier: number, start: number, end: number, stand: string, label: nu
 const turn = (slot: keyof typeof BENDS, tier: number, from: number, to: number, stand: string, label: number, ends?: Ends, rest: Partial<Deck> = {}) =>
   deck(tier, (from - START[slot]!) / 90, (to - START[slot]!) / 90, stand, label, ends, rest)
 /** bare steps: half a metre a place */
-const stand = (slot: keyof typeof BENDS, tier: number, t: TierProfile, from: number, to: number, label: number) =>
-  turn(slot, tier, from, to, 'G', label, [0.3, 0.3], { standingCapacity: Math.round((to - from) * Math.PI / 180 * (BENDS[slot].r0 + t.d0 + t.rows * t.rowDepth / 2) * t.rows / 0.5) })
+const stand = (slot: keyof typeof BENDS, tier: number, t: TierProfile, from: number, to: number, label: number, id = 'G') =>
+  turn(slot, tier, from, to, id, label, [0.3, 0.3], { standingCapacity: Math.round((to - from) * Math.PI / 180 * (BENDS[slot].r0 + t.d0 + t.rows * t.rowDepth / 2) * t.rows / 0.5) })
 const { NW, NE, SE, SW } = CURVES
 const inMain = (from: number, to: number, label: number, ends?: Ends) => deck(0, north(from), north(to), 'A', label, ends)
 
@@ -107,7 +107,7 @@ export const bonchuk: StadiumSpec = {
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
-    NW: NW.slice(1).map((to, i) => turn('NW', 1, NW[i], to, 'V', i + 1, [i ? undefined : 0.2, i < 4 ? undefined : 0.35])),
+    NW: NW.slice(1).map((to, i) => turn('NW', 1, NW[i], to, 'V', i + 2, [i ? undefined : 0.2, i < 4 ? undefined : 0.35])),
     N: [
       deck(1, north(BESIDE.left[0]), north(BESIDE.left[1]), 'A', 1, [0.35, 0.2]),
       inMain(MAIN.ends[0], MAIN.stairs[0], 2, [1.7, undefined]),
@@ -122,12 +122,13 @@ export const bonchuk: StadiumSpec = {
       turn('SW', 4, SW[0], SW[1], 'B', 9),
       turn('SW', 6, SW[1], SW[2], 'B', 10, [1, 0.5]),
       turn('SW', 6, SW[2], SW[3], 'B', 11, [0.5, 0.5]),
-      stand('SW', 6, deep, SW[3], SW[4], 5),
+      stand('SW', 6, deep, SW[3], SW[4], 1, 'V'),
     ],
   },
   dressing: {
     // fences, shelters, boards and the video screen are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    sectorCameraBounds: { x: [-92, 92], z: [-50, 46] },
+    openAir: true, ownFence: true, signFaces: ['plain', 'condensed', 'serif'], boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
     turf: { x: LAWN.right + LAWN.r, z: LAWN.r + 0.2, outline: lawn },
     look: {
@@ -135,7 +136,7 @@ export const bonchuk: StadiumSpec = {
       seats: { pad: '#1f3a9c', back: '#1a2f7d' }, shelter: { color: '#20307f', opacity: 1 },
     },
   },
-  soldOut: ['B-9', 'V-3'],
+  soldOut: ['B-9', 'V-4'],
   omitSeat: ({ blockId, row }) => blockId in SEATED && (row < SEATED[blockId][0] || row > SEATED[blockId][1]),
   paint: ({ stand: id, blockId, row, blockPosition, rand }) => {
     if (id !== 'B' || SIDES[blockId]) return worn(SIDES[blockId] ?? BLUE, rand)

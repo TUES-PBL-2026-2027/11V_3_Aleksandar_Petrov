@@ -6,9 +6,9 @@ import { SLOTS, pathPoint, rowDepth, rowHeight, slotLength, tierBack, tierTop } 
 import { stadium } from '../store'
 import { standLit, useCladding } from './architecture'
 import { band, beamMatrix, boxMatrix, noRaycast, segPaths, whole } from './band'
-import { panelTexture, ribTexture } from './canvasTextures'
+import { ribTexture } from './canvasTextures'
 import { ringGeometry } from './extrude'
-import { DECK, FASCIA_DROP, STRIP, WALL, boxSlots, deckTop, deckUnderside, look, parapetTop, rear } from './layout'
+import { DECK, FASCIA_DROP, STRIP, WALL, boxSlots, deckTop, deckUnderside, look, parapetTop, rear, awayBlocks } from './layout'
 import { IBEAM, Members } from './Members'
 import { LampBank } from './Floodlights'
 
@@ -34,7 +34,7 @@ function buildDividers() {
   const frame: Matrix4[] = []
   ring.forEach((a, i) => {
     const b = ring[(i + 1) % ring.length]
-    if (a.standId === b.standId) return
+    if (a.standId === b.standId || awayBlocks.includes(a) || awayBlocks.includes(b)) return
     const [block, s] = boxSlots.includes(a.slot) ? [b, b.s0] : [a, a.s1]
     const t = block.profile
     const points = Array.from({ length: t.rows }, (_, r) => {
@@ -53,15 +53,10 @@ function buildDividers() {
 }
 
 function buildRoof() {
-  const sheet = (d0: number, d1: number) => {
-    const [a, b] = [d0, d1].map((d) => segPaths(shape, whole(SLOTS), d))
-    return band([{ paths: a, y: deckTop(d0) }, { paths: b, y: deckTop(d1) }, { paths: b, y: deckTop(d1) - DECK }, { paths: a, y: deckTop(d0) - DECK }])
-  }
   const [d0, d1] = [inner + STRIP, outer]
   const [a, b] = [d0, d1].map((d) => segPaths(shape, whole(SLOTS), d))
   const deck = band([{ paths: a, y: deckTop(d0) }, { paths: b, y: deckTop(d1) }, { paths: b, y: deckTop(d1) - DECK }])
   const underside = band([{ paths: b, y: deckTop(d1) - DECK }, { paths: a, y: deckTop(d0) - DECK }])
-  const strip = sheet(inner, inner + STRIP)
   const fascia = ringGeometry(shape, [
     [inner + 0.35, hInner + 0.15], [inner - 0.12, hInner + 0.15],
     [inner - 0.12, hInner - FASCIA_DROP], [inner + 0.35, hInner - FASCIA_DROP],
@@ -195,15 +190,14 @@ function buildRoof() {
   for (const g of [underside, wall, cladding]) standLit(g)
   // the v of the two ring walls where their pitch face ends under the roof
   const eaves = { wall: parapetTop + plinth - tierTop(rear), cladding: head - parapetTop - plinth }
-  return { deck, underside, strip, fascia, steel, girders, tubes, ribs, housings, lamps, wall, cladding, ledge, mullions, eaves }
+  return { deck, underside, fascia, steel, girders, tubes, ribs, housings, lamps, wall, cladding, ledge, mullions, eaves }
 }
 
 export function Roof() {
   const clad = useCladding()
   const ribTex = useMemo(ribTexture, [])
-  const panelTex = useMemo(panelTexture, [])
   const dividers = useMemo(buildDividers, [])
-  const { deck, underside, strip, fascia, steel, girders, tubes, ribs, housings, lamps, wall, cladding, ledge, mullions, eaves } = useMemo(buildRoof, [])
+  const { deck, underside, fascia, steel, girders, tubes, ribs, housings, lamps, wall, cladding, ledge, mullions, eaves } = useMemo(buildRoof, [])
   return (
     <group>
       <mesh geometry={deck} castShadow receiveShadow raycast={noRaycast}>
@@ -211,9 +205,6 @@ export function Roof() {
       </mesh>
       <mesh geometry={underside} castShadow receiveShadow raycast={noRaycast}>
         <meshStandardMaterial map={ribTex} color={COLORS.underside} roughness={0.62} metalness={0.25} envMapIntensity={0.5} side={2} vertexColors {...clad({ bay: [5.5, 4.5], rib: 1.1, dark: [0] })} />
-      </mesh>
-      <mesh geometry={strip} castShadow raycast={noRaycast}>
-        <meshStandardMaterial map={panelTex} color="#c3ccd6" emissive="#7d8a98" emissiveMap={panelTex} emissiveIntensity={0.16} roughness={0.35} metalness={0.1} side={2} />
       </mesh>
       <mesh geometry={fascia} raycast={noRaycast}>
         <meshStandardMaterial color="#a6b3be" roughness={0.42} metalness={0.35} side={2} {...clad({ bay: [3.4, 40], edge: 0.52, dark: [1.9] })} />

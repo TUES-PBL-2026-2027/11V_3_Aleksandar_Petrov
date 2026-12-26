@@ -50,7 +50,7 @@ export function boardTexture(crest: HTMLImageElement | null) {
       g.lineWidth = 4
       g.strokeRect(x + 2, y + 2, w - 4, h - 4)
       g.fillStyle = fg
-      g.font = signFont(800, label.length > 9 ? 54 : 76)
+      g.font = signFont(700, label.length > 9 ? 62 : 90, false, 'condensed')
       fillFit(g, label, x + w / 2 + (badge ? 56 : 0), y + h / 2 + 3, badge ? 256 : 370)
       if (badge && crest) g.drawImage(crest, x + 62, y + (h - 108) / 2, 108, 108)
     }
@@ -59,7 +59,7 @@ export function boardTexture(crest: HTMLImageElement | null) {
       g.fillStyle = bg
       g.fillRect(x, y, w, h)
       g.fillStyle = WHITE
-      g.font = signFont(800, 64)
+      g.font = signFont(700, 76, false, 'condensed')
       if (key === 'year') g.fillText('1924', x + w / 2, y + h / 2 + 3)
       else if (crest) g.drawImage(crest, x + (w - 124) / 2, y + (h - 124) / 2, 124, 124)
     }

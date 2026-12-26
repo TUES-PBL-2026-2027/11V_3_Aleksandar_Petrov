@@ -62,9 +62,9 @@ export function artTexture(crest: HTMLImageElement | null) {
     }
     const row = (at: number, texts: string[], fill = 1) => texts.forEach((text, i) => panel(at, i * W * fill / texts.length, W * fill / texts.length, text, i % 2 === 0))
     row(ART.low, ['МИНЬОР', 'ПЕРНИК', '1919', 'МИНЬОР'])
-    row(ART.big[0], ['МИНЬОР', 'ВЪГЛЕН БАНК', '', 'СТРУМА ЕНЕРГИЯ'], BIG_FILL[0])
+    row(ART.big[0], ['МИНЬОР', 'МИНЬОР ПЕРНИК', '', '1919'], BIG_FILL[0])
     row(ART.big[1], ['ПЕРНИК', '1919', 'МИНЬОР ПЕРНИК', ''], BIG_FILL[1])
-    row(ART.big[2], ['ЧЕРНО ЗЛАТО', '', 'МИНЬОР', '1919'], BIG_FILL[2])
+    row(ART.big[2], ['ПЕРНИК', '', 'МИНЬОР', '1919'], BIG_FILL[2])
 
     // a white cloth gone grey, blotched with old yellow paint
     const banner = ART.banner * ROW

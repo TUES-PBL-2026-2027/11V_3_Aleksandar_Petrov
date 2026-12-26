@@ -93,7 +93,7 @@ export function topBandTexture(crest: HTMLImageElement | null) {
     g.fillStyle = '#1f55b4'
     g.fillRect(0, 0, w, h)
     g.fillStyle = '#ffffff'
-    g.font = signFont(800, h * 0.68)
+    g.font = signFont(500, h * 0.8, false, 'round')
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     fillFit(g, 'СЕПТЕМВРИ СОФИЯ', w * 0.45, h * 0.54, w * 0.72)

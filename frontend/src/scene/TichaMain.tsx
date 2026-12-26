@@ -36,7 +36,7 @@ const banner = () => paint(2480, 128, (g) => {
   g.fillStyle = '#12814f'
   g.fillRect(0, 0, 2480, 12)
   g.fillRect(0, 116, 2480, 12)
-  g.font = signFont(800, 72)
+  g.font = signFont(800, 72, false, 'plain')
   g.textAlign = 'center'
   g.textBaseline = 'middle'
   for (const x of [620, 1860]) g.fillText('ЧЕРНО МОРЕ  1913', x, 66)

@@ -216,4 +216,6 @@ export const facadeD = (y: number) => {
 }
 /** how far out the pillow reaches at its widest */
 export const FACADE_REACH = Math.max(...Array.from({ length: 41 }, (_, i) => facadeD(SKIN.ground + ((SKIN.top - SKIN.ground) * i) / 40)))
-export const awayBlocks = blocks.filter((b) => custom.awayBlocks ? custom.awayBlocks.includes(b.id) : b.standId === 'B' && (b.label === '6' || b.label === '7'))
+/** the visitors' blocks, clockwise */
+export const awayBlocks = stadium.stands.find((s) => s.guests)?.blockIds.map((id) => blocks.find((b) => b.id === id)!) ?? []
+export const awayFence = custom.awayFence

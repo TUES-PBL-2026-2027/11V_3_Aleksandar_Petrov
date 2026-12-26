@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { balgarskaArmia } from '../demo/balgarskaArmia'
+import { dunav } from '../demo/dunav'
 import { georgiAsparuhov } from '../demo/georgiAsparuhov'
 import { hristoBotev } from '../demo/hristoBotev'
 import { huvepharmaArena } from '../demo/huvepharmaArena'
@@ -10,7 +11,7 @@ import { vasilLevski } from '../demo/vasilLevski'
 import { buildStadium } from '../stadium/build'
 import { buildStandMap } from './blockMap'
 
-const stadiums = [balgarskaArmia, georgiAsparuhov, vasilLevski, hristoBotev, huvepharmaArena, lauta, ticha, spartakVarna].map(buildStadium)
+const stadiums = [balgarskaArmia, georgiAsparuhov, vasilLevski, hristoBotev, huvepharmaArena, lauta, ticha, spartakVarna, dunav].map(buildStadium)
 
 describe('stand block map', () => {
   it('includes every block of every stand across all stadiums with valid grid bounds', () => {
@@ -25,6 +26,8 @@ describe('stand block map', () => {
           expect(cell.rowStart).toBeGreaterThanOrEqual(1)
           expect(cell.rowEnd).toBeGreaterThan(cell.rowStart)
           expect(cell.rowEnd).toBeLessThanOrEqual(map.rows + 1)
+          // and none lies on top of another
+          expect(map.cells.filter((o) => o !== cell && o.colStart < cell.colEnd && cell.colStart < o.colEnd && o.rowStart < cell.rowEnd && cell.rowStart < o.rowEnd).map((o) => o.block.id)).toEqual([])
         }
       }
     }
@@ -44,9 +47,9 @@ describe('stand block map', () => {
     expect(cell('A-8').colEnd).toBe(cell('A-14').colEnd)
     expect(cell('A-9').colStart).toBe(cell('A-11').colStart)
     expect(cell('A-9').colEnd).toBe(cell('A-11').colEnd)
-    expect(cell('A-lodge-2').rowStart).toBe(1)
-    expect(cell('A-lodge-2').colStart).toBeLessThan(cell('A-12').colStart)
-    expect(cell('A-lodge-2').colEnd).toBeGreaterThan(cell('A-13').colEnd)
+    expect(cell('VIP-2').rowStart).toBe(1)
+    expect(cell('VIP-2').colStart).toBeLessThan(cell('A-12').colStart)
+    expect(cell('VIP-2').colEnd).toBeGreaterThan(cell('A-13').colEnd)
   })
 
   it('places both lower and upper rows in Gerena Sector A and Balgarska Armia Sector A', () => {

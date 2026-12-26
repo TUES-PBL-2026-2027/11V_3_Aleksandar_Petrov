@@ -83,8 +83,8 @@ export const lokomotivSofia: StadiumSpec = {
   seatWidth: 0.52,
   stands: [
     { id: 'A', name: 'Сектор А', price: 10 },
-    { id: 'L', name: 'Ложа 1', price: 20 },
-    { id: 'VIP', name: 'ВИП', price: 40 },
+    { id: 'L', within: 'A', price: 20 },
+    { id: 'VIP', within: 'A', price: 40 },
     { id: 'V', name: 'Сектор В', price: 10, closed: true },
   ],
   ticketPrice: (_stand, _label, base) => base,
@@ -94,7 +94,7 @@ export const lokomotivSofia: StadiumSpec = {
       { ...a([s2, A_TUNNEL.x, s5], [3, 4], aCentre), notch: { front: A_TUNNEL.half, back: A_TUNNEL.half, rows: A_TUNNEL.rows } },
       { ...a([s5, s6, s7 + half], [5, 6]), ends: [undefined, 2 * half] },
       a([s2, A_TUNNEL.x], [1], aUpper, 'L'),
-      a([A_TUNNEL.x, s5], [1], aUpper, 'VIP'),
+      a([A_TUNNEL.x, s5], [2], aUpper, 'VIP'),
     ],
     SE: [{ tier: 1, priceFactor: 1, start: seFrom / 90, cuts: v([1, 2], [p3 - seFrom, 90 - p3]), vomitories: [1] }],
     S: [{ tier: 1, priceFactor: 1, cuts: v([3, 4, 5, 6, 7, 8], [15.3, 16, 16, 16, 16, 15.8]), vomitories: [0, 3] }],
@@ -102,7 +102,8 @@ export const lokomotivSofia: StadiumSpec = {
   },
   dressing: {
     sectorCameraBounds: { x: [-85, 85], z: [-60, 40] },
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [], tunnelSlot: 'N',
+    views: { 'A-3': { yaw: 16, tilt: 24 }, 'A-4': { yaw: -16, tilt: 24 } },
+    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [], tunnelSlot: 'N', signFaces: ['block', 'slab', 'round'],
     dugoutSlot: 'N', dugoutLength: DUGOUTS.length, dugoutFrom: DUGOUTS.from, dugoutSeats: { rows: 1, pitch: 0.6 },
     // the shelters stand on the old track, this far from the touchline
     dugoutSetback: -34 - DUGOUTS.front, boardsOff: 4, boardsEnds: 4,

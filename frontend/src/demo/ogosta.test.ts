@@ -18,7 +18,7 @@ describe('„Огоста“', () => {
   })
 
   it('has fourteen numbered blocks in the main stand', () => {
-    expect(stadium.blocks.filter((b) => b.standId === 'A').map((b) => b.label)).toEqual(Array.from({ length: 14 }, (_, i) => String(i + 1)))
+    expect(stadium.blocks.filter((b) => b.standId === 'A' && !b.vip).map((b) => b.label)).toEqual(Array.from({ length: 14 }, (_, i) => String(i + 1)))
   })
 
   it('writes ФК • МОНТАНА • ФК in white seats', () => {
@@ -55,7 +55,4 @@ describe('„Огоста“', () => {
     `)
   })
 
-  it('has no away sector', () => {
-    expect(ogosta.dressing?.awayBlocks).toEqual([])
-  })
 })

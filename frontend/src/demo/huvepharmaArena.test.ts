@@ -4,11 +4,11 @@ import { huvepharmaArena } from './huvepharmaArena'
 
 const stadium = buildStadium(huvepharmaArena)
 const seats = stadium.blocks.flatMap((b) => b.seats)
-const count = (stand: string) => stadium.blocks.filter((b) => b.standId === stand).reduce((n, b) => n + b.seats.length, 0)
+const count = (stand: string) => stadium.blocks.filter((b) => b.id.startsWith(`${stand}-`)).reduce((n, b) => n + b.seats.length, 0)
 
 describe('„Хювефарма Арена“', () => {
   // the club's own scheme; the VIP and press seats of the main stand are not sold
-  it.each([['C', 656], ['A', 727], ['A1', 640], ['B', 2308], ['V', 3392], ['G', 2280]])('stand %s matches the official capacity', (stand, official) => {
+  it.each([['A', 656 + 727 + 640], ['B', 2308], ['V', 3392], ['G', 2280]])('stand %s matches the official capacity', (stand, official) => {
     expect(Math.abs(count(stand) / official - 1)).toBeLessThan(0.05)
   })
 

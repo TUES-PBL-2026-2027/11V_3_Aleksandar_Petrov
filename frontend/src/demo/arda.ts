@@ -115,11 +115,12 @@ export const arda: StadiumSpec = {
   numberFromFirstSeat: true,
   stands: [
     { id: 'A', name: 'Сектор А', price: 8 },
-    { id: 'L', name: 'Сектор А, ложа', price: 12 },
-    { id: 'VIP', name: 'ВИП', price: 30 },
+    { id: 'L', within: 'A', price: 12 },
+    { id: 'VIP', within: 'A', price: 30 },
     { id: 'B', name: 'Сектор Б', price: 5 },
     { id: 'V', name: 'Сектор В', price: 5 },
     { id: 'G', name: 'Сектор Г', price: 5 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 10, guests: ['G-1', 'G-2'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -129,7 +130,7 @@ export const arda: StadiumSpec = {
       onMain(tunnel[1], MAIN.to, [['L', 5, stairs[1] - tunnel[1]], ['L', 4, MAIN.to - stairs[1]]], { tier: 2, profile: mainShort }),
       onMain(...BOXES[0], [['VIP', 1, 1]], { tier: 3, ends: BOX_ENDS }),
       onMain(...BOXES[1], [['VIP', 2, 1]], { tier: 3, ends: BOX_ENDS }),
-      onMain(BOXES[1][1] + 0.1, MAIN.to, [['L', 1, 1]], { tier: 4 }),
+      onMain(BOXES[1][1] + 0.1, MAIN.to, [['L', 3, 1]], { tier: 4 }),
     ],
     NE: [
       turn('NE', CURVES.west, [['A', 3], ['A', 2], ['A', 1]], { ends: [0, 3.1] }),
@@ -150,8 +151,9 @@ export const arda: StadiumSpec = {
   dressing: {
     sectorCameraBounds: { x: [-90, 90], z: [-52, 52] },
     // fences, shelters, the tunnel and the board are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
+    signFaces: ['condensed'],
     look: {
       aisle: '#f2bf26', bareWalls: true, weathered: false, concrete: CONCRETE, trim: '#1c3f94', club: '#1c4fa8', screen: '#0f2f78',
       seats: { pad: '#e9edf0', back: '#cfd5da' }, shelter: { color: '#e8edf0', opacity: 0.6 },

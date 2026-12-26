@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
-import { Path as Hole, Shape, ShapeGeometry, type Matrix4, Vector3, type WebGLProgramParametersWithUniforms } from 'three'
+import { type BufferGeometry, Path as Hole, Shape, ShapeGeometry, Vector3, type WebGLProgramParametersWithUniforms } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { SLOTS, pathPoint, rowDepth, rowHeight } from '../stadium/geometry'
 import { stadium } from '../store'
 import { band, beamMatrix, noRaycast, segPaths, whole, type Path } from './band'
+import { GroundPaint } from './GroundPaint'
+import { stripe } from './paintLines'
 import { Members } from './Members'
 import { AREA, GRASS_NORMAL_SCALE, SURROUND, useGrass } from './grass'
 import { NATIONAL_TRACK, trackCut, trackCutSteps } from './layout'
@@ -69,9 +71,9 @@ function build() {
   const lines = Array.from({ length: LANES + 1 }, (_, lane) => KERB + lane * WIDTH)
   const markings = band([-1, 1].map((side) => ({ paths: lines.map((r) => ring(r + (side * PAINT) / 2)) as Path[], y: 0.012 })))
 
-  const paint: Matrix4[] = []
+  const paint: BufferGeometry[] = [markings]
   const mark = (x0: number, z0: number, x1: number, z1: number) =>
-    paint.push(beamMatrix(new Vector3(x0, 0.014, z0), new Vector3(x1, 0.014, z1), PAINT, 0.004))
+    paint.push(stripe([x0, z0], [x1, z1], PAINT, 0.014))
   // finish at the end of the north straight; runners go anticlockwise, so the 400 m starts are staggered round the west bend
   mark(-A, -KERB, -A, -KERB - LANES * WIDTH)
   const measured = (lane: number) => KERB + lane * WIDTH + (lane ? 0.2 : 0.3)
@@ -129,7 +131,6 @@ function build() {
   return {
     infield: mergeGeometries(grass),
     track: mergeGeometries([surface(front, ring(KERB)), ...ends]),
-    markings,
     paint,
     retaining,
   }
@@ -148,11 +149,8 @@ export function NationalTrack() {
       <mesh geometry={g.track} receiveShadow raycast={noRaycast}>
         <meshLambertMaterial map={rubber.map} normalMap={rubber.normalMap} normalScale={[0.28, 0.28]} color="#b95a48" onBeforeCompile={addLaneWear} />
       </mesh>
-      <mesh geometry={g.markings} raycast={noRaycast}>
-        <meshLambertMaterial color={PAINT_COLOR} side={2} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
-      </mesh>
+      <GroundPaint pieces={g.paint} lift={2} color={PAINT_COLOR} />
       <Members matrices={g.retaining}><meshLambertMaterial color="#e4e4de" /></Members>
-      <Members matrices={g.paint}><meshLambertMaterial color={PAINT_COLOR} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></Members>
     </group>
   )
 }

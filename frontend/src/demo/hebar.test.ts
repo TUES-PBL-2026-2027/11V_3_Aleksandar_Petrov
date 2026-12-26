@@ -125,7 +125,4 @@ describe('„Георги Бенковски“, Пазарджик', () => {
     `)
   })
 
-  it('has no away sector', () => {
-    expect(hebar.dressing?.awayBlocks).toEqual([])
-  })
 })

@@ -25,7 +25,7 @@ export function atlasTexture(crest: HTMLImageElement | null) {
       g.translate(x, y)
       g.scale(sx, 1)
       g.fillStyle = fill
-      g.font = signFont(800, size)
+      g.font = signFont(800, size, false, 'plain')
       g.textAlign = 'center'
       g.textBaseline = 'middle'
       if (maxW) fillFit(g, s, 0, 0, maxW)
@@ -45,7 +45,7 @@ export function atlasTexture(crest: HTMLImageElement | null) {
       g.save()
       g.translate(frac * w, 66)
       g.scale(kx, 1)
-      g.font = signFont(900, 104)
+      g.font = signFont(800, 104, false, 'plain')
       g.textAlign = 'center'
       g.textBaseline = 'middle'
       g.lineWidth = 7
@@ -118,6 +118,41 @@ export function atlasTexture(crest: HTMLImageElement | null) {
   return t
 }
 
+/** the facade's own narrow cut letters, traced from facade2607.jpg: width and strokes on a 100 tall capital */
+const GLYPHS: Record<string, [number, ...number[][]]> = {
+  Е: [44, [44, 9, 9, 9, 9, 91, 44, 91], [9, 49, 38, 49]],
+  Д: [54, [15, 9, 45, 9, 45, 82], [19, 9, 18, 55, 9, 82], [0, 82, 54, 82], [5, 82, 5, 100], [49, 82, 49, 100]],
+  И: [48, [9, 0, 9, 100], [39, 0, 39, 100], [10, 82, 38, 18]],
+  Н: [48, [9, 0, 9, 100], [39, 0, 39, 100], [9, 50, 39, 50]],
+  Г: [40, [9, 100, 9, 9, 40, 9]],
+  Р: [48, [9, 100, 9, 9, 39, 9, 39, 54, 9, 54]],
+  А: [52, [8, 100, 21, 9, 31, 9, 44, 100], [13, 70, 39, 70]],
+  О: [48, [9, 18, 18, 9, 30, 9, 39, 18, 39, 82, 30, 91, 18, 91, 9, 82, 9, 18, 14, 13]],
+  Т: [46, [0, 9, 46, 9], [23, 9, 23, 100]],
+  Б: [48, [42, 9, 9, 9, 9, 91, 39, 91, 39, 50, 9, 50]],
+}
+
+function slogan(g: CanvasRenderingContext2D, x: number, y: number, width: number, color: string) {
+  const letters = [...'ЕДИН ГРАД ЕДИН ОТБОР']
+  const advance = (ch: string) => (GLYPHS[ch]?.[0] ?? 20) + 10
+  const k = width / (letters.reduce((sum, ch) => sum + advance(ch), 0) - 10)
+  g.save()
+  g.translate(x - width / 2, y - 50 * k)
+  g.scale(k, k)
+  g.lineWidth = 17
+  g.strokeStyle = color
+  for (const ch of letters) {
+    const [, ...strokes] = GLYPHS[ch] ?? [0]
+    for (const line of strokes) {
+      g.beginPath()
+      for (let i = 0; i < line.length; i += 2) g.lineTo(line[i], line[i + 1])
+      g.stroke()
+    }
+    g.translate(advance(ch), 0)
+  }
+  g.restore()
+}
+
 /** entrance panel texture: cool dusk white panel with backlit Beroe crest halo and glowing green "ЕДИН ГРАД ЕДИН ОТБОР" */
 export function entranceTexture(crest: HTMLImageElement | null) {
   const t = paint(1024, 1280, (g) => {
@@ -165,17 +200,11 @@ export function entranceTexture(crest: HTMLImageElement | null) {
     g.fillStyle = greenGlow
     g.fillRect(0, h * 0.72, w, h * 0.28)
 
-    // glowing green printed letters: "ЕДИН ГРАД ЕДИН ОТБОР"
     g.save()
-    g.font = signFont(900, 72)
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
     g.shadowColor = '#28ff7c'
     g.shadowBlur = 28
-    g.fillStyle = '#48ff92'
-    for (let i = 0; i < 3; i++) fillFit(g, 'ЕДИН ГРАД ЕДИН ОТБОР', w / 2, h * 0.87, w - 70)
-    g.fillStyle = '#d4ffe6'
-    fillFit(g, 'ЕДИН ГРАД ЕДИН ОТБОР', w / 2, h * 0.87, w - 70)
+    for (let i = 0; i < 3; i++) slogan(g, w / 2, h * 0.87, w - 70, '#48ff92')
+    slogan(g, w / 2, h * 0.87, w - 70, '#d4ffe6')
     g.restore()
   })
   t.wrapS = t.wrapT = ClampToEdgeWrapping

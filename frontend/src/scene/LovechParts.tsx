@@ -3,6 +3,7 @@ import { DoubleSide } from 'three'
 import { useConcrete } from './concrete'
 import type { Bag } from './ivayloYardKit'
 import { useGrain } from './grain'
+import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import { lovechTexture } from './lovechYardTex'
 import { useCrest } from './useCrest'
@@ -20,9 +21,7 @@ export function LovechParts({ pieces }: { pieces: Bag['pieces'] }) {
     {pieces.land && <Solid pieces={pieces.land}>
       <meshLambertMaterial color="#e4e4e4" vertexColors emissive="#ffffff" emissiveIntensity={0.16} side={DoubleSide} {...grain('land', true)} />
     </Solid>}
-    {pieces.mark && <Solid pieces={pieces.mark}>
-      <meshLambertMaterial vertexColors {...grain('land')} side={DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-16} />
-    </Solid>}
+    {pieces.mark && <GroundPaint pieces={pieces.mark} lift={4} grained />}
     {pieces.concrete && <Solid pieces={pieces.concrete}>
       <meshStandardMaterial {...maps} vertexColors emissive="#3a3832" emissiveIntensity={0.3} roughness={0.96} side={DoubleSide} />
     </Solid>}

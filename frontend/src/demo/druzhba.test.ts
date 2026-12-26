@@ -25,11 +25,10 @@ describe('„Дружба“', () => {
     const west = stadium.blocks.filter((block) => ['A-3', 'A-4', 'A-5', 'A-6'].includes(block.id))
     expect(west).toHaveLength(4)
     expect(west.every((block) => block.seats.every((seat) => Math.abs(seat.x) > 1.6))).toBe(true)
-    expect(stadium.blocks.find((block) => block.standId === 'VIP')?.price).toBe(20)
+    expect(stadium.blocks.find((block) => block.vip)?.price).toBe(20)
   })
 
-  it('uses the stadium’s own scoreboard and merges away seating into the home stands', () => {
+  it('uses the stadium’s own scoreboard', () => {
     expect(druzhba.dressing?.videoCorners).toEqual([])
-    expect(druzhba.dressing?.awayBlocks).toEqual([])
   })
 })

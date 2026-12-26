@@ -12,6 +12,7 @@ import { buildBenches, buildFront } from './ivayloYardStands'
 import { panelTexture } from './ivayloYardTex'
 import { buildTrack } from './ivayloYardTrack'
 import { useGrain } from './grain'
+import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import { useCrest } from './useCrest'
 import { useScoreScreen } from './useScoreScreen'
@@ -56,9 +57,7 @@ export function IvayloYard() {
     <Solid pieces={pieces.track} shadows="receive">
       <meshLambertMaterial vertexColors {...grain('rubber')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-6} />
     </Solid>
-    <Solid pieces={pieces.mark}>
-      <meshLambertMaterial vertexColors {...grain('land')} side={DoubleSide} polygonOffset polygonOffsetFactor={-5} polygonOffsetUnits={-20} />
-    </Solid>
+    <GroundPaint pieces={pieces.mark} lift={5} grained />
     <Solid pieces={pieces.concrete}>
       <meshStandardMaterial {...maps} vertexColors emissive="#3a3832" emissiveIntensity={0.3} roughness={0.96} side={DoubleSide} />
     </Solid>

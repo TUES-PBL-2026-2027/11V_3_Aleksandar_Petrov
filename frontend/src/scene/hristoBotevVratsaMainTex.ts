@@ -46,7 +46,7 @@ export function mainTexture(crest: HTMLImageElement | null) {
     g.textBaseline = 'middle'
     g.fillStyle = '#f2f1ea'
     if (crest) g.drawImage(crest, 100, 120, 300, 300)
-    g.font = signFont(800, 96)
+    g.font = signFont(800, 96, false, 'plain')
     for (const [text, y] of [['ФК БОТЕВ', 560], ['ВРАЦА', 690]] as const) fillFit(g, text, 250, y, 440)
     if (crest) g.drawImage(crest, 150, 830, 200, 200)
 

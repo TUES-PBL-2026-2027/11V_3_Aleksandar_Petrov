@@ -6,11 +6,11 @@ const WHITE = '#e8ecf2'
 const RED = '#f20000'
 type G = CanvasRenderingContext2D
 
-function words(g: G, text: string, x: number, y: number, w: number, px: number, color: string) {
+function words(g: G, text: string, x: number, y: number, w: number, px: number, color: string, weight = 700) {
   g.fillStyle = color
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = signFont(800, px)
+  g.font = signFont(weight, px, false, 'plain')
   fillFit(g, text, x, y, w)
 }
 function badge(g: G, crest: HTMLImageElement | null, x: number, y: number, size: number) {
@@ -83,7 +83,7 @@ export function backTexture(crest: HTMLImageElement | null, width: number, heigh
     })
     g.fillStyle = WHITE
     g.fillRect(w - banner, 0, banner, h)
-    words(g, 'ДО ПОСЛЕДЕН ДЪХ!', w - banner / 2, 68, banner * 0.9, 96, '#122a63')
+    words(g, 'ДО ПОСЛЕДЕН ДЪХ!', w - banner / 2, 68, banner * 0.9, 96, '#122a63', 500)
   })
   t.repeat.set(1 / width, 1 / height)
   return t

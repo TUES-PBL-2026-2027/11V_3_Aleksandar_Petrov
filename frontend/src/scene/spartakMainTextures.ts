@@ -18,7 +18,7 @@ function words(g: CanvasRenderingContext2D, text: string, x: number, y: number, 
   g.fillStyle = colour
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  g.font = signFont(800, size)
+  g.font = signFont(700, size, false, 'plain')
   fillFit(g, text, x, y, max)
 }
 
@@ -80,8 +80,8 @@ const high = (crest: Crest, length: number) => {
     g.fillStyle = WHITE
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.font = signFont(800, 72)
-    fillSpread(g, line, w * 0.49, 50, w * 0.56)
+    g.font = signFont(700, 100, false, 'condensed')
+    fillSpread(g, line, w * 0.49, 50, w * 0.45)
     const panel = w / Math.round(length / 6.5)
     for (let i = 0; i * panel < w - 1; i++) {
       const x = i * panel
@@ -91,7 +91,7 @@ const high = (crest: Crest, length: number) => {
       words(g, 'ФК СПАРТАК ВАРНА', x + panel * 0.6, 128, 27, panel * 0.68, i % 2 ? WHITE : BLUE)
       words(g, '1918', x + panel * 0.6, 165, 30, panel * 0.68, i % 2 ? WHITE : '#f20000')
       // the long line carries on as panels at both ends
-      if (x + panel < w * 0.19 || x > w * 0.79) {
+      if (x + panel < w * 0.25 || x > w * 0.74) {
         g.fillStyle = i % 2 ? WHITE : BLUE
         g.fillRect(x, 0, panel, 96)
         crestAt(g, crest, x + panel * 0.16, 48, 70)

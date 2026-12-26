@@ -9,10 +9,10 @@ const block = (id: string) => stadium.blocks.find(block => block.id === id)!
 
 describe('vasil levski stadium', () => {
   it('builds numbered public blocks and separate lodges with stable seat ids', () => {
-    const publicLabels = stadium.blocks.filter(block => !block.kind).map(block => Number(block.label)).sort((a, b) => a - b)
+    const publicLabels = stadium.blocks.filter(block => !block.vip).map(block => Number(block.label)).sort((a, b) => a - b)
     expect(publicLabels).toEqual([8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 20, 22, 24, 26, 29, 30, 31, 32, 35, 36, 38, 40, 42, 44])
     expect(block('A-8')).toBeDefined()
-    expect(block('A-lodge-2').kind).toBe('lodge')
+    expect(block('VIP-2').vip).toBe(true)
     expect(new Set(seats.map(seat => seat.id)).size).toBe(seats.length)
     expect(buildStadium(vasilLevski).blocks.flatMap(block => block.seats.map(seat => seat.id))).toEqual(seats.map(seat => seat.id))
     expect(block('B-22').seats.every(seat => seat.status === 'sold')).toBe(true)
@@ -27,21 +27,21 @@ describe('vasil levski stadium', () => {
   })
 
   it('mirrors the three full-height vip blocks at the same height as block 9', () => {
-    const lodges = stadium.blocks.filter(block => block.kind === 'lodge')
+    const lodges = stadium.blocks.filter(block => block.vip)
     expect(lodges.map(block => Number(block.label)).sort((a, b) => a - b)).toEqual([1, 2, 3])
     const publicSeats = block('A-9').seats
     const rear = publicSeats[publicSeats.length - 1]
     for (const id of [1, 2, 3]) {
-      const vip = block(`A-lodge-${id}`)
+      const vip = block(`VIP-${id}`)
       const last = vip.seats[vip.seats.length - 1]
       expect(last.row).toBe(vip.profile.rows)
       expect(last.y).toBeCloseTo(rear.y)
       expect(last.z).toBeCloseTo(rear.z)
       expect(vip.seats.some(seat => seat.status === 'free')).toBe(true)
     }
-    expect(block('A-lodge-3').s1 - block('A-lodge-3').s0).toBeCloseTo(block('A-lodge-1').s1 - block('A-lodge-1').s0)
-    expect(block('A-lodge-3').seats.length).toBe(block('A-lodge-1').seats.length)
-    expect(block('A-lodge-2').price).toBeGreaterThan(block('A-lodge-1').price)
+    expect(block('VIP-3').s1 - block('VIP-3').s0).toBeCloseTo(block('VIP-1').s1 - block('VIP-1').s0)
+    expect(block('VIP-3').seats.length).toBe(block('VIP-1').seats.length)
+    expect(block('VIP-2').price).toBeGreaterThan(block('VIP-1').price)
     expect(seats.length).toBeGreaterThan(45_000)
   })
 
@@ -49,12 +49,12 @@ describe('vasil levski stadium', () => {
     expect(block('A-13').s1).toBeCloseTo(0.5)
     expect(block('A-12').s0).toBeCloseTo(0.5)
     expect(block('A-14').s1).toBeCloseTo(block('A-8').s1)
-    expect(block('A-lodge-3').s0).toBeCloseTo(block('A-8').s1)
-    expect(block('A-12').s1).toBeCloseTo(block('A-lodge-1').s1)
-    expect(block('A-9').s0).toBeCloseTo(block('A-lodge-1').s1)
+    expect(block('VIP-3').s0).toBeCloseTo(block('A-8').s1)
+    expect(block('A-12').s1).toBeCloseTo(block('VIP-1').s1)
+    expect(block('A-9').s0).toBeCloseTo(block('VIP-1').s1)
     expect(block('A-11').s0).toBeCloseTo(block('A-9').s0)
-    expect(block('A-lodge-2').s0 + block('A-lodge-2').s1).toBeCloseTo(1)
-    expect(block('A-lodge-3').s0 + block('A-lodge-1').s1).toBeCloseTo(1)
+    expect(block('VIP-2').s0 + block('VIP-2').s1).toBeCloseTo(1)
+    expect(block('VIP-3').s0 + block('VIP-1').s1).toBeCloseTo(1)
     expect(block('A-8').s1 - block('A-8').s0).toBeCloseTo(block('A-9').s1 - block('A-9').s0)
   })
 

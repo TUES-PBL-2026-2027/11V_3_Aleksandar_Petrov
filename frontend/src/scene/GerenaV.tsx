@@ -181,7 +181,7 @@ export function MainPortals() {
 }
 
 const clubName: Draw = (g, w, h) => words(g, 'ЛЕВСКИ', w / 2, h / 2, h * 0.9, w, '#ffffff')
-const clubYear: Draw = (g, w, h) => words(g, 'СОФИЯ 1914', w / 2, h / 2, h * 0.6, w, '#ffffff')
+const clubYear: Draw = (g, w, h) => words(g, 'СОФИЯ 1914', w / 2, h / 2, h * 0.6, w * 0.94, '#ffffff')
 
 /** the built corner between V and B: the same concrete terrace with no seats, under a plain blue sheet with the crest */
 export function CrestBanner({ arc }: { arc: (typeof crestBanners)[number] }) {
@@ -245,12 +245,12 @@ export function Banners() {
 const sheetCrest: Draw = (g, w, h, logo) => logo && crest(g, logo, w / 2, h * 0.22, h * 0.4)
 const motto: Draw = (g, w, h, logo) => {
   sheetCrest(g, w, h, logo)
-  words(g, 'ОТБОРЪТ', w / 2, h * 0.58, h * 0.2, w * 0.92, '#ffffff')
+  words(g, 'ОТБОРА', w / 2, h * 0.58, h * 0.2, w * 0.92, '#ffffff')
   words(g, 'НА НАРОДА', w / 2, h * 0.8, h * 0.2, w * 0.92, '#ffffff')
 }
 const since: Draw = (g, w, h, logo) => {
   sheetCrest(g, w, h, logo)
-  words(g, '1914', w / 2, h * 0.68, h * 0.52, w * 0.92, '#ffffff')
+  words(g, '1914', w / 2, h * 0.68, h * 0.52, w * 0.92, '#ffffff', { weight: 900, italic: true, face: 'wide' })
 }
 
 /** the two sheets beside the players' notch: the motto and the year, white on the blue cloth */

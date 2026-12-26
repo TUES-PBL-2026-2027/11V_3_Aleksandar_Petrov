@@ -89,9 +89,10 @@ export const spartakVarna: StadiumSpec = {
   numberFromFirstSeat: true,
   stands: [
     { id: 'A', name: 'Сектор А', price: 12 },
-    { id: 'VIP', name: 'ВИП', price: 30 },
+    { id: 'VIP', within: 'A', price: 30 },
     { id: 'S', name: 'Трибуна „Соколъ“', price: 12 },
     { id: 'V', name: 'Сектор В', price: 12 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 12, guests: ['A-1', 'A-2'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -121,8 +122,10 @@ export const spartakVarna: StadiumSpec = {
     SW: [deck(at('SW', BENDS.guestFrom), 1, [['A', 1, 1]], bareTerrace(OFFSET.far), [0, 0], 260)],
   },
   dressing: {
+    awayFence: { kind: 'mesh', colour: '#22488a', front: 2.5, lead: 0.24, sides: [2, 2], gate: '#e3c23a', gateAt: 0.96 },
+    signFaces: ['plain', 'condensed'],
     sectorCameraBounds: { x: [-82, 77], z: [-43, 51] },
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     dugoutSlot: 'S', dugoutLength: 11.6, dugoutFrom: 11.8, dugoutSeats: { rows: 1, pitch: 0.8 },
     boardsOff: 12, boardsEnds: 5, boardsEndsHalf: 34, boardless: ['N'], turf: { x: 55, z: 36 },
     look: {

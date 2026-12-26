@@ -32,8 +32,7 @@ describe('„Миньор“', () => {
     expect(picture('A-8', 7)).toBe('...........#######...#######........#')
   })
 
-  it('has no away sector', () => {
-    expect(minyor.dressing?.awayBlocks).toEqual([])
+  it('names its sectors', () => {
     expect(stadium.stands.map((s) => s.name)).toEqual(['Сектор А', 'Сектор Б', 'Сектор В'])
   })
 })

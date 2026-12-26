@@ -100,11 +100,12 @@ export const ogosta: StadiumSpec = {
   numberFromFirstSeat: true,
   stands: [
     { id: 'A', name: 'Сектор А', price: 5 },
-    { id: 'VIPS', name: 'ВИП Юг', price: 10 },
-    { id: 'VIPN', name: 'ВИП Север', price: 10 },
+    { id: 'VIPS', within: 'A', price: 10 },
+    { id: 'VIPN', within: 'A', price: 10 },
     { id: 'B', name: 'Сектор Б', price: 5 },
     { id: 'V', name: 'Сектор В', price: 5 },
     { id: 'G', name: 'Сектор Г', price: 5 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 5, guests: ['G-1', 'G-2', 'G-3'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -116,7 +117,7 @@ export const ogosta: StadiumSpec = {
     N: [
       ...row(STAIRS.south, 1),
       straight(1, north(STAIRS.south[7]), north(TUNNEL[0]), 'VIPS', 1, [undefined, 0.2]),
-      straight(1, north(TUNNEL[1]), north(STAIRS.north[0]), 'VIPN', 1, [0.2, undefined]),
+      straight(1, north(TUNNEL[1]), north(STAIRS.north[0]), 'VIPN', 2, [0.2, undefined]),
       ...row(STAIRS.north, 8),
     ],
     NE: [
@@ -130,7 +131,7 @@ export const ogosta: StadiumSpec = {
   },
   dressing: {
     // fences, shelters, the tunnel and the masts are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, signFaces: ['plain', 'condensed', 'tall', 'round', 'soft', 'serif'], boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
     turf: { x: KERB.x + KERB.r, z: KERB.r + KERB.z, outline: lawn },
     look: {
@@ -141,7 +142,7 @@ export const ogosta: StadiumSpec = {
   soldOut: ['A-3', 'B-3'],
   omitSeat: ({ blockId, row, along, depth }) => {
     if (blockId === 'VIPS-1') return row >= BOX.row && along > BOX.x[0] - SEAT / 2
-    if (blockId === 'VIPN-1') return row <= PLATFORM_ROWS || (row >= BOX.row && along < BOX.x[1] + SEAT / 2)
+    if (blockId === 'VIPN-2') return row <= PLATFORM_ROWS || (row >= BOX.row && along < BOX.x[1] + SEAT / 2)
     if (blockId === 'B-4') return row <= ENTRANCE_ROWS + 1 && inBend(along, depth) < entrance[1] + 0.6
     return blockId === 'B-5' && inBend(along, depth) > cover[0] - 1 && inBend(along, depth) < cover[1] + 0.3
   },

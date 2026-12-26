@@ -76,19 +76,20 @@ export const vasilLevski: StadiumSpec = {
   seatWidth: 0.497,
   stands: [
     { id: 'A', name: 'Сектор А', price: 15 },
+    { id: 'VIP', within: 'A', price: 15 },
     { id: 'B', name: 'Сектор Б', price: 10 },
     { id: 'V', name: 'Сектор В', price: 15 },
     { id: 'G', name: 'Сектор Г', price: 10 },
   ],
   // what septemvri charged against levski on 2026-11-29: sector a 15, the vip lodge 50
-  ticketPrice: (_stand, label, base, kind) => kind === 'lodge' && label === 2 ? 50 : base,
+  ticketPrice: (stand, label, base) => stand === 'VIP' && label === 2 ? 50 : base,
   ring: {
     N: [
       { tier: 1, priceFactor: 1, vomitories: [2], cuts: [['A', 14, vipStart], ['A', 13, 0.5 - vipStart], ['A', 12, 0.5 - vipStart], ['A', 11, vipStart]] },
       { tier: 2, end: vipStart, priceFactor: 1, cuts: [['A', 8, 1]] },
-      { tier: 2, start: vipStart, end: centreStart, priceFactor: 1, vomitories: false, cuts: [['A', 3, 1, true, 'lodge']] },
-      { tier: 2, start: centreStart, end: centreEnd, priceFactor: 1, vomitories: false, cuts: [['A', 2, 1, true, 'lodge']] },
-      { tier: 2, start: centreEnd, end: vipEnd, priceFactor: 1, vomitories: false, cuts: [['A', 1, 1, true, 'lodge']] },
+      { tier: 2, start: vipStart, end: centreStart, priceFactor: 1, vomitories: false, cuts: [['VIP', 3, 1, true]] },
+      { tier: 2, start: centreStart, end: centreEnd, priceFactor: 1, vomitories: false, cuts: [['VIP', 2, 1, true]] },
+      { tier: 2, start: centreEnd, end: vipEnd, priceFactor: 1, vomitories: false, cuts: [['VIP', 1, 1, true]] },
       { tier: 2, start: vipEnd, priceFactor: 1, cuts: [['A', 9, 1]] },
     ],
     NE: terrace([['A', 10, 1], ['G', 44, 1], ['G', 42, 1], ['G', 40, 1]], [1, 2, 3]),
@@ -101,6 +102,7 @@ export const vasilLevski: StadiumSpec = {
   club: clubs.septemvri,
   dressing: {
     openAir: true,
+    signFaces: ['round', 'serif'],
     boxStand: 'A',
     tunnelSlot: 'N',
     ribbonSlots: [],
@@ -109,7 +111,7 @@ export const vasilLevski: StadiumSpec = {
       { slot: 'NE', s: 0.5 }, { slot: 'SE', s: 0.5 },
       { slot: 'SW', s: 0.5 }, { slot: 'NW', s: 0.5 },
     ],
-    awayBlocks: [],
+   
     dugoutLength: 7.5,
     trackCut,
   },

@@ -6,7 +6,7 @@ import { LokomotivGoYard } from './LokomotivGoYard'
 import { Surroundings } from './Surroundings'
 
 /** the flat ground of the yard: its colour carries on outside it */
-const SITE: ComponentProps<typeof Surroundings>['site'] = { rect: [-118, -84, 116, 82], color: '#4a5434' }
+const SITE: ComponentProps<typeof Surroundings>['site'] = { rect: [-118, -84, 116, 82], color: '#66713c' }
 
 export function LokomotivGo() {
   return <>

@@ -21,9 +21,9 @@ function signTexture() {
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     for (let i = 0; i < SIGN_LABELS; i++) {
-      g.font = signFont(800, 124)
+      g.font = signFont(700, 124, false, 'plain')
       g.fillText(String(i + 1), w * (i + 0.5), h * 0.37)
-      g.font = signFont(800, 46)
+      g.font = signFont(700, 46, false, 'plain')
       fillFit(g, 'БЛОК', w * (i + 0.5), h * 0.8, w - 20)
     }
   })

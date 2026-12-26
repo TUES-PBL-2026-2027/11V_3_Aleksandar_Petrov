@@ -36,7 +36,7 @@ function wall(length: number, front: boolean, crest: HTMLImageElement | null) {
     g.fillStyle = '#2d6f8c'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.font = signFont(800, 2.9)
+    g.font = signFont(800, 2.9, false, 'plain')
     g.fillText('ПФК • ЧЕРНО МОРЕ •', length * 0.42, 2.2)
     const [x, y, w, h] = [length * 0.3, HALL.height - 5, 27, 4.6]
     const sky = g.createLinearGradient(x, 0, x + w, 0)
@@ -45,7 +45,7 @@ function wall(length: number, front: boolean, crest: HTMLImageElement | null) {
     g.fillStyle = sky
     g.fillRect(x, y, w, h)
     g.fillStyle = '#f2f5f4'
-    g.font = signFont(800, 2.3)
+    g.font = signFont(800, 2.3, false, 'plain')
     g.fillText('ВАРНА 1913', x + w * 0.58, y + h / 2 + 0.1)
     if (crest) g.drawImage(crest, x + 1.6, y + 0.4, 3.8 * crest.width / crest.height, 3.8)
   })

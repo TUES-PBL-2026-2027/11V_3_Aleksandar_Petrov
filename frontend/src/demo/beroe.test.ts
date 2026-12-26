@@ -39,7 +39,4 @@ describe('„Берое“', () => {
     expect(over).toEqual([])
   })
 
-  it('has no away sector', () => {
-    expect(beroe.dressing?.awayBlocks).toEqual([])
-  })
 })

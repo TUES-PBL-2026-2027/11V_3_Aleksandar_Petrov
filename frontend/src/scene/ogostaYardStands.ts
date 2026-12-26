@@ -3,7 +3,7 @@ import { pathPoint, rowDepth, rowHeight, tierBack, tierFront, tierTop } from '..
 import { stadium } from '../store'
 import { type Bag, type P, polar, steps, type V } from './ivayloYardKit'
 import { cheek, face, fence } from './ogostaYardKit'
-import { badge, BLUE, board, CLUB, crestBoard, type Draw, flag, RED, type Sheet, SKY, WHITE, write } from './ogostaYardTex'
+import { badge, BLUE, board, CLUB, crestBoard, type Draw, euFlag, flag, RED, type Sheet, WHITE, write } from './ogostaYardTex'
 
 const CONCRETE = 'concrete|#aaa69c'
 const OLD = 'concrete|#8d897f'
@@ -14,16 +14,49 @@ const FRAME = 'flat|#59606b'
 
 const zAt = (d: number) => pathPoint(stadium.shape, 'S', 0.5, d).z
 
-/** name, width of the lower and upper row's boards in the tall middle, left to right from the pitch */
-const LOWER: [string, number, Draw][] = [
-  ['fc', 7, CLUB[3][1]], ['fed', 10, board('БЪЛГАРСКИ\nФУТБОЛЕН СЪЮЗ', '#156b45', WHITE)], ['1921', 5, board('1921', BLUE, WHITE)],
-  ['north', 12, CLUB[2][1]], ['club', 9, CLUB[0][1]], ['mont', 8, board('МОНТАНА', SKY, WHITE)], ['year', 8, CLUB[1][1]], ['crest', 5, crestBoard(WHITE)],
+/** the real panels of the far wall, measured on the photo in its pixels, left to right from the pitch; companies are the club in their colours */
+const UPPER: [string, number, number, Draw][] = [
+  ['black', 42, 162, (g, w, h, crest, marks) => {
+    board('МОНТАНА', WHITE, '#1c1e22', false, 'tall', 700)(g, w, h, crest, marks)
+    g.fillStyle = '#f0c419'
+    g.fillRect(0, h * 0.78, w, h * 0.22)
+  }],
+  ['amber', 163, 283, crestBoard('#e8a81c')],
+  ['grey', 284, 408, board('1921', WHITE, '#5a5e66', false, 'serif', 700)],
+  ['green', 409, 537, board('ПФК\nМОНТАНА', WHITE, '#1f8a44', false, 'soft')],
+  ['wide', 538, 775, board('МОНТАНА', WHITE, '#b3232b', false, 'plain')],
+  ['town', 856, 1122, (g, w, h, _, [arms]) => {
+    g.fillStyle = WHITE
+    g.fillRect(0, 0, w, h)
+    badge(g, arms, w / 2, h * 0.36, h * 0.62)
+    write(g, 'ОБЩИНА МОНТАНА', w / 2, h * 0.82, h * 0.19, w * 0.94, '#15171c', 'serif', 700)
+  }],
+  ['eu', 1123, 1207, euFlag],
+  ['slate', 1208, 1480, board('МОНТАНА 1921', WHITE, '#2b2f36', false, 'condensed', 700)],
+  ['plum', 1481, 1638, board('ФК\nМОНТАНА', WHITE, '#7a4a86', false, 'round', 700)],
+  ['ring', 1639, 1798, crestBoard(WHITE)],
+  ['teal', 1800, 1965, board('ПФК', WHITE, '#2c6f86', false, 'plain')],
+  ['lime', 1968, 2135, board('1921', '#dfeec0', '#3e8a2a', false, 'round', 700)],
 ]
-const UPPER: [string, number, Draw][] = [
-  ['ground', 10, CLUB[4][1]], ['crest', 4, crestBoard(WHITE)], ['club', 9, CLUB[0][1]], ['flag', 3.4, flag],
-  ['town', 10, board('ОБЩИНА МОНТАНА', WHITE, '#1a2c55', true)], ['sky', 7, board('ПФК МОНТАНА', SKY, WHITE)], ['1921w', 5, board('1921', WHITE, RED)],
-  ['pride', 9, CLUB[2][1]], ['red', 6.6, board('МОНТАНА', RED, WHITE, true)],
+const LOWER: [string, number, number, Draw][] = [
+  ['net', 42, 280, board('МОНТАНА', WHITE, '#45607a', false, 'round', 500)],
+  ['pride', 281, 533, board('ГОРДОСТ НА\nСЕВЕРОЗАПАДА', RED, WHITE, false, 'soft', 700)],
+  ['night', 535, 770, board('МОНТАНА 1921', '#17181c', WHITE, false, 'serif', 700)],
+  ['fed', 856, 1118, (g, w, h, _, [, bfu]) => {
+    g.fillStyle = '#131a33'
+    g.fillRect(0, 0, w, h)
+    badge(g, bfu, h * 0.55, h / 2, h * 0.76)
+    const x = h + (w - h) / 2
+    write(g, 'БЪЛГАРСКИ', x, h * 0.32, h * 0.3, w - h * 1.15, WHITE, 'condensed', 700)
+    write(g, 'ФУТБОЛЕН СЪЮЗ', x, h * 0.71, h * 0.3, w - h * 1.15, WHITE, 'condensed', 700)
+  }],
+  ['small', 1121, 1204, crestBoard(WHITE)],
+  ['field', 1207, 1474, board('ПФК МОНТАНА', '#cfe6b0', '#2f6b24', false, 'condensed', 700)],
+  ['script', 1477, 1787, board('ФК МОНТАНА', '#17181c', WHITE, false, 'tall', 500)],
+  ['depot', 1790, 2135, board('РЕГИОНАЛНО ДЕПО\nЗА ОТПАДЪЦИ · МОНТАНА', '#d8ecc4', '#2c3b26', false, 'condensed', 700)],
 ]
+/** photo pixels to x in metres: the left end of the tall wall is at +30 */
+const wallX = (px: number) => 30 - (px - 42) * 64 / 2093
 
 export function buildFar(bag: Bag, boards: Sheet) {
   const t = TIERS.far
@@ -59,14 +92,12 @@ export function buildFar(bag: Bag, boards: Sheet) {
     for (let i = 0; i < n; i++) put(`side${i % 2}`, a + w * (i + 1), a + w * i, 2.5, 1.15, board('ФК МОНТАНА', i % 2 ? WHITE : BLUE, i % 2 ? BLUE : WHITE, true))
   }
   sheetBack(-34, 30, 7.45)
-  for (const [list, y] of [[LOWER, 2.75], [UPPER, 5.1]] as const) {
-    const scale = 64 / list.reduce((a, [, w]) => a + w, 0)
-    let x = 30
-    for (const [key, width, draw] of list) {
-      put(key, x, x - width * scale, y, 2.3, draw)
-      x -= width * scale
-    }
+  for (const [list, y, h] of [[LOWER, 2.75, 1.8], [UPPER, 4.6, 2.8]] as const) {
+    for (const [key, from, to, draw] of list) put(key, wallX(from), wallX(to), y, h, draw)
   }
+  put('flag', wallX(778), wallX(854), 2.75, 4.65, flag)
+  // the dark strip with yellow words under the panels
+  for (let x = 30; x > -33; x -= 8) put('strip', x, x - 8, 2.08, 0.62, board('МОНТАНА 1921 · МОНТАНА 1921', '#131416', '#f2c21a', false, 'plain'))
 
   // the pale blue camera cabin on legs, a steep little stair before it
   const [cx, cz] = [-7, z - 0.75]
@@ -87,8 +118,10 @@ const banner: Draw = (g, w, h, crest) => {
   g.fillStyle = '#77787c'
   g.fillRect(0, 0, w, h)
   badge(g, crest, w / 2, h * 0.3, w * 0.5)
-  write(g, 'ФУТБОЛЕН КЛУБ', w / 2, h * 0.64, w * 0.09, w * 0.9, WHITE)
-  write(g, 'МОНТАНА 1921', w / 2, h * 0.8, w * 0.13, w * 0.92, WHITE)
+  g.letterSpacing = `${w * 0.008}px`
+  write(g, 'ФУТБОЛЕН КЛУБ', w / 2, h * 0.64, w * 0.088, w * 0.9, WHITE, 'round', 600)
+  write(g, 'МОНТАНА 1921', w / 2, h * 0.8, w * 0.11, w * 0.92, WHITE, 'round', 600)
+  g.letterSpacing = '0px'
 }
 
 const xyz = (deg: number, d: number, y: number): V => {

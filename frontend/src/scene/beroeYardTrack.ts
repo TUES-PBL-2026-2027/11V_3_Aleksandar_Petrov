@@ -1,5 +1,6 @@
 import { GATE } from '../demo/beroe'
 import { band, type Path } from './band'
+import { clearOfBend } from './paintLines'
 import { flatRect, flatShape, FRONT_D, ringPt, samplesOf } from './beroeYardKit'
 import type { ClubBag } from './minyorClubKit'
 
@@ -116,22 +117,16 @@ export function buildTrack(bag: ClubBag) {
     y: Y_LINE,
   }))))
 
-  // sprint straight extension lines: x -59..71, z -46.5..-36.5
+  // the sprint straight runs on into the cut, drawn from where it leaves the bend so the two sets of lanes never cross
   for (let i = 0; i <= LANES; i++) {
-    const z = -(R_IN + i * LANE_W)
-    // east extension beyond CX_E into the sprint cut
-    const xEnd = i === LANES ? 70.6 : 70.6
-    lineSeg(bag, CX_E, z, xEnd, z)
-    // west extension from CX_W to x = -59 (clamped inside the west bend outer edge)
-    const maxW = CX_W - Math.sqrt(Math.max(0, R_OUT * R_OUT - z * z)) + 0.2
-    const xStart = Math.max(-59, maxW)
-    if (xStart < CX_W) lineSeg(bag, xStart, z, CX_W, z)
+    const r = R_IN + i * LANE_W
+    const from = CX_E + clearOfBend(r, R_OUT)
+    if (from < 70.6) lineSeg(bag, from, -r, 70.6, -r)
   }
 
-  // finish line and sprint start marks
+  // finish line and sprint start mark
   lineSeg(bag, CX_W, -R_IN, CX_W, -R_OUT, 0.1)
   lineSeg(bag, 58.2, -R_IN, 58.2, -R_OUT, 0.08)
-  lineSeg(bag, -58.5, -R_IN, -58.5, -43.2, 0.08)
   // staggered 400 m start ticks round the west bend
   for (let lane = 1; lane < LANES; lane++) {
     const r0 = R_IN + lane * LANE_W

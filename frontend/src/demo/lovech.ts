@@ -82,11 +82,12 @@ export const lovech: StadiumSpec = {
   numberFromFirstSeat: true,
   stands: [
     { id: 'A', name: 'Сектор А', price: 5 },
-    { id: 'L', name: 'Ложа', price: 10 },
-    { id: 'VIP', name: 'ВИП Сектор', price: 10 },
+    { id: 'L', within: 'A', price: 10 },
+    { id: 'VIP', within: 'A', price: 10 },
     { id: 'B', name: 'Сектор Б', price: 5 },
     { id: 'V', name: 'Сектор В', price: 5 },
     { id: 'G', name: 'Сектор Г', price: 5 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 5, guests: ['G-1', 'G-2'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -95,7 +96,7 @@ export const lovech: StadiumSpec = {
       deck(0, north(MAIN.south[0]), north(MAIN.south[1]), 'A', 1, [0.3, 0.3]),
       ...MAIN.boxes.map(([from, to], i) => deck(1, north(from), north(to), 'L', i + 1, [0.05, 0.05])),
       deck(0, north(MAIN.north[0]), north(MAIN.north[1]), 'A', 2, [0.3, 0.3]),
-      ...MAIN.gallery.map(([from, to], i) => deck(3, north(from), north(to), 'VIP', i + 1, [0.1, 0.1])),
+      ...MAIN.gallery.map(([from, to], i) => deck(3, north(from), north(to), 'VIP', MAIN.boxes.length + i + 1, [0.1, 0.1])),
     ],
     NE: [turn('NE', 2, -86, -50, 'A', 4, [0.2, 0.3])],
     E: [
@@ -112,7 +113,7 @@ export const lovech: StadiumSpec = {
   },
   dressing: {
     // fences, shelters, the tunnel and the masts are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, signFaces: ['plain', 'round'], boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
     turf: { x: 59.5, z: 43.6 },
     look: {

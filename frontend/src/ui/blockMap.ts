@@ -1,4 +1,4 @@
-import { SLOTS, slotLength } from '../stadium/geometry'
+import { SLOTS, pathPoint, rowDepth, rowHeight, slotLength } from '../stadium/geometry'
 import type { Block, Stadium } from '../stadium/types'
 
 export interface StripCell {
@@ -18,8 +18,8 @@ export interface StandMap {
 
 const EPS = 0.5
 
-/** lays out a stand's blocks into a 2D grid matching their real left-to-right and upper/lower positions */
-export function buildStandMap(stadium: Stadium, standId: string): StandMap {
+/** a stand's blocks rolled out into a line: where each one starts and ends in metres, left to right as seen from the pitch */
+function unroll(stadium: Stadium, standId: string) {
   const stand = stadium.stands.find((s) => s.id === standId)!
   const byId = new Map(stadium.blocks.map((b) => [b.id, b]))
   const blocks = stand.blockIds.map((id) => byId.get(id)!)
@@ -52,27 +52,51 @@ export function buildStandMap(stadium: Stadium, standId: string): StandMap {
       splitAfter = i + 1 < sorted.length ? sorted[i + 1].u0 : sorted[0].u0
     }
   }
-  const items = raw.map(({ block, u0, u1 }) => {
+  return raw.map(({ block, u0, u1 }) => {
     const shift = u0 + EPS < splitAfter ? ring : 0
     return { block, u0: u0 + shift - splitAfter, u1: u1 + shift - splitAfter }
   })
+}
 
-  // detect vertical stacking: a block is upper if another horizontally overlapping block sits closer to the pitch
-  const overlaps = (a: typeof items[number], b: typeof items[number]) =>
-    Math.min(a.u1, b.u1) - Math.max(a.u0, b.u0) > EPS
-  let stacked = false
-  const roles = items.map((item) => {
-    let hasBelow = false
-    let hasAbove = false
-    for (const other of items) {
-      if (other === item || !overlaps(item, other)) continue
-      if (other.block.profile.d0 < item.block.profile.d0 - EPS) hasBelow = true
-      if (other.block.profile.d0 > item.block.profile.d0 + EPS) hasAbove = true
-    }
-    if (hasBelow || hasAbove) stacked = true
-    return { item, hasBelow, hasAbove }
-  })
-  const rows = stacked ? 2 : 1
+/** the point on the steps halfway along a stand, not counting its gaps, and halfway between its first and last row */
+export function standCentre(stadium: Stadium, standId: string): [number, number, number] {
+  const items = unroll(stadium, standId)
+  const cuts = items.flatMap(({ u0, u1 }) => [u0, u1]).sort((a, b) => a - b)
+  const covering = (u: number) => items.filter(({ u0, u1 }) => u0 <= u && u <= u1)
+  const parts = cuts.slice(1).map((to, i) => [cuts[i], to]).filter(([from, to]) => to > from && covering((from + to) / 2).length)
+  let left = parts.reduce((sum, [from, to]) => sum + to - from, 0) / 2
+  const [from, to] = parts.find(([from, to]) => (left -= to - from) <= 1e-6)!
+  const here = covering((from + to) / 2)
+  const u = to + left
+  const back = ({ profile }: Block) => rowDepth(profile, profile.rows)
+  const d = (Math.min(...here.map(({ block }) => block.profile.d0)) + Math.max(...here.map(({ block }) => back(block)))) / 2
+  const off = ({ block }: typeof here[number]) => Math.max(block.profile.d0 - d, d - back(block), 0)
+  const { block, u0, u1 } = here.reduce((best, item) => (off(item) < off(best) ? item : best))
+  const { profile, slot, s0, s1 } = block
+  const p = pathPoint(stadium.shape, slot, s0 + (s1 - s0) * (u - u0) / (u1 - u0), d)
+  return [p.x, rowHeight(profile, Math.max(0, Math.min(profile.rows, (d - profile.d0) / profile.rowDepth))), p.z]
+}
+
+/** how much wider than in real life a block may get to close a gap beside it */
+const STRETCH = 1.8
+/** px a cell needs for its text */
+const ROOM = { plain: 56, vip: 64, soldOut: 88 }
+
+/** lays out a stand's blocks into a 2D grid matching their real left-to-right and upper/lower positions */
+export function buildStandMap(stadium: Stadium, standId: string): StandMap {
+  const items = unroll(stadium, standId)
+  // a block that runs a little past its neighbour's start meets it halfway
+  for (const a of items) for (const b of items) {
+    if (Math.abs(a.block.profile.d0 - b.block.profile.d0) < EPS && a.u0 < b.u0 && b.u0 < a.u1 && a.u1 < b.u1) a.u1 = b.u0 = (a.u1 + b.u0) / 2
+  }
+
+  // a block stands one level above the highest one between it and the pitch
+  const between = (a: typeof items[number], b: typeof items[number]) =>
+    b.block.profile.d0 < a.block.profile.d0 - EPS && Math.min(a.u1, b.u1) - Math.max(a.u0, b.u0) > EPS
+  const level = (item: typeof items[number]): number =>
+    Math.max(-1, ...items.filter((other) => between(item, other)).map(level)) + 1
+  const roles = items.map((item) => ({ item, level: level(item), above: items.filter((other) => between(other, item)).map(level) }))
+  const rows = Math.max(...roles.map((role) => role.level)) + 1
 
   // deduplicated horizontal break-points give shared vertical grid lines between upper and lower decks
   const rawCuts = items.flatMap(({ u0, u1 }) => [u0, u1]).sort((a, b) => a - b)
@@ -106,19 +130,31 @@ export function buildStandMap(stadium: Stadium, standId: string): StandMap {
   )
   const totalWeight = tracks.reduce((s, w) => s + w, 0)
 
-  const cells: StripCell[] = roles.map(({ item, hasBelow, hasAbove }) => {
+  // the pitch is at the bottom; with nothing above it a block reaches the top
+  const cells: StripCell[] = roles.map(({ item, level, above }) => {
     const [colStart, colEnd] = colOf(cutIndex(item.u0), cutIndex(item.u1))
-    const rowStart = !stacked ? 1 : hasBelow ? 1 : hasAbove ? 2 : 1
-    const rowEnd = !stacked ? 2 : hasBelow ? 2 : hasAbove ? 3 : 3
-    return { block: item.block, colStart, colEnd, rowStart, rowEnd }
+    return { block: item.block, colStart, colEnd, rowStart: above.length ? rows - Math.min(...above) + 1 : 1, rowEnd: rows - level + 1 }
   })
 
-  // size the grid so even the narrowest block stays readable and tappable (min 56px, 64px for VIP)
+  // a block with nothing beside it in its row grows over the gap
+  const width = (from: number, to: number) => tracks.slice(from - 1, to - 1).reduce((sum, w) => sum + w, 0)
+  for (const cell of cells) {
+    const row = cells.filter((other) => other !== cell && other.rowStart < cell.rowEnd && cell.rowStart < other.rowEnd)
+    const before = row.filter((other) => other.colEnd <= cell.colStart).reduce((best, other) => (!best || other.colEnd > best.colEnd ? other : best), undefined as StripCell | undefined)
+    const after = row.filter((other) => other.colStart >= cell.colEnd).reduce((best, other) => (!best || other.colStart < best.colStart ? other : best), undefined as StripCell | undefined)
+    const half = (other?: StripCell) => !!other && other.rowEnd - other.rowStart < rows
+    // between two half-height blocks a gap belongs to neither
+    const colStart = half(before) ? cell.colStart : before?.colEnd ?? 1
+    const colEnd = half(after) ? cell.colEnd : after?.colStart ?? tracks.length + 1
+    if (width(colStart, colEnd) <= STRETCH * width(cell.colStart, cell.colEnd)) Object.assign(cell, { colStart, colEnd })
+  }
+
+  // size the grid so even the narrowest block stays readable and tappable
   let minWidth = 0
   for (const cell of cells) {
     let span = 0
     for (let c = cell.colStart - 1; c < cell.colEnd - 1; c++) span += tracks[c]
-    const need = cell.block.kind === 'lodge' ? 64 : 56
+    const need = cell.block.seats.some((s) => s.status === 'free') ? ROOM[cell.block.vip ? 'vip' : 'plain'] : ROOM.soldOut
     minWidth = Math.max(minWidth, Math.ceil((need * totalWeight) / span))
   }
 

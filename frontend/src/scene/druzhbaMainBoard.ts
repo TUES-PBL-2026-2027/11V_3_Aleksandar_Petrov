@@ -56,7 +56,7 @@ export function boardTexture({ score, time }: Match) {
   mask.height = rows
   const m = mask.getContext('2d')!
   const stamp = (text: string, x: number, y: number, size: number, width: number) => {
-    m.font = signFont(800, size)
+    m.font = signFont(800, size, false, 'plain')
     m.textAlign = 'center'
     m.textBaseline = 'middle'
     fillFit(m, text, x, y, width)

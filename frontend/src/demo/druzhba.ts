@@ -71,10 +71,11 @@ export const druzhba: StadiumSpec = {
   numberFromFirstSeat: true,
   stands: [
     { id: 'A', name: 'Сектор А', price: STANDARD },
-    { id: 'VIP', name: 'ВИП Ложа', price: 20 },
+    { id: 'VIP', within: 'A', price: 20 },
     { id: 'V', name: 'Сектор В', price: STANDARD },
     { id: 'C', name: 'Южна Дъга', price: STANDARD, closed: true },
     { id: 'D', name: 'Северна Дъга', price: STANDARD, closed: true },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 10, guests: ['V-6'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -119,8 +120,9 @@ export const druzhba: StadiumSpec = {
   paint: ({ stand, blockId }) => stand === 'VIP' ? SEAT_COLOURS.vip : YELLOW_BLOCKS.includes(blockId)
     ? SEAT_COLOURS.yellow : SEAT_COLOURS.green,
   dressing: {
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
+    signFaces: ['tall', 'plain'],
     sectorCameraBounds: { x: [-87, 89], z: [-46, 44] },
     turf: { x: LAWN.x + LAWN.r, z: LAWN.r, outline: LAWN_EDGE },
     look: {

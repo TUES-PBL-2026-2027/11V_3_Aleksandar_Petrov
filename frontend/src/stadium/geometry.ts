@@ -26,10 +26,10 @@ export const inVomitory = (t: TierProfile, row: number, distance: number, seatWi
  * the stair a row leaves free beside a block edge, in metres from that edge: [near, far]; at an open slot it splits round it.
  * the lowest `cut` rows are open down to the ground there, so the stair stays split
  */
-export const stairAt = (t: TierProfile, row: number, edge: Edge, cut = 0, width = t.aisle ?? AISLE_HALF): [number, number] => {
-  if (!t.portal) return [0, width]
+export const stairAt = (t: TierProfile, row: number, edge: Edge, cut = 0, width?: number): [number, number] => {
+  if (!t.portal) return [0, width ?? t.aisle ?? AISLE_HALF]
   const { half, stair, row: first } = t.portal
-  if (edge === 'end') return [0, stair]
+  if (edge === 'end') return [0, width ?? stair]
   return row >= cut && row < first ? [0, stair / 2] : [half, half + stair]
 }
 /** rows that run on over the roof of an open slot */

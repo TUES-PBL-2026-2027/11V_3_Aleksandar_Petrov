@@ -16,6 +16,12 @@ export const soldOutStands = (stands: Stand[], blocks: Set<string>) =>
   new Set(stands.filter((s) => s.blockIds.every((id) => blocks.has(id))).map((s) => s.id))
 export const standSoldOut = soldOutStands(stadium.stands, soldOut)
 
+/** a sector with a single block opens straight on it */
+export const onlyBlock = (standId: string) => {
+  const { blockIds } = standById.get(standId)!
+  return blockIds.length === 1 ? blockIds[0] : undefined
+}
+
 export const minPrice = (standId: string) =>
   Math.min(...standById.get(standId)!.blockIds.map((id) => blockById.get(id)!.price))
 
@@ -82,10 +88,15 @@ export const useStore = create<State>((set, get) => ({
   trail: null,
   setCartOpen: (cartOpen) => set({ cartOpen, hover: null }),
   goOverview: () => set({ level: 'overview', standId: null, blockId: null, seatId: null, hover: null }),
-  goStand: (id) => !standSoldOut.has(id) && set((s) => ({
-    level: 'stand', standId: id, blockId: null, seatId: null, hover: null,
-    trail: s.trail?.standId === id ? s.trail : { standId: id, blockId: null, seatId: null },
-  })),
+  goStand: (id) => {
+    if (standSoldOut.has(id)) return
+    const only = onlyBlock(id)
+    if (only) return get().goBlock(only)
+    set((s) => ({
+      level: 'stand', standId: id, blockId: null, seatId: null, hover: null,
+      trail: s.trail?.standId === id ? s.trail : { standId: id, blockId: null, seatId: null },
+    }))
+  },
   goBlock: (id) => {
     const { blockId, cart, trail, seatId } = get()
     const block = blockById.get(id)
@@ -124,8 +135,8 @@ export const useStore = create<State>((set, get) => ({
     const { level, standId, trail, goOverview, goStand, goBlock, viewFromSeat } = get()
     if (direction === -1) {
       if (level === 'seat') set({ level: 'block', hover: null })
-      else if (level === 'block' && standId) goStand(standId)
-      else if (level === 'stand') goOverview()
+      else if (level === 'block' && standId && !onlyBlock(standId)) goStand(standId)
+      else goOverview()
     } else if (trail) {
       if (level === 'overview') goStand(trail.standId)
       else if (level === 'stand' && trail.blockId) goBlock(trail.blockId)

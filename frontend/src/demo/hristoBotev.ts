@@ -86,9 +86,11 @@ export const hristoBotev: StadiumSpec = {
   seatWidth: 0.5,
   stands: [
     { id: 'A', name: 'Централна трибуна', price: 15 },
+    { id: 'VIP', within: 'A', price: 50 },
     { id: 'V', name: 'Трибуна Изток', price: 12 },
     { id: 'B', name: 'Трибуна Юг', price: 10 },
     { id: 'G', name: 'Трибуна Север', price: 10 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 10, guests: ['G-7', 'G-8'] },
   ],
   // N (-Z) = West/Central Stand (A), S (+Z) = East Stand (V), E (+X) = North Stand (G), W (-X) = South Stand (B)
   // SE (+X, +Z) = real NE corner = fenced Away Sector (G-7, G-8)
@@ -98,7 +100,7 @@ export const hristoBotev: StadiumSpec = {
         ['A', 1, 1], ['A', 2, 1], ['A', 3, 1, true], ['A', 4, 1, true], ['A', 5, 1, true], ['A', 6, 1], ['A', 7, 1],
       ] },
       { tier: 2, priceFactor: 1.5, vomitories: false, cuts: [
-        ['A', 8, 1], ['A', 1, 1.5, true, 'lodge'], ['A', 2, 2, true, 'lodge'], ['A', 3, 1.5, true, 'lodge'], ['A', 9, 1],
+        ['A', 8, 1], ['VIP', 1, 1.5, true], ['VIP', 2, 2, true], ['VIP', 3, 1.5, true], ['A', 9, 1],
       ] },
     ],
     NE: deck([['G', 1, 0.45], ['G', 2, 0.55]], [1]),
@@ -113,6 +115,8 @@ export const hristoBotev: StadiumSpec = {
   },
   soldOut: ['A-1', 'B-8', 'G-5'],
   dressing: {
+    awayFence: { kind: 'mesh', colour: '#b6bdc5', front: 2.2, sides: [2.4, 2.4] },
+    signFaces: ['tall'],
     boxStand: 'A',
     tunnelSlot: 'N',
     ribbonSlots: [],
@@ -121,18 +125,17 @@ export const hristoBotev: StadiumSpec = {
       { slot: 'S', s: 0.25 }, { slot: 'S', s: 0.75 },
       { slot: 'W', s: 0.5 }, { slot: 'E', s: 0.5 },
     ],
-    awayBlocks: ['G-7', 'G-8'],
     dugoutLength: 8,
   },
-  ticketPrice: (stand, label, base, kind) => {
+  ticketPrice: (stand, label, base) => {
+    if (stand === 'VIP' && label === 2) return 75
     if (stand !== 'A') return base
-    if (kind === 'lodge') return label === 2 ? 75 : 50
     if (label === 4 || label === 8 || label === 9) return 25
     if (label === 3 || label === 5) return 20
     return 15
   },
   paint: ({ slot, blockId, row, along, rand }) => {
-    if (blockId === 'A-lodge-2') return BLACK
+    if (blockId === 'VIP-2') return BLACK
     if (slot === 'S' || slot === 'W') {
       const m = slot === 'S' ? mosaic(EAST_LETTERS, (along + 50) * 16, row) : mosaic(SOUTH_CREST, (along + 23) * 20, row)
       if (m !== null && m !== YELLOW[0]) return m

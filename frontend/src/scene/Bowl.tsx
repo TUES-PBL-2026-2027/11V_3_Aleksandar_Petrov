@@ -209,7 +209,7 @@ function BlockMesh({ block, chairs, concrete }: { block: Block; chairs: Chairs; 
         c.copy(C.available)
         if (seatHover === s.id) c.lerp(C.selected, 0.55)
       }
-      if (hovered) c.lerp(C.accent, 0.5)
+      if (hovered) c.lerp(C.accent, 0.7)
       if (greyed) c.lerp(C.dim, 0.8)
       if (!lift) c.multiplyScalar(pool[i])
       m.setColorAt(i, c)
@@ -255,7 +255,8 @@ function BlockMesh({ block, chairs, concrete }: { block: Block; chairs: Chairs; 
     if (cart?.includes(seat.id)) store().viewFromSeat(seat.id)
     else store().selectSeat(seat.id)
   }
-  const onOut = () => store().hover && store().setHover(null)
+  // the canvas reports the pointer gone after the label it went to has set its own hover, which has no place on screen
+  const onOut = () => (store().hover?.x ?? -1) >= 0 && store().setHover(null)
 
   return (
     <group>
@@ -263,7 +264,7 @@ function BlockMesh({ block, chairs, concrete }: { block: Block; chairs: Chairs; 
         ref={concreteRef}
         geometry={geom}
         material={mat}
-        material-emissive={block.standing && hovered ? '#65253f' : '#000000'}
+        material-emissive={hovered ? '#65253f' : '#000000'}
         castShadow
         receiveShadow
         onPointerMove={onConcreteMove}

@@ -1,5 +1,6 @@
 import { KERB, yantra } from '../demo/yantra'
 import type { Bag, P } from './ivayloYardKit'
+import { clearOfBend } from './paintLines'
 import { EDGE, range, RIM, up } from './yantraMainKit'
 
 const LANE = 1.22
@@ -24,14 +25,15 @@ export function buildTrack(bag: Bag) {
     const r = KERB.r + k * LANE
     line([...bend(1, r), ...bend(-1, r), [KERB.x, KERB.z - r]], k ? 0.06 : 0.16)
   }
-  // the straight before the stand runs on past both bends, eight lanes wide
+  // the straight before the stand runs on past both bends, eight lanes wide, drawn from where it leaves them so the lanes never cross
   const top = KERB.z - KERB.r
   for (let k = 0; k <= 8; k++) {
     const z = top - k * LANE
     if (k > 6) line([[-76, z], [68, z]], 0.06, 0.019)
     else {
-      line([[-76, z], [-KERB.x, z]], 0.06, 0.019)
-      line([[KERB.x, z], [68, z]], 0.06, 0.019)
+      const x = KERB.x + clearOfBend(KERB.r + k * LANE, KERB.r + 6 * LANE)
+      line([[-76, z], [-x, z]], 0.06, 0.019)
+      if (x < 68) line([[x, z], [68, z]], 0.06, 0.019)
     }
   }
   for (const x of [-76, -70, 30, 68]) line([[x, top], [x, top - 8 * LANE]], 0.1, 0.022)

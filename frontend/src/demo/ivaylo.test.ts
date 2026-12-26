@@ -25,7 +25,7 @@ describe('„Ивайло“', () => {
   })
 
   it('writes ЕТЪР 19 24 ЕТЪР and the battlements in white seats', () => {
-    expect(['A-6', 'A-7', 'C-1', 'C-7', 'A-8'].map((id) => drawn(id).join('\n')).join('\n\n')).toMatchInlineSnapshot(`
+    expect(['A-6', 'A-7', 'A-8', 'A-9', 'A-10'].map((id) => drawn(id).join('\n')).join('\n\n')).toMatchInlineSnapshot(`
       "#........................................#
       #........................................#
       #...######..########..####......#####....#
@@ -95,7 +95,4 @@ describe('„Ивайло“', () => {
     `)
   })
 
-  it('has no away sector', () => {
-    expect(ivaylo.dressing?.awayBlocks).toEqual([])
-  })
 })

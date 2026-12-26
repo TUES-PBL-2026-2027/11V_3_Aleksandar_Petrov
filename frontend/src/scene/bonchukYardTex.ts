@@ -24,7 +24,7 @@ const SIGNS = {
   stripYear: [7, 0.88, BLUE, WHITE, '1915', ''],
   stripCrest: [7, 0.88, BLUE, WHITE, '', 'mid'],
   foot: [0.94, 0.88, BLUE, WHITE, '', 'mid'],
-  fans: [12.4, 0.92, RED, WHITE, 'ОТ СОФИЯ ДО СОЛУН – САМО МАРЕК', ''],
+  fans: [12.4, 0.92, RED, WHITE, 'ОТ СОФИЯ ДО СОЛУН – САМО "МАРЕК"', 'ends'],
   flagBlue: [2, 1.45, BLUE, WHITE, '', 'mid'],
   flagRed: [2, 1.45, RED, WHITE, '', 'mid'],
   wallClub: [8.4, 1.8, NAVY, WHITE, 'ФК МАРЕК', ''],
@@ -36,6 +36,14 @@ const SIGNS = {
   gate: [1.4, 0.8, WHITE, RED, 'МАРЕК', ''],
 } as const
 export type Sign = keyof typeof SIGNS
+
+type Look = [face: 'wide' | 'plain' | 'condensed' | 'serif', weight: number, italic?: boolean]
+/** each board's letters as on the photos: the long navy strips are set in a serif, the town's banner in a heavy slanted face */
+const LOOKS: Partial<Record<keyof typeof SIGNS, Look>> = {
+  boardClub: ['plain', 800], boardTown: ['plain', 800], boardYear: ['plain', 800], boardCity: ['plain', 800],
+  stripClub: ['serif', 700], stripYear: ['serif', 700], clothClub: ['serif', 700],
+  fans: ['condensed', 700], gate: ['condensed', 800], clothTown: ['wide', 900, true],
+}
 
 /** cells of the same proportions as their boards, in shelves */
 const CELLS = (() => {
@@ -71,12 +79,14 @@ export function signAtlas(crest: HTMLImageElement | null) {
         badge(x + h * 0.825, h * 0.86)
       }
       if (mark === 'mid') badge(x + w / 2, h * 0.86)
+      if (mark === 'ends') for (const cx of [x + h * 0.6, x + w - h * 0.6]) badge(cx, h * 0.86)
       if (text) {
         const shift = mark === 'left' ? h * 0.7 : 0
         // strips are trimmed to the length of their place, so their words keep well inside
-        const room = key.startsWith('strip') ? 0.66 : key === 'clothClub' ? 0.72 : 0.9
+        const room = key.startsWith('strip') ? 0.66 : key === 'clothClub' ? 0.72 : mark === 'ends' ? 0.82 : 0.9
         g.fillStyle = fg
-        g.font = signFont(800, h * (key.startsWith('cloth') ? 0.5 : 0.62))
+        const [face, weight, italic] = LOOKS[key] ?? ['wide', 800]
+        g.font = signFont(weight, h * (key.startsWith('cloth') ? 0.5 : 0.62), italic, face)
         fillFit(g, text, x + w / 2 + shift, y + h * 0.54, w * room)
       }
     }

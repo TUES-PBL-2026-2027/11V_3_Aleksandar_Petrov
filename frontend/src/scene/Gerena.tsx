@@ -12,7 +12,7 @@ import { glassTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
 import { crest, words } from './gerenaTextures'
 import { type Terrace, endCaps } from './extrude'
-import { CornerStand, NorthEnd } from './GerenaEnd'
+import { NorthEnd } from './GerenaEnd'
 import { Site } from './GerenaGrounds'
 import { GerenaKiosk } from './GerenaKiosk'
 import { Parkland } from './GerenaParkland'
@@ -118,7 +118,6 @@ export function Gerena() {
     <Grounds />
     <Site />
     <NorthEnd />
-    <CornerStand />
     <CentreBuilding />
     <AmbulanceBay />
     <PlayerBanners />

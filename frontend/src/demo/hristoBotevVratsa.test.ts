@@ -72,7 +72,4 @@ describe('„Христо Ботев“, Враца', () => {
     for (const id of ['G-1', 'G-2']) expect(drawn(id).join('')).toContain('#')
   })
 
-  it('has no away sector', () => {
-    expect(hristoBotevVratsa.dressing?.awayBlocks).toEqual([])
-  })
 })

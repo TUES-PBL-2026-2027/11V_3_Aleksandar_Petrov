@@ -36,8 +36,7 @@ describe('„Бистрица“', () => {
     expect(inRow('VIP-4', VIP.raised)).toHaveLength(VIP.seats)
   })
 
-  it('has no away sector', () => {
-    expect(bistritsa.dressing?.awayBlocks).toEqual([])
-    expect(stadium.stands.map((s) => s.name)).toEqual(['Сектор А', 'ВИП', 'Сектор Г', 'Сектор В'])
+  it('names its sectors', () => {
+    expect(stadium.stands.map((s) => s.name)).toEqual(['Сектор А', 'Сектор Г', 'Сектор Гости'])
   })
 })

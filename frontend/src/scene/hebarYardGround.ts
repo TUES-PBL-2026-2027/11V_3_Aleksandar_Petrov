@@ -8,22 +8,6 @@ import { sign, type Sign } from './hebarYardTex'
 const SITE = { west: -120, east: 113, north: -85, south: 75 }
 const rect = (x0: number, z0: number, x1: number, z1: number): P[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]
 
-/** the site, flat, with the lawn left open, falling to the plain round it */
-function site(bag: Bag) {
-  const { west: w, east: e, north: n, south: s } = SITE
-  bag.flat('land|#6b6045', rect(w, n, e, s), -0.03, rect(-LAWN.x, -LAWN.z, LAWN.x, LAWN.z))
-  const corners: P[] = [[w, n], [e, n], [e, s], [w, s]]
-  const out: P[] = [[w - 20, n - 20], [e + 20, n - 20], [e + 20, s + 20], [w - 20, s + 20]]
-  corners.forEach((c, i) => {
-    const j = (i + 1) % 4
-    bag.quad('land|#6b6045', up(c, -0.03), up(corners[j], -0.03), up(out[j], -0.62), up(out[i], -0.62))
-  })
-  // patches of olive grass on the dry earth
-  for (const [x, z, r] of [[-104, 46, 9], [-99, -52, 11], [94, 52, 10], [88, -68, 8], [-40, 74, 6], [20, 72, 5], [-112, 6, 5], [52, -76, 7]]) {
-    bag.flat('land|#68603e', range(0, 6.28, 0.3).slice(1).map((a): P => [x + r * (1 + 0.3 * Math.sin(a * 3)) * Math.cos(a), z + 0.45 * r * Math.sin(a)]), -0.018)
-  }
-}
-
 /** the flat arc of the artificial turf behind a goal */
 const dee = (side: number, far: number): P[] => range(-36, 36, 2).map((z) => [side * (LAWN.x + (far - LAWN.x) * (1 - Math.abs(z / 36) ** 2.4) ** 0.56), z])
 
@@ -117,7 +101,6 @@ function enclosure(bag: Bag) {
 }
 
 export function buildGround(bag: Bag) {
-  site(bag)
   field(bag)
   boards(bag)
   paving(bag)

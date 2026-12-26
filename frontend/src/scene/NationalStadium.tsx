@@ -132,20 +132,20 @@ function buildShell() {
   }
   const title = paint(4508, 96, (g) => {
     g.fillStyle = '#36352e'
-    g.font = '600 52px Georgia, serif'
+    g.font = signFont(700, 52, false, 'serif')
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    fillSpread(g, 'НАЦИОНАЛЕН СТАДИОН ВАСИЛ ЛЕВСКИ', 2254, 50, 3700)
+    fillSpread(g, 'НАЦИОНАЛЕН СТАДИОН „ВАСИЛ ЛЕВСКИ“', 2254, 50, 3700)
   })
 
   const board = paint(2200, 70, (g) => {
     g.fillStyle = '#e8c73c'
     g.fillRect(0, 0, 2200, 70)
     g.fillStyle = '#1d2a33'
-    g.font = signFont(800, 50)
+    g.font = signFont(700, 54, false, 'serif')
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    fillSpread(g, 'ПФК СЕПТЕМВРИ СОФИЯ', 1100, 38, 1700)
+    fillSpread(g, 'ПФК СЕПТЕМВРИ СОФИЯ', 1100, 38, 1500)
   })
 
   return { wall, deck, canopy, piers, stone, pale, floor, glass, lit, frames, rail, openings, lights, trim, ribs, title, board, fences: sectorFences(), band: topBand(), bandBack: topBand(0.06) }
@@ -190,7 +190,7 @@ function Shell() {
       </mesh>
       <mesh position={[0, 22.2, 89.56]} raycast={noRaycast}><planeGeometry args={[40, 1.27]} /><meshStandardMaterial color="#8e938f" roughness={0.8} /></mesh>
       <Members matrices={g.lights}><meshBasicMaterial color="#cbd2c8" /></Members>
-      <mesh position={[-1, 5.16, -95.49]} rotation-y={Math.PI} raycast={noRaycast}>
+      <mesh position={[-1, 5.16, -95.7]} rotation-y={Math.PI} raycast={noRaycast}>
         <planeGeometry args={[62, 1.32]} />
         <meshBasicMaterial map={g.title} transparent depthWrite={false} />
       </mesh>

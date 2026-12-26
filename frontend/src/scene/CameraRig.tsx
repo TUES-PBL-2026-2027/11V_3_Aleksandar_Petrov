@@ -15,8 +15,8 @@ const LOOK_SPEED = 0.12
 const OVERVIEW_LOOK_SPEED = 0.3
 const ROOF_EDGE = 0.9
 
-const frameBlocks = (ids: string[], elev: number, aspect: number, fov?: number, width?: number) =>
-  frame(ids.map((id) => blockById.get(id)!), elev, aspect, fov, width)
+const frameBlocks = (ids: string[], elev: number, aspect: number, fov?: number, width?: number, yaw?: number) =>
+  frame(ids.map((id) => blockById.get(id)!), elev, aspect, fov, width, yaw)
 
 /** the steepest look down at a block that still shows its top row below the front edge of the roof */
 function underRoof(blockId: string) {
@@ -63,7 +63,8 @@ function shotFor(level: string, standId: string | null, blockId: string | null, 
       const look = new Vector3(0, 0, 0).sub(eye).normalize().multiplyScalar(0.1)
       return { pos: eye, target: eye.clone().add(look) }
     }
-    return frameBlocks([blockId], Math.min(elev, underRoof(blockId)), aspect)
+    const view = stadium.dressing?.views?.[blockId]
+    return frameBlocks([blockId], view?.tilt ? MathUtils.degToRad(view.tilt) : Math.min(elev, underRoof(blockId)), aspect, undefined, undefined, view?.yaw)
   }
   // portrait screens look down the pitch so the long side fills the height
   const base = aspect < 1 ? OVERVIEW_TALL : OVERVIEW_WIDE
@@ -76,6 +77,7 @@ const SECTOR_MS = 1150
 const MAP_MS = 850
 // a hitch (shader compile, geometry upload) pauses the fly instead of skipping part of it
 const MAX_STEP_MS = 60
+export const SEAT_NEAR = 0.3
 
 /** once the camera has left seat view, the match on the pitch can go */
 function settle(c: CameraControlsImpl, level: string) {
@@ -91,6 +93,7 @@ type Tween = {
   y1: number
   pi1: number
   path: 'orbit' | 'straight' | 'portrait'
+  fromSeat: boolean
   finish: () => void
   ms: number
   duration: number
@@ -168,7 +171,7 @@ export function CameraRig() {
     const [y1, pi1] = yawPitch(shot.target.clone().sub(shot.pos))
     // an orbit between sectors would swing through the corner stands
     tween.current = {
-      start: { ...start, fov: camera.fov }, y0, pi0, y1: y0 + wrapAngle(y1 - y0), pi1, shot, ms: 0, finish,
+      start: { ...start, fov: camera.fov }, y0, pi0, y1: y0 + wrapAngle(y1 - y0), pi1, shot, ms: 0, fromSeat: from.level === 'seat', finish,
       duration: turning ? SEAT_MS : crossing || intro ? SECTOR_MS : MAP_MS,
       path: turning ? 'straight' : !crossing ? 'orbit' : aspect < 1 ? 'portrait' : 'straight',
     }
@@ -178,6 +181,12 @@ export function CameraRig() {
     const c = ref.current
     if (!c) return
     const tw = tween.current
+    // depth gets finer with the near plane further out, which keeps layers a few cm apart from flickering when seen from above
+    const near = seatView || tw?.fromSeat ? SEAT_NEAR : MathUtils.clamp(c.distance * 0.04, SEAT_NEAR, 6)
+    if (Math.abs(camera.near - near) > near * 0.05) {
+      camera.near = near
+      camera.updateProjectionMatrix()
+    }
     if (tw) {
       tw.ms += Math.min(dt * 1000, MAX_STEP_MS)
       const k = Math.min(1, tw.ms / tw.duration)

@@ -57,8 +57,8 @@ export function panelTexture(crest: HTMLImageElement | null) {
   return paint(W, H, (g) => {
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    const text = (words: string, x: number, y: number, cap: number, colour: string, room: number) => {
-      g.font = signFont(800, cap / SIGN_CAP)
+    const text = (words: string, x: number, y: number, cap: number, colour: string, room: number, face: 'condensed' | 'serif' = 'condensed', weight = 800) => {
+      g.font = signFont(weight, cap / SIGN_CAP, false, face)
       g.fillStyle = colour
       fillFit(g, words, x, y, room)
     }
@@ -94,7 +94,7 @@ export function panelTexture(crest: HTMLImageElement | null) {
         stripe(at - 70, 140, h)
         image(at, h / 2, h * 0.84)
         const mid = tunnel ? (w - 220) / 2 : (w + 220) / 2
-        text('ОБЩИНА ДУПНИЦА', mid, h * 0.4, 46, WHITE, w - 280)
+        text('ОБЩИНА ДУПНИЦА', mid, h * 0.4, 46, WHITE, w - 280, 'serif', 700)
         for (let i = 0; i < 7; i++) image(mid - 210 + i * 70, h * 0.77, 50)
       })
     }
@@ -122,7 +122,7 @@ export function panelTexture(crest: HTMLImageElement | null) {
         text('1915', i * cell + h + (cell - h) / 2, h * 0.73, 22, red ? WHITE : BLUE, cell - h - 8)
       }
     })
-    board('kasa', null, (w, h) => text('КАСА', w / 2, h / 2, 62, WHITE, w * 0.96))
+    board('kasa', null, (w, h) => text('КАСА', w / 2, h / 2, 62, WHITE, w * 0.96, 'condensed', 700))
     board('vip1', RED, (w, h) => text('ВИП 1', w / 2, h / 2, 28, WHITE, w * 0.86))
     board('vip2', RED, (w, h) => text('ВИП 2', w / 2, h / 2, 28, WHITE, w * 0.86))
     board('crest', null, (w, h) => image(w / 2, h / 2, Math.min(h * 0.98, crest ? w * 0.98 * crest.height / crest.width : h)))

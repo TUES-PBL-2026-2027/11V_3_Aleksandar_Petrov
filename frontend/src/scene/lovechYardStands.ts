@@ -25,7 +25,7 @@ function closing(bag: Bag) {
     if (!shared) sideWall(bag, e.block.profile, e.block.slot, e.s, CONCRETE, 0.12)
   }
   for (const x of blocks) {
-    if (x.profile === GALLERY || x.standId === 'L') continue
+    if (x.profile === GALLERY || x.vip) continue
     const t = x.profile
     const back = blockLine(x, tierBack(t) + 0.03)
     bag.wall(BACK, back, -0.05, tierTop(t) + (t === SIDE ? 1 : 0.05))

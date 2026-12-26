@@ -1,6 +1,17 @@
 import { paint } from './canvasTextures'
 import { fillFit, signFont } from './signFont'
 
+/** „ПЛОВДИВ“ traced from the gold letters over the entrance, 550 wide with capitals 58 tall */
+const V = (x: number) => `M${x} 0H${x + 46}C${x + 60} 0 ${x + 66} 6 ${x + 66} 15C${x + 66} 22 ${x + 62} 26 ${x + 56} 28C${x + 65} 30 ${x + 70} 35 ${x + 70} 42C${x + 70} 52 ${x + 62} 58 ${x + 48} 58H${x}L${x + 3} 46V12Z`
+  + `M${x + 23} 11H${x + 39}C${x + 48} 11 ${x + 48} 23 ${x + 39} 23H${x + 23}ZM${x + 23} 34H${x + 41}C${x + 51} 34 ${x + 51} 47 ${x + 41} 47H${x + 23}Z`
+const PLOVDIV = 'M0 0H65L62 12V46L65 58H43L45 46V12H20V46L22 58H0L3 46V12Z'
+  + 'M104 0H123L142 58H120L111 20L101 58H86L91 46Z'
+  + 'M185 -1C205 -1 218 12 218 29S205 59 185 59S152 46 152 29S165 -1 185 -1ZM185 11C176 11 173 19 173 29S176 47 185 47S196 39 196 29S194 11 185 11Z'
+  + V(232)
+  + 'M340 0H362L385 47L388 68H374L371 58H329L326 68H312L314 47C326 36 334 18 340 0ZM349 14L338 47H362Z'
+  + 'M405 0H427L425 12V34L441 0H463L460 12V46L463 58H441L443 46V23L427 58H405L408 46V12Z'
+  + V(480)
+
 /** the two banners in metres: the name white on black, the year black on white */
 export const BANNER = { name: 6, year: 2.4, high: 0.95 }
 export function bannerTexture() {
@@ -10,7 +21,7 @@ export function bannerTexture() {
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     // letters 0.55 m high; the long name is squeezed to its panel
-    g.font = signFont(800, Math.round(0.55 * px / 0.72))
+    g.font = signFont(700, Math.round(0.55 * px / 0.72), false, 'plain')
     for (const [text, x, w, back, ink] of [['ЛОКОМОТИВ ПЛОВДИВ', 0, split, '#101215', '#eef0ef'], ['1926', split, g.canvas.width - split, '#e9ebea', '#101215']] as const) {
       g.fillStyle = back
       g.fillRect(x, 0, w, 128)
@@ -74,10 +85,9 @@ export function shieldTexture(logo: HTMLImageElement) {
     g.fill()
     g.stroke()
     g.fillStyle = '#a8842c'
-    g.textAlign = 'center'
-    g.textBaseline = 'middle'
-    g.font = '800 68px Georgia, serif'
-    fillFit(g, 'ПЛОВДИВ', w / 2, 98, 340)
+    g.translate(w / 2 - 165, 77)
+    g.scale(0.6, 0.6)
+    g.fill(new Path2D(PLOVDIV), 'evenodd')
   })
 }
 

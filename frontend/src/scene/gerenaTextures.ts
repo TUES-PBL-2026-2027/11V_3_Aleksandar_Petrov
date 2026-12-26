@@ -1,5 +1,5 @@
 import { paint } from './canvasTextures'
-import { fillFit, signFont } from './signFont'
+import { fillFit, type Lettering, signFont } from './signFont'
 
 /** the whole crest inside a box of the given size centred on x, y */
 export function crest(g: CanvasRenderingContext2D, logo: HTMLImageElement, x: number, y: number, size: number) {
@@ -53,8 +53,8 @@ export function hoardingTexture(logo: HTMLImageElement | null, tile: number, hei
 }
 
 /** a centred line with its middle at x, y; `size` is the font size in pixels */
-export function words(g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, room: number, color: string) {
-  g.font = signFont(800, size)
+export function words(g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, room: number, color: string, { weight = 800, italic = false, face = 'plain' }: Omit<Lettering, 'text'> = {}) {
+  g.font = signFont(weight, size, italic, face)
   g.textAlign = 'center'
   g.textBaseline = 'middle'
   g.fillStyle = color

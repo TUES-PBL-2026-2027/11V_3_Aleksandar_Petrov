@@ -20,7 +20,7 @@ export function tunnelSign() {
     g.fillStyle = '#16171a'
     g.fillRect(0, 0, 1024, 130)
     g.fillStyle = '#f2f3f3'
-    g.font = signFont(800, 70)
+    g.font = signFont(700, 70, false, 'plain')
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     fillFit(g, 'ЛОКОМОТИВ 1926', 512, 68, 980)

@@ -24,23 +24,11 @@ function band(bag: Bag, key: string, from: number, to: number, y: number) {
 }
 
 function field(bag: Bag) {
-  const { west: w, east: e, north: n, south: s } = SITE
-  bag.flat('land|#776a46', rect(w, n, e, s), -0.04, oval(LAWN.track))
-  const corners: P[] = [[w, n], [e, n], [e, s], [w, s]]
-  const out: P[] = [[w - 20, n - 20], [e + 20, n - 20], [e + 20, s + 20], [w - 20, s + 20]]
-  corners.forEach((c, i) => {
-    const j = (i + 1) % 4
-    bag.quad('land|#776a46', up(c, -0.04), up(corners[j], -0.04), up(out[j], -0.62), up(out[i], -0.62))
-  })
   band(bag, 'track|#b0392f', 0, LAWN.track, -0.02)
   // six lanes and a pale kerb each side
   for (let i = 0; i <= 6; i++) band(bag, 'mark|#dcd8d0', (LAWN.track - 0.07) * (i / 6), (LAWN.track - 0.07) * (i / 6) + 0.07, -0.014)
   band(bag, 'mark|#c4bfb1', -0.16, 0, -0.012)
   band(bag, 'mark|#c4bfb1', LAWN.track, LAWN.track + 0.16, -0.012)
-  // olive grass on the dry earth
-  for (const [x, z, r] of [[-77, 28, 4], [-78, -30, 5], [78, 30, 5], [80, -28, 4], [-30, -46, 3], [52, -46, 3], [-108, 48, 9], [-101, -55, 11], [100, 55, 10], [88, -74, 8], [-40, 74, 6], [20, 75, 5], [-118, 14, 5], [60, -84, 6]]) {
-    bag.flat('land|#66643a', range(0, 6.28, 0.3).slice(1).map((a): P => [x + r * (1 + 0.3 * Math.sin(a * 3)) * Math.cos(a), z + 0.5 * r * Math.sin(a)]), -0.03)
-  }
   // the asphalt along the wall of the main side
   bag.flat('mark|#5f6163', rect(-46, WALL.main + 0.02, 46, WALL.main + 1.5), -0.022)
 }

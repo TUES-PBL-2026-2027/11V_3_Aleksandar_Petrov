@@ -121,7 +121,7 @@ export const minyor: StadiumSpec = {
   dressing: {
     sectorCameraBounds: { x: [-84, 84], z: [-51, 46] },
     // the arched shelters, the fences and the banners are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [], signFaces: ['plain'],
     boardsEnds: 4.5, boardsEndsHalf: 9, boardless: ['N', 'S'],
     turf: { x: -TRACK.inner.west, z: -TRACK.inner.north, outline: oval(TRACK.inner) },
     look: {

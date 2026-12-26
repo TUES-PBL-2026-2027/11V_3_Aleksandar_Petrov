@@ -13,7 +13,7 @@ import { Members } from './Members'
 import { Surroundings } from './Surroundings'
 import { useCrest } from './useCrest'
 import { LampBank } from './Floodlights'
-import { fillSpread, signFont } from './signFont'
+import { signFont } from './signFont'
 
 const { shape } = stadium
 
@@ -71,19 +71,22 @@ function silverLouverTexture() {
   return t
 }
 
-/** golden-yellow frieze lettering on the central stand skybox building */
+/** golden-yellow frieze lettering on the central stand skybox building, a word apart as on the facade */
 function mottoTexture() {
-  const t = paint(8192, 104, (g) => {
+  const t = paint(4096, 102, (g) => {
     const { width: w, height: h } = g.canvas
     g.clearRect(0, 0, w, h)
-    g.font = signFont(800, 68)
+    g.font = signFont(700, 92, false, 'tall')
+    g.letterSpacing = '11px'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    const text = 'КРАСОТА   ВЯРА   БОРБА'
-    g.fillStyle = 'rgba(24, 18, 8, 0.55)'
-    fillSpread(g, text, w / 2 + 3, h / 2 + 4, w * 0.6)
-    g.fillStyle = '#e6b31e'
-    fillSpread(g, text, w / 2, h / 2 + 1, w * 0.6)
+    g.lineWidth = 8
+    g.strokeStyle = '#241a0c'
+    g.fillStyle = '#e8991c'
+    for (const [text, at] of [['КРАСОТА', 0.2], ['ВЯРА', 0.5], ['БОРБА', 0.8]] as const) {
+      g.strokeText(text, w * at, h / 2 + 2)
+      g.fillText(text, w * at, h / 2 + 2)
+    }
   })
   t.wrapS = ClampToEdgeWrapping
   t.wrapT = ClampToEdgeWrapping
@@ -142,9 +145,9 @@ function Skybox({ data }: { data: ReturnType<typeof buildCentralSkybox> }) {
       <mesh geometry={data.railing} raycast={noRaycast}>
         <meshStandardMaterial color="#a9d2dc" roughness={0.08} metalness={0.2} transparent opacity={0.22} depthWrite={false} side={2} />
       </mesh>
-      <mesh position={[0, 15.85, data.mottoZ]} raycast={noRaycast}>
-        <planeGeometry args={[68, 0.86]} />
-        <meshStandardMaterial map={mottoTex} transparent alphaTest={0.05} emissive="#e6b31e" emissiveMap={mottoTex} emissiveIntensity={0.28} roughness={0.45} metalness={0.2} />
+      <mesh position={[0, 19.62, data.mottoZ]} raycast={noRaycast}>
+        <planeGeometry args={[40, 1]} />
+        <meshStandardMaterial map={mottoTex} transparent alphaTest={0.05} emissive="#e8991c" emissiveMap={mottoTex} emissiveIntensity={0.14} roughness={0.45} metalness={0.2} />
       </mesh>
     </>
   )

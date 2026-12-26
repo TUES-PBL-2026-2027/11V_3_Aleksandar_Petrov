@@ -65,7 +65,4 @@ describe('„Христо Ботев“, Габрово', () => {
     `)
   })
 
-  it('has no away sector', () => {
-    expect(yantra.dressing?.awayBlocks).toEqual([])
-  })
 })

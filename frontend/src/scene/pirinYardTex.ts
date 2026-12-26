@@ -52,8 +52,8 @@ export function signAtlas(crest: HTMLImageElement | null) {
       draw(w, h)
       g.restore()
     }
-    const word = (text: string, x: number, y: number, px: number, color: string, room: number) => {
-      g.font = signFont(800, px)
+    const word = (text: string, x: number, y: number, px: number, color: string, room: number, face: 'wide' | 'plain' = 'wide', weight = 800) => {
+      g.font = signFont(weight, px, false, face)
       g.fillStyle = color
       fillFit(g, text, x, y, room)
     }
@@ -68,7 +68,7 @@ export function signAtlas(crest: HTMLImageElement | null) {
     cell('club', null, (w, h) => word('ФК ПИРИН', w / 2, h * 0.54, h * 1.1, GREEN, w * 0.98))
     cell('canopy', WHITE, (w, h) => {
       g.textBaseline = 'alphabetic'
-      word('СТАДИОН', w * 0.14, h * 0.78, h * 0.44, GREEN, w * 0.24)
+      word('СТАДИОН', w * 0.14, h * 0.78, h * 0.44, GREEN, w * 0.24, 'wide', 600)
       word('„ХРИСТО БОТЕВ“', w * 0.63, h * 0.78, h * 0.72, GREEN, w * 0.7)
       g.textBaseline = 'middle'
     })
@@ -78,8 +78,8 @@ export function signAtlas(crest: HTMLImageElement | null) {
     })
     cell('crest', null, (w, h) => badge(w / 2, h / 2, h))
     cell('pane', WHITE, (w, h) => badge(w / 2, h / 2, h * 0.9))
-    cell('home', '#0f5a3c', (w, h) => word('ДОМАКИНИ', w / 2, h * 0.54, h * 0.8, WHITE, w * 0.9))
-    cell('away', '#0f5a3c', (w, h) => word('ГОСТИ', w / 2, h * 0.54, h * 0.8, WHITE, w * 0.9))
+    cell('home', '#0f5a3c', (w, h) => word('ДОМАКИНИ', w / 2, h * 0.54, h * 0.8, WHITE, w * 0.9, 'plain'))
+    cell('away', '#0f5a3c', (w, h) => word('ГОСТИ', w / 2, h * 0.54, h * 0.8, WHITE, w * 0.9, 'plain'))
     cell('bg', null, (w, h) => ['#e8e8e4', '#1f8a52', '#c8322e'].forEach((c, i) => {
       g.fillStyle = c
       g.fillRect(0, i * h / 3, w, h / 3 + 1)
@@ -92,10 +92,15 @@ export function signAtlas(crest: HTMLImageElement | null) {
         g.fill()
       }
     })
-    const low: [Sign, string, string, string][] = [['low0', WHITE, GREEN, 'ФК ПИРИН'], ['low1', GREEN, WHITE, 'ОРЛИТЕ'], ['low2', NAVY, WHITE, '1922']]
-    for (const [key, bg, fg, text] of low) cell(key, bg, (w, h) => word(text, w / 2, h * 0.54, h * 0.6, fg, w * 0.86))
+    const low: [Sign, string, string, string][] = [['low0', GREEN, WHITE, 'ФК ПИРИН'], ['low1', WHITE, GREEN, 'ОРЛИТЕ'], ['low2', NAVY, WHITE, '1922']]
+    for (const [key, bg, fg, text] of low) cell(key, bg, (w, h) => {
+      // the real „ФК ПИРИН“ board carries the crest at its right end
+      const mark = key === 'low0'
+      word(text, mark ? w * 0.42 : w / 2, h * 0.54, h * 0.6, fg, w * (mark ? 0.72 : 0.86), 'plain')
+      if (mark) badge(w * 0.89, h / 2, h * 0.9)
+    })
     const high: [Sign, string, string, string][] = [['high0', GREEN, WHITE, 'ПИРИН'], ['high1', WHITE, GREEN, 'ФК ПИРИН'], ['high2', NAVY, YELLOW, 'БЛАГОЕВГРАД'], ['high3', WHITE, '#c8202e', '1922'], ['high4', '#14181a', WHITE, 'ОРЛИТЕ']]
-    for (const [key, bg, fg, text] of high) cell(key, bg, (w, h) => word(text, w / 2, h * 0.54, h * 0.44, fg, w * 0.88))
+    for (const [key, bg, fg, text] of high) cell(key, bg, (w, h) => word(text, w / 2, h * 0.54, h * 0.44, fg, w * 0.88, 'plain'))
     cell('high5', WHITE, (w, h) => badge(w / 2, h / 2, h * 0.92))
   })
 }

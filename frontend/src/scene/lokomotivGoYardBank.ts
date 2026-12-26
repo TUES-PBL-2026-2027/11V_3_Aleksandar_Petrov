@@ -103,7 +103,7 @@ function outside(bag: Bag, site: P[]) {
     const b = site[j]
     const [ya, yb] = [streetY(a), streetY(b)]
     bag.quad('mark|#66686a', up(foot[i], ya + 0.02), up(foot[j], yb + 0.02), up(street[j], yb), up(street[i], ya))
-    bag.quad('land|#4a5434', up(street[i], ya), up(street[j], yb), up(far[j], -0.62), up(far[i], -0.62))
+    bag.quad('land|#66713c', up(street[i], ya), up(street[j], yb), up(far[j], -0.62), up(far[i], -0.62))
     const mid: P = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
     // no wall behind the street house, and a gap for the road of the +x gate
     if ((Math.abs(mid[0]) < 19 && mid[1] < -80) || (mid[0] > 100 && Math.abs(mid[1]) < 6)) return

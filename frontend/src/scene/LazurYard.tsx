@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { Color, DoubleSide, Float32BufferAttribute } from 'three'
 import { noRaycast } from './band'
 import { useGrain } from './grain'
+import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import { buildCurves } from './lazurYardCurves'
 import { buildGround } from './lazurYardGround'
@@ -57,9 +58,7 @@ export function LazurYard() {
         <meshLambertMaterial color={color} {...grain(kind)} side={DoubleSide} polygonOffset polygonOffsetFactor={-1 - i} polygonOffsetUnits={-2 - 4 * i} />
       </Solid>
     ))}
-    <Solid pieces={painted}>
-      <meshLambertMaterial vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-8} polygonOffsetUnits={-30} />
-    </Solid>
+    <GroundPaint pieces={painted} lift={8} />
     <Solid pieces={flat}>
       <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.12} roughness={0.9} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>

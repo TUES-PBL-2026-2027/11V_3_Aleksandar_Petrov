@@ -37,7 +37,7 @@ function front(bag: Bag) {
 /** two dark planks on small concrete feet on every step of the standing sectors */
 function benches(bag: Bag) {
   const rand = rng(1932)
-  for (const b of terraces().filter((t) => t.standId === 'G')) {
+  for (const b of terraces().filter((t) => t.id.startsWith('G-'))) {
     const t = b.profile
     const inset = 0.85 / slotLength(stadium.shape, b.slot, t.d0)
     for (let r = 0; r < t.rows; r++) {

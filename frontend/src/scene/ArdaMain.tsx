@@ -42,7 +42,7 @@ function build() {
   const vipCrests: Matrix4[] = []
   const o = new Object3D()
   for (const block of stadium.blocks) {
-    if (block.standId !== 'VIP') continue
+    if (!block.id.startsWith('VIP-')) continue
     for (const s of block.seats) {
       o.position.set(s.x, s.y + 0.96, s.z - 0.24)
       o.rotation.set(0, s.rotY, 0)

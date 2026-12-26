@@ -7,6 +7,7 @@ import { buildOuter } from './dunavYardOuter'
 import { barTexture, boardTexture, meshTexture } from './dunavYardTex'
 import { buildTrack } from './dunavYardTrack'
 import { useGrain } from './grain'
+import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import { clubBag } from './minyorClubKit'
 import { useSurface } from './surfaces'
@@ -127,9 +128,7 @@ export function DunavYard() {
     <Solid pieces={pieces.infieldGrass}>
       <meshLambertMaterial color="#63933a" {...grain('grass')} side={DoubleSide} polygonOffset polygonOffsetFactor={-4} polygonOffsetUnits={-12} />
     </Solid>
-    <Solid pieces={painted}>
-      <meshLambertMaterial vertexColors side={DoubleSide} polygonOffset polygonOffsetFactor={-6} polygonOffsetUnits={-24} />
-    </Solid>
+    <GroundPaint pieces={painted} lift={6} />
     <Solid pieces={pieces.concrete}>
       <meshStandardMaterial {...concrete.maps} color="#cfc7b7" emissive="#cfc7b7" emissiveIntensity={0.14} roughness={0.96} side={DoubleSide} />
     </Solid>

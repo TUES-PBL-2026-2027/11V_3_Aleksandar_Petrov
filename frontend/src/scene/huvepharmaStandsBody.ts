@@ -151,7 +151,7 @@ function fence(k: Kit, p: Parts, half: number) {
 function signs(k: Kit, p: Parts, { id, slot, half }: Stand) {
   const length = slotLength(stadium.shape, slot, 0)
   const columns = axes(half)
-  for (const block of stadium.blocks.filter((b) => b.slot === slot && b.standId === id)) {
+  for (const block of stadium.blocks.filter((b) => b.slot === slot && b.id.startsWith(`${id}-`))) {
     const mid = ((block.s0 + block.s1) / 2 - 0.5) * length
     const along = columns.reduce((best, x) => (Math.abs(x - mid) < Math.abs(best - mid) ? x : best))
     const label = Number(block.label) - 1

@@ -59,7 +59,8 @@ export interface Block {
   standing?: boolean
   id: string
   label: string
-  kind?: 'lodge'
+  /** a vip box: called ВИП, with its own price */
+  vip: boolean
   standId: string
   tier: number
   /** the terrace this block is built on: a tier, or a row range of one when a stand skips rows */
@@ -88,6 +89,8 @@ export interface Stand {
   name: string
   /** not in use in real life: nothing on sale, labelled as closed */
   closed?: boolean
+  /** the visitors' sector */
+  guests?: boolean
   blockIds: string[]
 }
 
@@ -129,6 +132,9 @@ export interface KitColours {
   socks: string
 }
 
+/** the typefaces of `scene/signFont.ts` */
+export type SignFace = 'wide' | 'plain' | 'condensed' | 'tall' | 'round' | 'soft' | 'slab' | 'serif' | 'block'
+
 export interface Club {
   name: string
   /** 1 is Първа лига, 2 is Втора лига */
@@ -139,11 +145,31 @@ export interface Club {
   kits: KitColours[]
 }
 
+/** what keeps the visitors apart, heights in metres */
+export interface AwayFence {
+  kind: 'mesh' | 'bars'
+  colour: string
+  /** along the front of the sector */
+  front?: number
+  /** up the stairs at its two outer ends, clockwise; 0 for none */
+  sides: [number, number]
+  /** the height the front stands on, when it is not the top of the front wall, and how far before the wall */
+  base?: number
+  lead?: number
+  /** the gate in the front: its colour, and where along the front from 0 to 1 */
+  gate?: string
+  gateAt?: number
+  /** a net over the fence on one side */
+  net?: { at: 'front' | 'start' | 'end'; height: number; colour: string }
+}
+
 /** optional scene settings; every field has a default derived from the stands */
 export interface Dressing {
   openAir?: boolean
   /** horizontal space clear of the structures facing a sector */
   sectorCameraBounds?: { x: [number, number]; z: [number, number] }
+  /** blocks and sectors with something in front of them: how many degrees the camera steps round to its right (- is left), and how far down it looks */
+  views?: Record<string, { yaw?: number; tilt?: number }>
   tunnelSlot?: SlotId
   /** the stand with a hospitality level instead of a ribbon screen */
   boxStand: string
@@ -152,7 +178,7 @@ export interface Dressing {
   gates: { slot: SlotId; s: number }[]
   /** openings in the front railing for entrances at pitch level, `width` in metres */
   frontRecesses?: { slot: SlotId; s: number; width: number }[]
-  awayBlocks: string[]
+  awayFence: AwayFence
   /** metres of each team shelter along the wall; defaults to 8 */
   dugoutLength: number
   /** metres from halfway to a team shelter, and its seats: how many rows, metres between chairs */
@@ -174,6 +200,8 @@ export interface Dressing {
   /** half the size of the lawn, when it runs on past the boards to the stands; `outline` cuts it to a shape inside that */
   turf: { x: number; z: number; outline?: [x: number, z: number][] }
   look: Look
+  /** typefaces its signs use besides the wide one, loaded before anything is painted */
+  signFaces: SignFace[]
   /** the stadium's own scenery builds the fence on the front walls */
   ownFence: boolean
   /** lowest rows cut back for the track in three steps: the block, and where the cut starts and each step's width as fractions of it */

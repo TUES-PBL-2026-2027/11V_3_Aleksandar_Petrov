@@ -48,7 +48,7 @@ export function boardTexture(crest: HTMLImageElement | null) {
     }
     const text = (s: string, x: number, y: number, px: number, color: string, room: number) => {
       g.fillStyle = color
-      g.font = signFont(800, px)
+      g.font = signFont(800, px, false, 'plain')
       fillFit(g, s, x, y, room)
     }
     const badge = (x: number, y: number, size: number) => {

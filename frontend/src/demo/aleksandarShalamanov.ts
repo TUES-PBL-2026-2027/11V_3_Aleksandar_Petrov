@@ -103,7 +103,7 @@ export const aleksandarShalamanov: StadiumSpec = {
     ],
   },
   dressing: {
-    openAir: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [],
+    openAir: true, boxStand: '', videoCorners: [], ribbonSlots: [], signFaces: ['round', 'condensed'],
     sectorCameraBounds: { x: [-89, 89], z: [-54, 46] },
     dugoutSlot: 'N', ownFence: false,
     gates: [{ slot: 'S', s: 0.125 }, { slot: 'S', s: 0.5 }, { slot: 'S', s: 0.86 }],

@@ -12,17 +12,14 @@ describe('„Дунав“', () => {
     expect(new Set(all.map((s) => s.id)).size).toBe(all.length)
   })
 
-  it('has the 14 numbered blocks the club sells and the sector under the roof', () => {
+  it('has the 14 numbered blocks the club sells and the block under the roof', () => {
     const open = stadium.stands.filter((s) => !s.closed).flatMap((s) => s.blockIds)
-    expect(open.map((id) => Number(id.slice(2))).filter((_, i) => !open[i].startsWith('S')).sort((a, b) => a - b)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1))
-    expect(open).toContain('S-1')
+    expect(open.map((id) => Number(id.slice(2))).filter((_, i) => open[i] !== 'VIP-1').sort((a, b) => a - b)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1))
+    expect(open).toContain('VIP-1')
   })
 
   it('writes РУСЕ in white seats', () => {
     expect(['A-2', 'A-3', 'A-4', 'A-5'].map((id) => seats(id).filter((s) => isWhite(s.color)).length)).toEqual([74, 50, 68, 76])
   })
 
-  it('has no away sector', () => {
-    expect(dunav.dressing?.awayBlocks).toEqual([])
-  })
 })

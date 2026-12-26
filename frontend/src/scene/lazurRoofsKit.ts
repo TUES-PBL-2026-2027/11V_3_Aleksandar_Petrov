@@ -52,7 +52,7 @@ export function atlasTexture(crest: HTMLImageElement | null) {
   return paint(1024, ROW * 8, (g) => {
     const text = (s: string, x: number, y: number, size: number, colour: string, room: number) => {
       g.fillStyle = colour
-      g.font = signFont(800, size)
+      g.font = signFont(800, size, false, 'plain')
       g.textAlign = 'center'
       g.textBaseline = 'middle'
       fillFit(g, s, x, y, room)
@@ -77,8 +77,7 @@ export function atlasTexture(crest: HTMLImageElement | null) {
     g.fillStyle = '#e9e7e0'
     g.fillRect(0, SIGN * ROW, 1024, ROW)
     narrower(1.54, () => {
-      text('ЧЕРНОМОРЕЦ · БУРГАС', 860, SIGN * ROW + 68, 78, '#1d2733', 1240)
-      badge(120, SIGN * ROW + 64, 100)
+      text('ПФК·НЕФТОХИМИК·БУРГАС', 788, SIGN * ROW + 68, 92, '#1d2733', 1450)
     })
     g.fillStyle = '#f2f0ea'
     g.fillRect(0, MARK * ROW, 1024, ROW)

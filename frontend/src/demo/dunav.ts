@@ -77,11 +77,12 @@ export const dunav: StadiumSpec = {
   seatWidth: SEAT,
   numberFromFirstSeat: true,
   stands: [
-    { id: 'S', name: 'Централен сектор', price: 15 },
     { id: 'A', name: 'Сектор А', price: 12 },
+    { id: 'VIP', within: 'A', price: 15 },
     { id: 'B', name: 'Сектор Б', price: 12 },
     { id: 'V', name: 'Сектор В', price: 12 },
     { id: 'G', name: 'Сектор Г', price: 12 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 12, guests: ['G-12', 'G-13', 'G-14'] },
     { id: 'D', name: 'Стари пейки', price: 12, closed: true },
   ],
   ticketPrice: (_stand, _label, base) => base,
@@ -89,7 +90,7 @@ export const dunav: StadiumSpec = {
     NW: [arc('NW', 0, ['D', 17, 1], closed), arc('NW', 1, ['A', 1, 1]), arc('NW', 2, ['A', 2, 1])],
     N: [
       straight(north(BESIDE[0][0]), north(BESIDE[0][1]), ['A', 3, 1]),
-      straight(north(COVERED[0]), north(COVERED[1]), ['S', 1, 1], { tier: 1 }),
+      straight(north(COVERED[0]), north(COVERED[1]), ['VIP', 1, 1], { tier: 1 }),
       straight(north(BESIDE[1][0]), north(BESIDE[1][1]), ['A', 4, 1]),
     ],
     NE: [
@@ -107,9 +108,10 @@ export const dunav: StadiumSpec = {
     SW: [arc('SW', 0, ['G', 13, 1]), arc('SW', 1, ['G', 14, 1]), arc('SW', 2, ['D', 15, 1], closed), arc('SW', 3, ['D', 16, 1], closed)],
   },
   dressing: {
+    signFaces: ['plain', 'condensed'],
     sectorCameraBounds: { x: [-84, 88], z: [-50, 50] },
     // fences, shelters, the tunnel and the scoreboard are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
     turf: { x: 54.2, z: 36.3 },
     look: {
@@ -127,7 +129,7 @@ export const dunav: StadiumSpec = {
     return blockId === 'B-6' && row >= 7 && metres < (RING + depth) * CURVES.NE[1] * BEND + 5
   },
   paint: ({ blockId, row, blockPosition, depth, slot, rand }) => {
-    if (blockId === 'S-1') return worn(NAVY, rand)
+    if (blockId === 'VIP-1') return worn(NAVY, rand)
     if (blockId === 'A-1') return worn(rand() < 0.25 ? WHITE : PALE, rand)
     const letter = LETTERS[blockId]
     if (letter) {

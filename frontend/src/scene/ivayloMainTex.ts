@@ -76,7 +76,7 @@ function crestAt(g: CanvasRenderingContext2D, crest: HTMLImageElement | null, cx
   g.drawImage(crest, cx - w / 2, cy - h / 2, w, h)
 }
 
-export function signTexture(crest: HTMLImageElement | null) {
+export function signTexture(crest: HTMLImageElement | null, tent: HTMLImageElement | null) {
   const t = paint(W, H, (g) => {
     const ground = (k: keyof typeof RECTS, colour: string) => {
       g.fillStyle = colour
@@ -86,16 +86,15 @@ export function signTexture(crest: HTMLImageElement | null) {
     g.textBaseline = 'middle'
     const write = (text: string, x: number, y: number, px: number, room: number, colour: string) => {
       g.fillStyle = colour
-      g.font = signFont(800, px)
+      g.font = signFont(800, px, false, 'plain')
       fillFit(g, text, x, y, room)
     }
     ground('town', '#6c2f8f')
     crestAt(g, crest, 90, 90, 150)
     lettering(g, 'ОБЩИНА ВЕЛИКО ТЪРНОВО', 702, 86, 92, 1030)
     ground('tent', '#6c2f8f')
-    write('СТАДИОН', 170, 236, 52, 320, '#ffffff')
-    crestAt(g, crest, 370, 234, 76)
-    write('„ИВАЙЛО“', 540, 236, 52, 260, '#ffffff')
+    // „СТАДИОН ... ИВАЙЛО“ with the sports enterprise's mark, traced (shots/ref/ivaylo/trace-tent.py)
+    if (tent) g.drawImage(tent, 10, 190, 660, 88)
     for (const [k, y] of [['home', 290], ['exit', 430]] as const) {
       ground(k, '#eceae6')
       crestAt(g, crest, k === 'home' ? 75 : 360, y + 65, 100)

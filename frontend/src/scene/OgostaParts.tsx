@@ -3,6 +3,7 @@ import { DoubleSide } from 'three'
 import { meshTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
 import { useGrain } from './grain'
+import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import type { Pieces } from './ogostaYardKit'
 import type { Sheet } from './ogostaYardTex'
@@ -12,8 +13,10 @@ import { useCrest } from './useCrest'
 export function OgostaParts({ pieces, boards }: { pieces: Pieces; boards: Sheet }) {
   const grain = useGrain()
   const crest = useCrest()
+  const arms = useCrest('/assets/textures/ogosta-arms.webp')
+  const bfu = useCrest('/assets/textures/ogosta-bfu.webp')
   const { maps } = useConcrete()
-  const panels = useMemo(() => boards.texture(crest), [boards, crest])
+  const panels = useMemo(() => boards.texture(crest, [arms, bfu]), [boards, crest, arms, bfu])
   const wire = useMemo(() => meshTexture([0.14, 0.14]), [])
   useEffect(() => () => panels.dispose(), [panels])
   useEffect(() => () => wire.dispose(), [wire])
@@ -25,9 +28,7 @@ export function OgostaParts({ pieces, boards }: { pieces: Pieces; boards: Sheet 
     {pieces.track && <Solid pieces={pieces.track} shadows="receive">
       <meshLambertMaterial vertexColors {...grain('rubber')} side={DoubleSide} polygonOffset polygonOffsetFactor={-3} polygonOffsetUnits={-10} />
     </Solid>}
-    {pieces.mark && <Solid pieces={pieces.mark}>
-      <meshLambertMaterial vertexColors {...grain('land')} side={DoubleSide} polygonOffset polygonOffsetFactor={-6} polygonOffsetUnits={-24} />
-    </Solid>}
+    {pieces.mark && <GroundPaint pieces={pieces.mark} lift={6} grained />}
     {pieces.concrete && <Solid pieces={pieces.concrete}>
       <meshStandardMaterial {...maps} vertexColors emissive="#3a3832" emissiveIntensity={0.3} roughness={0.96} side={DoubleSide} />
     </Solid>}

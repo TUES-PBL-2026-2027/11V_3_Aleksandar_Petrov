@@ -1,7 +1,7 @@
 import { MASTS } from '../demo/yantra'
 import { rng } from '../rng'
-import type { Bag, P, V } from './ivayloYardKit'
-import { at, backOf, EDGE, range, type Seg, SEGS, topOf, up } from './yantraMainKit'
+import type { Bag, V } from './ivayloYardKit'
+import { at, backOf, range, type Seg, SEGS, topOf, up } from './yantraMainKit'
 
 /** foot to crest, close enough that the slope reads as one meadow */
 const GRASS = ['land|#4f5a39', 'land|#4e5938', 'land|#4d5838']
@@ -74,7 +74,4 @@ function slope(bag: Bag) {
 
 export function buildHill(bag: Bag) {
   slope(bag)
-  // the flat ground all round, closing against the track
-  const site: P[] = [[-130, -128], [130, -128], [130, 122], [-130, 122]]
-  bag.flat('land|#515640', site, -0.04, EDGE)
 }

@@ -4,18 +4,15 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { SLOTS, VOMITORY, isCorner, nextSlot, pathPoint, rowDepth, rowHeight, slotLength } from '../stadium/geometry'
 import type { Block, SlotId, TierProfile } from '../stadium/types'
 import { stadium } from '../store'
-import { type Cut, type Path, along, band, beamMatrix, boxMatrix, carve, noRaycast, segPaths, whole } from './band'
+import { type Path, along, band, beamMatrix, boxMatrix, carve, noRaycast, segPaths, whole } from './band'
 import { meshTexture } from './canvasTextures'
-import { BOARDS, GATES, GATE_STEPS, GATE_WIDTH, TUNNEL, awayBlocks, barrier, frontOf, frontRecesses, look, nationalStadium, openAir, ownFence, serviceDepth, toLine, trackCut, trackCutSteps } from './layout'
+import { BOARDS, GATES, GATE_STEPS, TUNNEL, barrier, frontOf, frontRecesses, look, nationalStadium, openAir, ownFence, serviceDepth, toLine, trackCut, trackCutSteps } from './layout'
 import { Members } from './Members'
 
 const { shape, blocks } = stadium
 const RAIL_H = 0.95
-const FENCE_H = 2.4
-const FENCE_OVER_WALL = 1.4
 const GATE_H = nationalStadium ? 2.2 : 1.05
 const GATE_RAILS = nationalStadium ? [0.1, GATE_H / 2, GATE_H - 0.04] : [0.1, 0.5, GATE_H - 0.04]
-const mid = (slot: SlotId) => barrier(slot).d
 
 const tread = (t: TierProfile, r: number) => ({ d: rowDepth(t, r + 1) - t.rowDepth / 4, y: rowHeight(t, r) + t.rise / 2 })
 
@@ -56,10 +53,6 @@ function build() {
   const v = (x: number, y: number, z: number) => new Vector3(x, y, z)
   const chord = (path: Path, y: number, width: number, into = steel) => {
     for (let i = 1; i < path.length; i++) into.push(beamMatrix(v(path[i - 1][0], y, path[i - 1][1]), v(path[i][0], y, path[i][1]), width))
-  }
-  const gateEnds = (gate: Cut) => {
-    const h = gate.width / 2 / slotLength(shape, gate.slot, mid(gate.slot))
-    return [gate.s - h, gate.s + h].map((s) => pathPoint(shape, gate.slot, s, mid(gate.slot)))
   }
 
   // front railing on the fascia edge, with a post every 1.8 m; open at the tunnel and at the gates, which get a portal in the fascia
@@ -167,34 +160,7 @@ function build() {
     }
   }
 
-  // away end: a mesh fence down both outer aisles of the group and along the front, with a gate in the front
-  const fenceRows: { paths: Path[]; y: number }[][] = []
-  const groups = new Map<string, Block[]>()
-  for (const b of awayBlocks) groups.set(`${b.tier}|${b.slot}`, [...(groups.get(`${b.tier}|${b.slot}`) ?? []), b])
-  for (const group of groups.values()) {
-    const { profile: t, slot } = group[0]
-    const [s0, s1] = [Math.min(...group.map((b) => b.s0)), Math.max(...group.map((b) => b.s1))]
-    for (const s of [s0, s1]) {
-      const path = ramp(slot, s, t, 0, t.rows - 2, 0)
-      fenceRows.push([{ paths: [path], y: 0.05 }, { paths: [path], y: FENCE_H }])
-      beamOn(ramp(slot, s, t, 0, t.rows - 2, FENCE_H), 0.06, steel)
-      for (let r = 0; r <= t.rows - 2; r += 4) {
-        const p = pathPoint(shape, slot, s, tread(t, r).d)
-        steel.push(boxMatrix(p.x, tread(t, r).y + FENCE_H / 2, p.z, 0, 0.07, FENCE_H, 0.07))
-      }
-    }
-    const gate: Cut = { slot, s: (s0 + s1) / 2, width: GATE_WIDTH }
-    const pieces = carve([{ slot, s0, s1 }], [gate], (sl) => slotLength(shape, sl, mid(sl)))
-    const fence = segPaths(shape, pieces, mid)
-    const { top } = barrier(slot)
-    fenceRows.push([{ paths: fence, y: top }, { paths: fence, y: top + FENCE_OVER_WALL }])
-    for (const path of fence) chord(path, top + FENCE_OVER_WALL, 0.06)
-    const ends = gateEnds(gate)
-    for (const e of ends) red.push(boxMatrix(e.x, top + FENCE_OVER_WALL / 2, e.z, 0, 0.12, FENCE_OVER_WALL, 0.12))
-    red.push(beamMatrix(v(ends[0].x, top + FENCE_OVER_WALL, ends[0].z), v(ends[1].x, top + FENCE_OVER_WALL, ends[1].z), 0.1))
-  }
-  const fences = fenceRows.length ? mergeGeometries(fenceRows.map((rows) => band(rows))) : null
-  return { glass: glass.length ? mergeGeometries(glass) : null, steel, tubes, trim, pickets, pale, red, stone, fences }
+  return { glass: glass.length ? mergeGeometries(glass) : null, steel, tubes, trim, pickets, pale, red, stone }
 }
 
 export function Handrails({ matrices }: { matrices: Matrix4[] }) {
@@ -204,7 +170,7 @@ export function Handrails({ matrices }: { matrices: Matrix4[] }) {
 }
 
 export function Barriers() {
-  const { glass, steel, tubes, trim, pickets, pale, red, stone, fences } = useMemo(build, [])
+  const { glass, steel, tubes, trim, pickets, pale, red, stone } = useMemo(build, [])
   const mesh = useMemo(meshTexture, [])
   return (
     <group>
@@ -228,11 +194,6 @@ export function Barriers() {
       <Members matrices={stone}>
         <meshStandardMaterial color="#a4aab1" roughness={0.95} />
       </Members>
-      {fences && (
-        <mesh geometry={fences} raycast={noRaycast}>
-          <meshStandardMaterial map={mesh} color="#b9c0c8" metalness={0.5} roughness={0.5} alphaToCoverage side={2} />
-        </mesh>
-      )}
     </group>
   )
 }

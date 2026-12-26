@@ -10,6 +10,8 @@ export const END_HALF = 37.7
 /** the slots the entrances open in */
 export const LONG_ENTRANCES = [-41, -20.5, 0, 20.5, 41]
 export const END_ENTRANCES = [-20.3, 0, 20.3]
+/** where the visitors' end of Южна starts, in metres from the middle */
+const GUESTS_FROM = 10.3
 /** 6 rows below the entrances, 7 beside them, 13 over them */
 export const stand: TierProfile = {
   d0: 0, h0: 1.1, rows: 26, rowDepth: 0.82, rise: 0.497, fascia: 1.1, openBack: true,
@@ -97,6 +99,7 @@ export const lauta: StadiumSpec = {
     { id: 'S', name: 'Спортклуб', price: 12 },
     { id: 'B', name: 'Бесика', price: 10 },
     { id: 'Y', name: 'Южна трибуна', price: 10 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 10, guests: ['Y-4', 'Y-5'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -110,10 +113,16 @@ export const lauta: StadiumSpec = {
     ],
     E: [{ tier: 0, priceFactor: 1, vomitories: [1, 2, 3], ...run('E', [-END_HALF, ...END_ENTRANCES, END_HALF], named('B', [1, 2, 3, 4])) }],
     S: [{ tier: 0, priceFactor: 1, vomitories: [1, 2, 3, 4, 5], ...run('S', [-LONG_HALF, ...LONG_ENTRANCES, LONG_HALF], named('S', [1, 2, 3, 4, 5, 6])) }],
-    W: [{ tier: 1, priceFactor: 1, vomitories: [1, 2, 3], ...run('W', [-END_HALF, ...END_ENTRANCES, END_HALF], named('Y', [1, 2, 3, 4])) }],
+    // the visitors' end starts between two stairs, where the net hangs
+    W: [
+      { tier: 1, priceFactor: 1, vomitories: [1, 2], ends: [undefined, 0], seatJoin: 'end', ...run('W', [-END_HALF, END_ENTRANCES[0], END_ENTRANCES[1], GUESTS_FROM], named('Y', [1, 2, 3])) },
+      { tier: 1, priceFactor: 1, vomitories: [1], ends: [0, undefined], seatJoin: 'start', ...run('W', [GUESTS_FROM, END_ENTRANCES[2], END_HALF], named('Y', [4, 5])) },
+    ],
   },
   dressing: {
-    openAir: true, boxStand: '', tunnelSlot: 'N', videoCorners: [], ribbonSlots: [], awayBlocks: [],
+    awayFence: { kind: 'mesh', colour: '#8d969e', front: 3.1, sides: [0.1, 2.4], net: { at: 'start', height: 5, colour: '#2f6b4c' } },
+    signFaces: ['plain'],
+    openAir: true, boxStand: '', tunnelSlot: 'N', videoCorners: [], ribbonSlots: [],
     gates: [...LONG_ENTRANCES.map((m) => ({ slot: 'S' as const, m })), ...END_ENTRANCES.flatMap((m) => [{ slot: 'E' as const, m }, { slot: 'W' as const, m }])]
       .map(({ slot, m }) => ({ slot, s: m / lengths[slot]! + 0.5 })),
     dugoutSlot: 'S', dugoutLength: 9, dugoutFrom: 4.7, dugoutSeats: { rows: 1, pitch: 0.6 }, boardsOff: 3.5,

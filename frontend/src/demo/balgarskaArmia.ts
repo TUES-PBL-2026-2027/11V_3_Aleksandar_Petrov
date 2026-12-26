@@ -59,6 +59,7 @@ export const balgarskaArmia: StadiumSpec = {
     { id: 'B', name: 'Сектор Б', price: 40 },
     { id: 'V', name: 'Сектор В', price: 45 },
     { id: 'G', name: 'Сектор Г', price: 30 },
+    { id: 'GUESTS', name: 'Сектор Гости', price: 12, guests: ['B-6', 'B-7'] },
   ],
   // A is the main stand (south, tunnel at halfway), V the long side opposite it with the ЦСКА letters, G the west end, B the east end; B6 and B7 are the away blocks in the A/B corner
   ring: {
@@ -76,6 +77,7 @@ export const balgarskaArmia: StadiumSpec = {
   },
   soldOut: ['A-1', 'A-12', 'B-3', 'G-4', 'V-7'],
   dressing: {
+    awayFence: { kind: 'mesh', colour: '#b6bdc5', base: 2.4, front: 1.4, sides: [3, 3], net: { at: 'front', height: 13, colour: '#1a1c20' } },
     // pale cream concrete on the steps and the front walls; the step edges keep the club red
     look: { concrete: '#f1e8d2', bareWalls: true } as Look,
   },

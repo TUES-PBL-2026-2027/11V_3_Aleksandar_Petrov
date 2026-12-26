@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Color, Vector4, type Texture, type WebGLProgramParametersWithUniforms } from 'three'
 import { COLORS } from '../colors'
 import { stadium } from '../store'
+import { useGrain } from './grain'
 import { FACADE_REACH, apron } from './layout'
 import { SURFACE_MEAN, SURFACE_METRES, useSurface } from './surfaces'
 
@@ -9,6 +10,8 @@ const { shape } = stadium
 // how bright the ground is far from the stadium
 const GROUND_FILL = 0.4
 const FADE = { from: 70, to: 320 }
+/** a stadium's own ground lies just under its track and paths */
+const SITE_Y = -0.05
 
 const f = (n: number) => n.toFixed(1)
 
@@ -65,8 +68,9 @@ vec3 groundGlow(vec2 p) {
 }
 `
 
-export function Surroundings({ reach = FACADE_REACH, pavement, glow = COLORS.glow, paved = 0, site }: { /** the stadium's own ground, [x0, z0, x1, z1]: its colour fades out into the grass */ site?: { rect: [number, number, number, number]; color: string }; reach?: number; /** metres of paving round the walls */ paved?: number; pavement?: { map: Texture; size: number }; glow?: string }) {
+export function Surroundings({ reach = FACADE_REACH, pavement, glow = COLORS.glow, paved = 0, site }: { /** the stadium's own ground, [x0, z0, x1, z1]: its colour fades out into the grass */ site?: { rect: [number, number, number, number]; color: string; /** height of the ground, just under the track and paths unless the stadium's banks run down to the plain */ y?: number }; reach?: number; /** metres of paving round the walls */ paved?: number; pavement?: { map: Texture; size: number }; glow?: string }) {
   const surface = useSurface('paving')
+  const grain = useGrain()
   const patch = useMemo(() => {
     const [x0, z0, x1, z1] = site?.rect ?? [0, 0, 0, 0]
     const uniforms = {
@@ -90,7 +94,8 @@ export function Surroundings({ reach = FACADE_REACH, pavement, glow = COLORS.glo
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\n${common}`)
         .replace('#include <color_fragment>', '#include <color_fragment>\nfloat ownSite = siteTint(vGround);\ndiffuseColor.rgb = mix(diffuseColor.rgb, uSiteColor, ownSite);')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += mix(groundGlow(vGround), uSiteColor * 0.16, ownSite);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += mix(groundGlow(vGround), diffuseColor.rgb * 0.16, ownSite);')
+      if (site) grain('land').onBeforeCompile(shader)
       if (pavement) {
         shader.fragmentShader = shader.fragmentShader
           .replace('#include <common>', '#include <common>\nuniform sampler2D uPavement;\nuniform float uPavementSize;')
@@ -106,10 +111,10 @@ export function Surroundings({ reach = FACADE_REACH, pavement, glow = COLORS.glo
           `)
       }
     }
-  }, [reach, pavement, glow, paved, site, surface])
+  }, [reach, pavement, glow, paved, site, surface, grain])
   // takes no shadows: a floodlight's shadow map ends somewhere out here and would leave a hard line on the grass
   return (
-    <mesh rotation-x={-Math.PI / 2} position-y={apron?.y ?? -0.6} raycast={() => {}}>
+    <mesh rotation-x={-Math.PI / 2} position-y={site ? site.y ?? SITE_Y : apron?.y ?? -0.6} raycast={() => {}}>
       <circleGeometry args={[1800, 64]} />
       <meshLambertMaterial color={COLORS.ground} onBeforeCompile={patch} />
     </mesh>

@@ -1,6 +1,7 @@
 import { CatmullRomCurve3, Path as ShapePath, Shape, ShapeGeometry, Vector3 } from 'three'
 import { stadium } from '../store'
 import { type Path, whole } from './band'
+import { stripe } from './paintLines'
 import { type Bag, paths } from './spartakFarKit'
 
 type P = [x: number, z: number]
@@ -62,7 +63,7 @@ export function buildGround(bag: Bag) {
   bag.add('track', flat(rect(WIDE.x0, WIDE.x1, 42.7, WIDE.z), Y.track))
 
   const line = (a: P, b: P, width = 0.07, name = 'lane') =>
-    bag.beam(name, new Vector3(a[0], Y.line, a[1]), new Vector3(b[0], Y.line, b[1]), width, 0.004)
+    bag.add(name, stripe(a, b, width, Y.line))
   for (const t of [0.25, 0.5, 0.75]) {
     // the lines run straight past the officials' platform, where only the red widens
     const lane = RING.map(([o, i]): P => [i[0] + (o[0] - i[0]) * t, i[1] + (Math.max(o[1], -43) - i[1]) * t])

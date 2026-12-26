@@ -132,8 +132,16 @@ export function entranceSignTexture(text: string) {
     g.fillStyle = '#181a1d'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.font = signFont(800, 44)
-    g.fillText(text, 256, 51)
+    // black cut letters with a big dot between the block and the gate
+    g.font = signFont(700, 52, false, 'round')
+    const [block, gate] = text.split(' • ')
+    const [left, right] = [g.measureText(block).width, g.measureText(gate).width]
+    const x = 256 - (left + right + 60) / 2
+    g.fillText(block, x + left / 2, 51)
+    g.fillText(gate, x + left + 60 + right / 2, 51)
+    g.beginPath()
+    g.arc(x + left + 30, 49, 17, 0, Math.PI * 2)
+    g.fill()
   })
   t.wrapS = t.wrapT = ClampToEdgeWrapping
   return t

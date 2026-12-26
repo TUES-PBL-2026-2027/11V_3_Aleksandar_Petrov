@@ -41,7 +41,7 @@ export function signTexture(crest: HTMLImageElement | null) {
     const word = (key: Key, text: string, colour: string, size: number) => {
       const [x, y, w, h] = RECTS[key]
       g.fillStyle = colour
-      g.font = signFont(800, size)
+      g.font = signFont(800, size, false, 'plain')
       fillFit(g, text, x + w / 2, y + h / 2 + 3, w - 40)
     }
     ;([['p0', 'БОТЕВ ВРАЦА', GREEN, WHITE], ['p1', '1921', WHITE, GREEN], ['p2', 'ВРАЦА', GREEN, WHITE], ['p3', 'ФК БОТЕВ', WHITE, GREEN]] as const).forEach(([key, text, bg, fg]) => {

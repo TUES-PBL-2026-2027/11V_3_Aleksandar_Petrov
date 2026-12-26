@@ -22,7 +22,4 @@ describe('„Лазур“', () => {
     expect(Math.min(...seats.map((s) => s.y))).toBeGreaterThanOrEqual(rowHeight(TIERS.main, TUNNEL_ROWS) - 1e-6)
   })
 
-  it('has no away sector', () => {
-    expect(lazur.dressing?.awayBlocks).toEqual([])
-  })
 })

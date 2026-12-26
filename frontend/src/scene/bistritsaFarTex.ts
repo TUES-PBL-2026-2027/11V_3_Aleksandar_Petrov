@@ -1,13 +1,14 @@
 import { CanvasTexture, ClampToEdgeWrapping, RepeatWrapping, SRGBColorSpace } from 'three'
 import { paint } from './canvasTextures'
-import { fillFit, signFont } from './signFont'
+import { clubFont, slogan } from './bistritsaMainTex'
+import { fillFit } from './signFont'
 
 function drawCrest(g: CanvasRenderingContext2D, logo: HTMLImageElement | null, cx: number, cy: number, size: number) {
   if (!logo) {
     g.fillStyle = '#ffffff'
     g.fillRect(cx - size * 0.28, cy - size * 0.34, size * 0.56, size * 0.68)
     g.fillStyle = '#9a1824'
-    g.font = signFont(900, size * 0.22)
+    g.font = clubFont(size * 0.22)
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     g.fillText('1948', cx, cy)
@@ -54,10 +55,7 @@ export function clubBannerTexture(logo: HTMLImageElement | null): CanvasTexture 
     g.fillStyle = '#f5f6f4'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.font = signFont(900, 50)
-    g.fillText('ЧЕСТТА', 160, h * 0.4)
-    g.font = signFont(800, 28)
-    g.fillText('ПРЕДИ ВСИЧКО', 160, h * 0.72)
+    slogan(g, 160, h / 2, 70)
     drawSlash(322)
 
     // panel 2: crest
@@ -66,9 +64,9 @@ export function clubBannerTexture(logo: HTMLImageElement | null): CanvasTexture 
 
     // panel 3: ЦСКА 1948
     g.fillStyle = '#f5f6f4'
-    g.font = signFont(900, 66)
+    g.font = clubFont(66)
     g.fillText('ЦСКА', 636, h * 0.46)
-    g.font = signFont(800, 34)
+    g.font = clubFont(34)
     g.fillStyle = 'rgba(255,255,255,0.92)'
     g.fillText('1948', 636, h * 0.79)
     drawSlash(770)
@@ -77,7 +75,7 @@ export function clubBannerTexture(logo: HTMLImageElement | null): CanvasTexture 
     g.fillStyle = '#6c0f18'
     g.fillRect(796, 14, 212, h - 28)
     g.fillStyle = '#f5f6f4'
-    g.font = signFont(900, 58)
+    g.font = clubFont(58)
     g.fillText('1948', 902, h * 0.52)
   })
   t.wrapS = RepeatWrapping
@@ -147,12 +145,8 @@ export function boothFrontTexture(logo: HTMLImageElement | null): CanvasTexture 
     g.fillStyle = '#f5f6f4'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.font = signFont(900, 36)
-    g.fillText('ЧЕСТТА', 186, 40)
-    g.fillText('ЧЕСТТА', 838, 40)
-    g.font = signFont(800, 20)
-    g.fillText('ПРЕДИ ВСИЧКО', 186, 70)
-    g.fillText('ПРЕДИ ВСИЧКО', 838, 70)
+    slogan(g, 186, 52, 52)
+    slogan(g, 838, 52, 52)
 
     // diagonal white stripes framing the centre bay
     const slash = (x: number) => {
@@ -179,7 +173,7 @@ export function boothFrontTexture(logo: HTMLImageElement | null): CanvasTexture 
 
     // centre wordmark above door
     g.fillStyle = '#f5f6f4'
-    g.font = signFont(900, 42)
+    g.font = clubFont(42)
     fillFit(g, 'ЦСКА 1948', 512, 54, 220)
 
     // two club crests beside the door
@@ -240,14 +234,13 @@ export function hallPitchTexture(logo: HTMLImageElement | null): CanvasTexture {
     g.fillStyle = '#f4f5f2'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    g.font = signFont(900, 72)
-    fillFit(g, 'ЦСКА 1948', 302, 92, 520)
-    g.font = signFont(800, 38)
-    fillFit(g, 'ЧЕСТТА ПРЕДИ ВСИЧКО', 302, 152, 520)
+    g.font = clubFont(72)
+    fillFit(g, 'ЦСКА 1948', 302, 70, 520)
+    slogan(g, 302, 150, 60)
 
     drawCrest(g, logo, 535 * wide, 108, 126)
 
-    g.font = signFont(900, 54)
+    g.font = clubFont(54)
     g.fillText('1948', 705 * wide, 92)
 
     g.save()

@@ -8,8 +8,8 @@ const of = (...stands: string[]) => stadium.blocks.filter((b) => stands.includes
 
 describe('„Локомотив“ (София)', () => {
   it('holds about the installed seats', () => {
-    expect(of('A', 'L', 'VIP').length).toBeGreaterThan(3600)
-    expect(of('A', 'L', 'VIP').length).toBeLessThan(4500)
+    expect(of('A').length).toBeGreaterThan(3600)
+    expect(of('A').length).toBeLessThan(4500)
     expect(of('V').length).toBeGreaterThan(6000)
     expect(of('V').length).toBeLessThan(8000)
   })

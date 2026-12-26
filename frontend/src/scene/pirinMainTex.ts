@@ -25,8 +25,8 @@ export function panelTexture(crest: HTMLImageElement | null) {
   return paint(W, H, (g) => {
     g.textAlign = 'center'
     g.textBaseline = 'middle'
-    const text = (words: string, x: number, y: number, px: number, colour: string, room: number) => {
-      g.font = signFont(800, px)
+    const text = (words: string, x: number, y: number, px: number, colour: string, room: number, face: 'tall' | 'plain' = 'tall', weight = 700) => {
+      g.font = signFont(weight, px, false, face)
       g.fillStyle = colour
       fillFit(g, words, x, y, room)
     }
@@ -46,25 +46,46 @@ export function panelTexture(crest: HTMLImageElement | null) {
     }
     for (let i = 1; i <= 6; i++) {
       board(`b${i}` as Picture, WHITE, (w, h) => {
-        text('СЕКТОР А', w / 2, h * 0.24, 16, GREEN, w * 0.9)
-        text('БЛОК', w / 2, h * 0.48, 18, GREEN, w * 0.9)
-        text(String(i), w / 2, h * 0.76, 36, GREEN, w * 0.9)
+        text('СЕКТОР А', w / 2, h * 0.24, 16, GREEN, w * 0.9, 'plain')
+        text('БЛОК', w / 2, h * 0.48, 18, GREEN, w * 0.9, 'plain')
+        text(String(i), w / 2, h * 0.76, 36, GREEN, w * 0.9, 'plain', 800)
       })
     }
     board('crest', WHITE, (w, h) => image(w / 2, h / 2, h * 0.92))
     board('crestPanel', WHITE, (w, h) => image(w / 2, h / 2, h * 0.9))
-    board('media', GREEN, (w, h) => text('МЕДИИ', w / 2, h / 2, 82, WHITE, w * 0.8))
-    board('road', GREEN, (w, h) => {
-      text('ПЪТЯТ КЪМ', w / 2, h * 0.31, 46, WHITE, w * 0.9)
-      text('СЛАВАТА', w / 2, h * 0.71, 46, WHITE, w * 0.9)
+    /** the two little wings painted at both sides of a cabin board's words */
+    const wings = (w: number, h: number, gap: number) => {
+      g.strokeStyle = WHITE
+      g.lineWidth = h * 0.05
+      g.lineCap = 'round'
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 2; i++) {
+          g.beginPath()
+          g.moveTo(w / 2 + side * gap, h * (0.6 + i * 0.1))
+          g.lineTo(w / 2 + side * (gap + h * 0.16), h * (0.36 + i * 0.14))
+          g.stroke()
+        }
+      }
+    }
+    board('media', GREEN, (w, h) => {
+      text('МЕДИИ', w / 2, h / 2, 90, WHITE, w * 0.6)
+      wings(w, h, w * 0.3)
     })
-    board('tv', GREEN, (w, h) => text('ТЕЛЕВИЗИЯ', w / 2, h / 2, 54, WHITE, w * 0.88))
+    board('road', GREEN, (w, h) => {
+      text('ПЪТЯТ КЪМ', w / 2, h * 0.31, 50, WHITE, w * 0.66)
+      text('СЛАВАТА', w / 2, h * 0.71, 50, WHITE, w * 0.66)
+      wings(w, h, w * 0.37)
+    })
+    board('tv', GREEN, (w, h) => {
+      text('ТЕЛЕВИЗИЯ', w / 2, h / 2, 60, WHITE, w * 0.72)
+      wings(w, h, w * 0.39)
+    })
     board('exit', GREEN, (w, h) => text('ИЗХОД ИГРАЧИ', w / 2, h / 2, 40, WHITE, w * 0.92))
     /** words running up a flag */
     const up = (words: string, w: number, h: number) => {
       g.translate(w / 2, h / 2)
       g.rotate(-Math.PI / 2)
-      text(words, 0, 0, 70, WHITE, h * 0.86)
+      text(words, 0, 0, 70, WHITE, h * 0.86, 'plain', 800)
     }
     board('flagCrest', WHITE, (w, h) => {
       for (const y of [0.18, 0.5, 0.82]) image(w / 2, h * y, w * 0.95)

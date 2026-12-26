@@ -3,7 +3,7 @@ import { CURVES, HOUSE, MASTS, TIERS } from '../demo/hristoBotevVratsa'
 import { rowDepth, rowHeight, tierBack, tierTop } from '../stadium/geometry'
 import type { TierProfile } from '../stadium/types'
 import { boxMatrix } from './band'
-import { A, at3, BANK, type Bag, FRONT, GREEN, inHouse, inLodge, NOTCH, notchHalf, out, type P, polar, R0, runs, STATIONS, type Station, type V, WALK, WHITE } from './hristoBotevVratsaYardKit'
+import { A, at3, BANK, type Bag, FRONT, GREEN, inHouse, inLodge, NOTCH, notchHalf, out, polar, R0, runs, STATIONS, type Station, type V, WALK, WHITE } from './hristoBotevVratsaYardKit'
 
 const GRASS = 'land|#53703c'
 const CONCRETE = 'concrete|#b4ab98'
@@ -147,11 +147,6 @@ function masts(bag: Bag) {
 
 /** the ground round the oval: the west road behind its retaining wall, the raised forecourt and the eastern path */
 function grounds(bag: Bag) {
-  const inner: P[] = Array.from({ length: 121 }, (_, i) => {
-    const deg = -90 + i * 3
-    return i <= 60 ? polar(deg, FRONT) : polar(deg - 3, FRONT)
-  })
-  bag.flat('land|#4d5c38', [[-140, -115], [140, -115], [140, 115], [-140, 115]], -0.05, inner)
   const ring = (name: string, from: number, to: number, d0: number, d1: number, y: number) => {
     for (let deg = from; deg < to; deg += 4) {
       const next = Math.min(to, deg + 4)
@@ -165,7 +160,6 @@ function grounds(bag: Bag) {
   bag.box('concrete|#a49c8c', [(HOUSE.x[0] + HOUSE.x[1]) / 2, 0.45, -(house + 7)], HOUSE.x[1] - HOUSE.x[0] + 8, 1.1, 14.4)
   rect('land|#8a847a', HOUSE.x[0] - 4, -(house + 14.2), HOUSE.x[1] + 4, -(house - 0.1), 1.02)
   rect('land|#55565c', -100, -(house + 24), 100, -(house + 14.2), -0.02)
-  rect('land|#86704f', 122, -70, 126, 70, -0.02)
 }
 
 export function buildOuter(bag: Bag) {

@@ -20,8 +20,9 @@ function build() {
 export function IvayloMain() {
   const g = useMemo(build, [])
   const crest = useCrest()
+  const tent = useCrest('/assets/textures/ivaylo-tent.webp')
   const shell = useMemo(shellTexture, [])
-  const signs = useMemo(() => signTexture(crest), [crest])
+  const signs = useMemo(() => signTexture(crest, tent), [crest, tent])
   useEffect(() => () => signs.dispose(), [signs])
 
   return <group>

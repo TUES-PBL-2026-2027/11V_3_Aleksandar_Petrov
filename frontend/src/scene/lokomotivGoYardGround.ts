@@ -1,6 +1,6 @@
 import { LAWN } from '../demo/lokomotivGo'
 import { path, type Bag, type P } from './ivayloYardKit'
-import { frontLines, range, SITE, up } from './lokomotivGoYardKit'
+import { frontLines, range, up } from './lokomotivGoYardKit'
 import { aspect, sign, type Sign } from './lokomotivGoYardTex'
 
 /** the outline `m` metres outside the lawn, clockwise, closed */
@@ -43,8 +43,6 @@ export function ribbon(bag: Bag, points: P[], keys: Sign[], y: number, h: number
 export const PANELS: Sign[] = ['club', 'town', 'year', 'full', 'crest', 'council', 'yellow']
 
 export function buildGround(bag: Bag) {
-  // dry grass and earth inside the stands
-  bag.flat('land|#6f7444', SITE, -0.06, oval(LAWN.track))
   band(bag, 'track|#a5805c', 0, LAWN.track, -0.03)
   band(bag, 'mark|#bdb6a6', -0.02, 0.14, -0.02)
   band(bag, 'mark|#bdb6a6', LAWN.track, LAWN.track + 0.14, -0.02)

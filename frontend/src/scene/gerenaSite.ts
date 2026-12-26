@@ -11,8 +11,8 @@ export const GROUND = { size: 264, px: 8 }
 
 // degrees round the north-east bend from the straight next to the main stand
 const turn = (degrees: number) => degrees / 90
-/** the seated corner: a small blue block, then a grey one twice as wide */
-export const CORNER = { s0: turn(51), mid: turn(61), s1: turn(81) }
+/** the visitors' corner */
+export const CORNER = { s0: turn(51), s1: turn(81) }
 
 /** the perimeter fence and the ring road outside it, as radii round the bends */
 export const RING = { fence: shape.r0 + 36, road: [shape.r0 + 37, shape.r0 + 44.5] as const }

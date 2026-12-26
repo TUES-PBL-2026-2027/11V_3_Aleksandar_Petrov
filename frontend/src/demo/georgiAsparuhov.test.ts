@@ -10,9 +10,9 @@ describe('georgi asparuhov', () => {
   const places = (id: string) => blocks(id).flatMap((b) => b.seats)
   const width = (id: string) => slotLength(stadium.shape, block(id).slot, 0) * (block(id).s1 - block(id).s0)
 
-  it('only sells a, b and v, with the tunnel opposite the main stand', () => {
-    expect(stadium.stands.map((s) => s.id)).toEqual(['A', 'B', 'V'])
-    expect(blocks('G')).toHaveLength(0)
+  it('sells a, b, v and the visitors’ corner, with the tunnel opposite the main stand', () => {
+    expect(stadium.stands.map((s) => s.id)).toEqual(['A', 'B', 'V', 'GUESTS'])
+    expect(blocks('GUESTS').map((b) => b.id)).toEqual(['G-43', 'G-44', 'G-45'])
     expect(stadium.dressing).toMatchObject({ openAir: true, tunnelSlot: 'S', boxStand: 'A', ribbonSlots: [], videoCorners: [] })
     expect(blocks('A').every((b) => b.slot === 'N')).toBe(true)
     const all = stadium.blocks.flatMap((b) => b.seats.map((s) => s.id))

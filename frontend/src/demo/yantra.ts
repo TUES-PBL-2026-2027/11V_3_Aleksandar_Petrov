@@ -123,7 +123,7 @@ export const yantra: StadiumSpec = {
   },
   dressing: {
     // fences, shelters and the masts are the stadium's own scenery
-    openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], awayBlocks: [], gates: [],
+    openAir: true, ownFence: true, signFaces: ['plain'], boxStand: '', videoCorners: [], ribbonSlots: [], gates: [],
     boardless: ['N', 'E', 'S', 'W'],
     turf: { x: KERB.x + KERB.r, z: KERB.r + 0.5, outline: lawn },
     look: {

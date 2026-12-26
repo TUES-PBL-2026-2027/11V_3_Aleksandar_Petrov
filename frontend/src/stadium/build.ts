@@ -3,7 +3,7 @@ import { AISLE_HALF, VOMITORY, bendEnd, inVomitory, isCorner, nextSlot, overPort
 import type { Block, BowlShape, Club, Cutout, Dressing, Edge, Seat, SeatStatus, SlotId, Stadium, Stand, TierProfile } from './types'
 
 /** one block along a slot: stand id, label, width (relative to its neighbours), premium block */
-export type Cut = [stand: string, label: number, weight: number, central?: boolean, kind?: Block['kind']]
+export type Cut = [stand: string, label: number, weight: number, central?: boolean]
 
 /** a run of blocks on one terrace; a slot can stack several (a stand with a hospitality level has two) */
 export interface Deck {
@@ -84,7 +84,11 @@ export interface StadiumSpec {
   roof: Stadium['roof']
   tiers: TierProfile[]
   seatWidth: number
-  stands: { id: string; name: string; price: number; closed?: boolean }[]
+  /**
+   * the sectors. a vip box is no sector: `within` makes its blocks part of one, with their own price.
+   * the visitors' sector takes the blocks in `guests` out of the sector they are named after, listed clockwise
+   */
+  stands: (({ name: string; closed?: boolean; guests?: string[] } | { within: string }) & { id: string; price: number })[]
   ring: Partial<Record<SlotId, Deck[]>>
   soldOut: string[]
   club: Club
@@ -93,12 +97,13 @@ export interface StadiumSpec {
   paint: (c: SeatContext) => number
   numberFromFirstSeat?: boolean
   omitSeat?: (seat: Omit<SeatContext, 'rand'>) => boolean
-  ticketPrice?: (stand: string, label: number, base: number, kind?: Block['kind']) => number
+  ticketPrice?: (stand: string, label: number, base: number) => number
 }
 
 export function buildStadium(spec: StadiumSpec): Stadium {
   const rand = rng(spec.seed)
   const blocks: Block[] = []
+  const guests = spec.stands.find((s) => 'guests' in s && s.guests)
   let admission = 0
   const deckOpens = (deck: Deck, profile: TierProfile) => {
     const standing = deck.standingCapacity !== undefined
@@ -122,29 +127,32 @@ export function buildStadium(spec: StadiumSpec): Stadium {
       const nextHasStartPortal = end >= 1 && following.some((d) =>
         d.tier === deck.tier && (d.start ?? 0) === 0 && deckOpens(d, d.profile ?? spec.tiers[d.tier])[0] === true,
       )
-      for (const [index, [standId, label, weight, central, kind]] of deck.cuts.entries()) {
+      for (const [index, [cutId, label, weight, central]] of deck.cuts.entries()) {
         const s1 = s0 + (end - start) * weight / total
-        const id = kind ? `${standId}-${kind}-${label}` : `${standId}-${label}`
-        const { price: base, closed } = spec.stands.find((s) => s.id === standId)!
+        const id = `${cutId}-${label}`
+        const stand = spec.stands.find((s) => s.id === cutId)!
+        const vip = 'within' in stand
+        const visiting = !!guests && 'guests' in guests && guests.guests!.includes(id)
+        const { price: base } = stand
         const raw = base * deck.priceFactor + (central ? 15 : 0) - (isCorner(slot) ? 5 : 0)
         const places = standing ? { count: capacityAt(s1) - capacityAt(s0), offset: admission } : undefined
         const vomitoryAtEnd = opens[index + 1] === true || (Array.isArray(deck.vomitories) && deck.vomitories.includes(index + 1)) || (index === deck.cuts.length - 1 && nextHasStartPortal)
         const edgeAt = (entrance: boolean): Edge => (entrance ? 'portal' : 'end')
         const edges: [Edge, Edge] = [edgeAt(opens[index] === true), edgeAt(vomitoryAtEnd)]
         const ends: Block['ends'] = deck.ends && [index === 0 ? deck.ends[0] : undefined, index === deck.cuts.length - 1 ? deck.ends[1] : undefined]
-        const seats = buildSeats(spec, id, standId, profile, slot, s0, s1, rand, central ? 0.5 : 0.3,
+        const seats = buildSeats(spec, id, cutId, profile, slot, s0, s1, rand, central ? 0.5 : 0.3,
           opens[index], edges, ends, deck.notch?.rows, deck.entryClearance, places, deck.seatJoin)
         if (places) admission += places.count
-        if (closed || spec.soldOut.includes(id)) for (const s of seats) s.status = 'sold'
+        if ((!vip && stand.closed) || spec.soldOut.includes(id)) for (const s of seats) s.status = 'sold'
         const mid = pathPoint(spec.shape, slot, (s0 + s1) / 2, rowDepth(profile, profile.rows / 2))
         blocks.push({
           id,
           label: String(label),
-          kind,
-          standId,
+          vip,
+          standId: visiting ? guests.id : vip ? stand.within : cutId,
           tier: deck.tier,
           profile,
-          price: spec.ticketPrice?.(standId, label, base, kind) ?? Math.round(raw / 5) * 5,
+          price: visiting ? guests.price : spec.ticketPrice?.(cutId, label, base) ?? Math.round(raw / 5) * 5,
           standing,
           vomitory: opens[index],
           edges: profile.portal && edges,
@@ -167,12 +175,13 @@ export function buildStadium(spec: StadiumSpec): Stadium {
     }
   }
 
-  const stands: Stand[] = spec.stands.map((s) => ({
+  const stands: Stand[] = spec.stands.flatMap((s) => 'within' in s ? [] : [{
     id: s.id,
     name: s.name,
     closed: s.closed,
-    blockIds: blocks.filter((b) => b.standId === s.id).map((b) => b.id),
-  }))
+    guests: !!s.guests,
+    blockIds: s.guests ?? blocks.filter((b) => b.standId === s.id).map((b) => b.id),
+  }]).filter((s) => s.blockIds.length)
 
   return { id: spec.id, name: spec.name, city: spec.city, shape: spec.shape, tiers: spec.tiers, roof: spec.roof, stands, blocks, club: spec.club, dressing: spec.dressing }
 }

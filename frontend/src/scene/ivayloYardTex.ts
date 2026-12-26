@@ -31,7 +31,7 @@ export function panelTexture(crest: HTMLImageElement | null) {
       g.fillStyle = bg
       g.fillRect(x, y, w, h)
       g.fillStyle = fg
-      g.font = signFont(800, 62)
+      g.font = signFont(800, 62, key === 'start', 'plain')
       const badge = (key === 'p1' || key === 'p5') && crest
       fillFit(g, label, x + w / 2 + (badge ? 44 : 0), y + h / 2 + 3, w - (badge ? 150 : 50))
       if (badge) g.drawImage(crest, x + 24, y + 10, 80, 80)

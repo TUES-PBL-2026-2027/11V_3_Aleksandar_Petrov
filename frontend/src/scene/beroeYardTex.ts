@@ -40,7 +40,7 @@ export function boardTexture(crest: HTMLImageElement | null) {
     }
     const text = (s: string, x: number, y: number, px: number, color: string, room: number) => {
       g.fillStyle = color
-      g.font = signFont(900, px)
+      g.font = signFont(800, px, false, 'plain')
       fillFit(g, s, x, y, room)
     }
     const badge = (x: number, y: number, size: number, alpha = 1) => {
@@ -127,14 +127,17 @@ export function boardTexture(crest: HTMLImageElement | null) {
       g.strokeStyle = '#c4ccc6'
       g.lineWidth = 10
       g.strokeRect(x + 12, y + 12, w - 24, h - 24)
-      text('БЕРОЕ', x + w / 2, y + 112, 92, '#b9c9bf', 560)
+      // thin round letters on the real panel (sdb09.jpg)
+      g.fillStyle = '#b9c9bf'
+      g.font = signFont(500, 92, false, 'round')
+      g.fillText('БЕРОЕ', x + w / 2, y + 112)
       badge(x + w / 2, y + 435, 470, 0.35)
     }
   })
 }
 
-/** hand-painted fan text on the bare terrace back wall, traced from br-DSC07915.jpg and br-DSC07974.jpg (no font) */
-export function graffitiTexture() {
+/** hand-painted fan text on the bare terrace back wall, traced from br-DSC07915.jpg and br-DSC07974.jpg (shots/ref/beroe/trace.py) */
+export function graffitiTexture(writing: HTMLImageElement | null) {
   // 4096 x 128 (~32:1) matches the ~41 m x 1 m back wall without stretching the traced letters
   const w = 4096
   const h = 128
@@ -152,72 +155,10 @@ export function graffitiTexture() {
       g.fillRect(x0, 12, x1 - x0, h - 18)
     }
 
-    const stroke = (pts: [number, number][], close = false, lw = 14) => {
-      g.beginPath()
-      pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)))
-      if (close) g.closePath()
-      g.lineWidth = lw
-      g.stroke()
-    }
-    const curve = (draw: () => void, lw = 14) => {
-      g.beginPath()
-      draw()
-      g.lineWidth = lw
-      g.stroke()
-    }
-
-    g.strokeStyle = '#16663d'
-    g.lineCap = 'round'
-    g.lineJoin = 'round'
-
-    // left bay (x 100..1120, clear of bracket 1 at ~1228): hand-painted "БЕРОЕ 1916" (br-DSC07915.jpg)
-    // Б
-    stroke([[120, 26], [198, 26]]); stroke([[120, 26], [120, 106]])
-    curve(() => { g.moveTo(120, 62); g.lineTo(186, 62); g.quadraticCurveTo(212, 62, 212, 84); g.quadraticCurveTo(212, 106, 184, 106); g.lineTo(120, 106) })
-    // Е (rounded C-like spine with mid bar)
-    curve(() => { g.moveTo(318, 28); g.lineTo(266, 28); g.quadraticCurveTo(238, 30, 238, 66); g.quadraticCurveTo(238, 104, 268, 106); g.lineTo(320, 106) })
-    stroke([[242, 66], [306, 66]])
-    // Р
-    stroke([[352, 26], [352, 108]])
-    curve(() => { g.moveTo(352, 28); g.lineTo(412, 28); g.quadraticCurveTo(438, 28, 438, 50); g.quadraticCurveTo(438, 72, 410, 72); g.lineTo(352, 72) })
-    // О (chunky squircle, slightly rounded bottom)
-    curve(() => {
-      g.moveTo(494, 28); g.lineTo(528, 28); g.quadraticCurveTo(554, 30, 554, 66)
-      g.quadraticCurveTo(552, 106, 511, 106); g.quadraticCurveTo(468, 106, 468, 66); g.quadraticCurveTo(468, 30, 494, 28)
-    })
-    // Е
-    curve(() => { g.moveTo(662, 28); g.lineTo(610, 28); g.quadraticCurveTo(582, 30, 582, 66); g.quadraticCurveTo(582, 104, 612, 106); g.lineTo(664, 106) })
-    stroke([[586, 66], [650, 66]])
-    // 1916
-    const d1 = (x: number) => { stroke([[x, 42], [x + 26, 26], [x + 26, 106]], false, 13); stroke([[x + 4, 106], [x + 50, 106]], false, 13) }
-    d1(724)
-    curve(() => {
-      g.moveTo(874, 62); g.lineTo(828, 62); g.quadraticCurveTo(806, 62, 806, 44)
-      g.quadraticCurveTo(806, 28, 830, 28); g.lineTo(862, 28); g.quadraticCurveTo(880, 28, 880, 48)
-      g.lineTo(880, 92); g.quadraticCurveTo(878, 106, 850, 106); g.lineTo(814, 106)
-    }, 13)
-    d1(912)
-    curve(() => {
-      g.moveTo(1062, 28); g.lineTo(1022, 28); g.quadraticCurveTo(1002, 30, 1002, 48)
-      g.lineTo(1002, 92); g.quadraticCurveTo(1002, 106, 1026, 106); g.lineTo(1056, 106)
-      g.quadraticCurveTo(1074, 106, 1074, 86); g.quadraticCurveTo(1074, 66, 1052, 66); g.lineTo(1002, 66)
-    }, 13)
-
-    // right bay (x 2960..3980, clear of bracket 4 at ~2868): hand-painted "ЗАВИНАГИ" + crest (br-DSC07974.jpg)
-    const lw = 11
-    curve(() => { g.moveTo(2980, 34); g.quadraticCurveTo(3044, 24, 3044, 50); g.quadraticCurveTo(3044, 66, 2998, 68); g.quadraticCurveTo(3048, 70, 3048, 92); g.quadraticCurveTo(3048, 108, 2978, 104) }, lw)
-    stroke([[3074, 106], [3110, 30], [3146, 106]], false, lw); stroke([[3086, 82], [3134, 82]], false, lw)
-    stroke([[3174, 30], [3174, 106]], false, lw)
-    curve(() => { g.moveTo(3174, 30); g.lineTo(3218, 30); g.quadraticCurveTo(3242, 34, 3242, 48); g.quadraticCurveTo(3242, 64, 3214, 66); g.lineTo(3174, 66); g.lineTo(3222, 66); g.quadraticCurveTo(3248, 70, 3248, 86); g.quadraticCurveTo(3248, 104, 3218, 106); g.lineTo(3174, 106) }, lw)
-    stroke([[3276, 30], [3276, 106], [3346, 30], [3346, 106]], false, lw)
-    stroke([[3378, 30], [3378, 106]], false, lw); stroke([[3448, 30], [3448, 106]], false, lw); stroke([[3378, 66], [3448, 66]], false, lw)
-    stroke([[3476, 106], [3512, 30], [3548, 106]], false, lw); stroke([[3488, 82], [3536, 82]], false, lw)
-    stroke([[3576, 106], [3576, 30], [3636, 30]], false, lw)
-    stroke([[3660, 30], [3660, 106], [3728, 30], [3728, 106]], false, lw)
-    // small hand-painted club shield on far right
-    stroke([[3786, 40], [3842, 40], [3842, 78], [3814, 100], [3786, 78]], true, 7)
-    stroke([[3802, 54], [3828, 54]], false, 6)
-    stroke([[3802, 54], [3802, 82], [3828, 82], [3828, 68], [3802, 68]], false, 6)
+    if (!writing) return
+    // "БЕРОЕ 1916" and "ЗАВИНАГИ", 87 and 80 tall; 100 px a metre across against 130 down
+    g.drawImage(writing, 0, 0, 1710, 136, 192, 22, 837, 87)
+    g.drawImage(writing, 0, 140, 1484, 124, 3104, 28, 731, 80)
   })
 }
 

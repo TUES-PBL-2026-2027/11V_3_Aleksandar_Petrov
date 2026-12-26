@@ -2,7 +2,6 @@ import { Matrix4, Vector3 } from 'three'
 import { MASTS } from '../demo/ivaylo'
 import { A, type Bag, CZ, DARK, PURPLE, type V, WHITE } from './ivayloYardKit'
 import { boxMatrix } from './band'
-import { INSIDE } from './ivayloYardTrack'
 
 const STEELWORK = 'flat|#4a4a52'
 const HEAD = 12
@@ -80,7 +79,6 @@ function shelters(bag: Bag) {
 
 /** ground closing against the backs of everything, with a grass slope up to the street past both ends of the main stand */
 function ground(bag: Bag) {
-  bag.flat('land|#56565a', [[-136, -100], [126, -100], [126, 92], [-136, 92]], -0.04, INSIDE)
   const patch = (colour: string, x0: number, z0: number, x1: number, z1: number, y: number) => bag.flat(`land|${colour}`, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y)
   patch('#55565c', -136, 77, 126, 86, -0.02)
   patch('#66666a', 100, -40, 122, 76, -0.01)

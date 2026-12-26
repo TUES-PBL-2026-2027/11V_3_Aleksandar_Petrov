@@ -1,6 +1,7 @@
 import { hristoBotevVratsa, KERB } from '../demo/hristoBotevVratsa'
 import { A, type Bag, FRONT, type P, polar, WHITE } from './hristoBotevVratsaYardKit'
 import { signUv } from './hristoBotevVratsaYardTex'
+import { clearOfBend } from './paintLines'
 
 const LANE = 1.22
 const OUTER = KERB.r + KERB.lanes * LANE
@@ -41,7 +42,16 @@ export function buildTrack(bag: Bag) {
     const r = KERB.r + k * LANE
     line([...arc(KERB.x, r, -90, 90), ...arc(-KERB.x, r, 90, 270), [KERB.x, -r]], k ? 0.06 : 0.22)
   }
-  for (let k = 0; k <= 8; k++) line([[SPRINT.from, -KERB.r - k * LANE], [SPRINT.to, -KERB.r - k * LANE]], 0.06, 0.019)
+  // the sprint is eight lanes wide and runs on past both bends, drawn from where it leaves them so the lanes never cross
+  for (let k = 0; k <= 8; k++) {
+    const r = KERB.r + k * LANE
+    if (k > KERB.lanes) line([[SPRINT.from, -r], [SPRINT.to, -r]], 0.06, 0.019)
+    else {
+      const x = KERB.x + clearOfBend(r, OUTER)
+      if (-x > SPRINT.from) line([[SPRINT.from, -r], [-x, -r]], 0.06, 0.019)
+      if (x < SPRINT.to) line([[x, -r], [SPRINT.to, -r]], 0.06, 0.019)
+    }
+  }
   for (const x of [SPRINT.from + 3, 34, SPRINT.to - 1]) line([[x, -KERB.r], [x, -KERB.r - 8 * LANE]], 0.08, 0.022)
   // lane numbers, read by a runner at the start who faces +x
   for (let n = 1; n <= 8; n++) {

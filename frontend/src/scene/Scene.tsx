@@ -6,13 +6,15 @@ import { BlendFunction, Effect, ToneMappingMode } from 'postprocessing'
 import { COLORS } from '../colors'
 import { WebGLRenderTarget, type Mesh } from 'three'
 import { stadium } from '../store'
+import './coplanar'
+import { AwayFence } from './AwayFence'
 import { Barriers } from './Barriers'
 import { Bowl } from './Bowl'
-import { openAir } from './layout'
+import { openAir, awayFence } from './layout'
 import { Boxes } from './Boxes'
 import { Dugouts } from './Dugouts'
 import { SeatMatch } from '../players/Players'
-import { CameraRig, FOV } from './CameraRig'
+import { CameraRig, FOV, SEAT_NEAR } from './CameraRig'
 import { Pitch } from './Pitch'
 import { Exterior } from './Exterior'
 import { Roof } from './Roof'
@@ -156,7 +158,7 @@ export function Scene() {
       // nothing draws until the shaders are linked, or the first draw would link them blocking
       frameloop={compiled ? 'always' : 'never'}
       dpr={[1, 1.5]}
-      camera={{ fov: FOV, near: 0.3, far: 4500, position: [0, 700, 300] }}
+      camera={{ fov: FOV, near: SEAT_NEAR, far: 4500, position: [0, 700, 300] }}
       gl={{ antialias: false, toneMapping: 0, toneMappingExposure: 0.85 }}
     >
       <color attach="background" args={[COLORS.sky]} />
@@ -194,6 +196,7 @@ export function Scene() {
         <Boxes />
         <Dugouts />
         <Barriers />
+        {awayFence && <AwayFence spec={awayFence} />}
         <Vomitories />
         <CameraRig />
         <LabelProjector />
