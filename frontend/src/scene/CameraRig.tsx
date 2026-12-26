@@ -1,19 +1,21 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { CameraControls, CameraControlsImpl } from '@react-three/drei'
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
 import { EYE_HEIGHT, tierBack, tierTop } from '../stadium/geometry'
 import { blockById, seatById, stadium, standById, useStore } from '../store'
 import { useReducedMotion } from '../useReducedMotion'
-import { FOV, frameBlocks as frame, frameSector, type Shot } from './cameraFraming'
+import { FOV, clearElevation, frameBlocks as frame, frameOverview, frameSector, type Obstacle, type Shot } from './cameraFraming'
+import { useWorld, type World } from './worldData'
 
 export { FOV } from './cameraFraming'
 
-const OVERVIEW_WIDE = new Vector3(-70, 125, 120)
-const OVERVIEW_TALL = new Vector3(-150, 135, 40)
 const LOOK_SPEED = 0.12
 const OVERVIEW_LOOK_SPEED = 0.3
 const ROOF_EDGE = 0.9
+// how far down and up the overview can be dragged: an elevation, and an angle from straight above
+const LOWEST = MathUtils.degToRad(9)
+const HIGHEST = MathUtils.degToRad(35)
 
 const frameBlocks = (ids: string[], elev: number, aspect: number, fov?: number, width?: number, yaw?: number) =>
   frame(ids.map((id) => blockById.get(id)!), elev, aspect, fov, width, yaw)
@@ -30,10 +32,9 @@ function underRoof(blockId: string) {
   return behind > 0 ? Math.max(MathUtils.degToRad(9), Math.atan2(roof.hInner - ROOF_EDGE - head, behind)) : Infinity
 }
 
-function shotFor(level: string, standId: string | null, blockId: string | null, seatId: string | null, aspect: number): Shot {
-  const fit = Math.max(1, 1.3 / aspect)
+function shotFor(level: string, standId: string | null, blockId: string | null, seatId: string | null, aspect: number, obstacles: Obstacle[]): Shot {
   // portrait screens need the camera further out to fit a whole stand, so they look down from higher up, over the opposite roof
-  const elev = MathUtils.degToRad(aspect < 1 ? 30 : 16)
+  const elev = MathUtils.degToRad(aspect < 1 ? 24 : 12)
   if (level === 'stand' && standId) {
     const ids = standById.get(standId)!.blockIds
     if (stadium.id === 'vasil-levski') {
@@ -66,11 +67,15 @@ function shotFor(level: string, standId: string | null, blockId: string | null, 
     const view = stadium.dressing?.views?.[blockId]
     return frameBlocks([blockId], view?.tilt ? MathUtils.degToRad(view.tilt) : Math.min(elev, underRoof(blockId)), aspect, undefined, undefined, view?.yaw)
   }
-  // portrait screens look down the pitch so the long side fills the height
-  const base = aspect < 1 ? OVERVIEW_TALL : OVERVIEW_WIDE
-  const scale = stadium.dressing?.openAir ? (aspect < 1 ? 1.95 : 1.24) : 1
-  return { pos: base.clone().multiplyScalar(Math.min(fit, 1.25) * scale), target: new Vector3(0, 6, 0) }
+  return frameOverview(stadium, aspect, obstacles)
 }
+
+/** what the overview has to look over and stay out of */
+const obstaclesOf = (world: World): Obstacle[] => [
+  ...world.buildings.map(({ ring, height }) => ({ x: ring[0][0], z: ring[0][1], height: height + world.ground(...ring[0]) })),
+  // the odd crown in front hides little
+  ...world.trees.map(({ x, z, height }) => ({ x, z, height: height * 0.7 + world.ground(x, z) })),
+]
 
 const SEAT_MS = 1700
 const SECTOR_MS = 1150
@@ -80,8 +85,8 @@ const MAX_STEP_MS = 60
 export const SEAT_NEAR = 0.3
 
 /** once the camera has left seat view, the match on the pitch can go */
-function settle(c: CameraControlsImpl, level: string) {
-  applyLimits(c, level)
+function settle(c: CameraControlsImpl, level: string, obstacles: Obstacle[]) {
+  applyLimits(c, level, obstacles)
   if (level !== 'seat') useStore.getState().endMatch()
 }
 
@@ -103,13 +108,13 @@ const yawPitch = (d: Vector3) => [Math.atan2(d.x, d.z), Math.asin(d.y / d.length
 const wrapAngle = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
 
 // stand and block views are fixed framings; only the overview and the seat view can be dragged
-function applyLimits(c: CameraControlsImpl, level: string) {
+function applyLimits(c: CameraControlsImpl, level: string, obstacles: Obstacle[]) {
   const seat = level === 'seat'
   const fixed = level === 'stand' || level === 'block'
   c.minDistance = 0.01
   c.maxDistance = 1000
-  c.maxPolarAngle = seat ? Math.PI * 0.95 : level === 'overview' ? 1.0 : Math.PI
-  c.minPolarAngle = seat ? 0.05 : level === 'overview' ? 0.15 : 0
+  c.maxPolarAngle = seat ? Math.PI * 0.95 : level === 'overview' ? Math.PI / 2 - Math.max(LOWEST, clearElevation(obstacles, c.distance)) : Math.PI
+  c.minPolarAngle = seat ? 0.05 : level === 'overview' ? HIGHEST : 0
   const speed = seat ? -LOOK_SPEED : fixed ? 0 : OVERVIEW_LOOK_SPEED
   c.azimuthRotateSpeed = speed
   c.polarRotateSpeed = speed
@@ -117,6 +122,8 @@ function applyLimits(c: CameraControlsImpl, level: string) {
 
 export function CameraRig() {
   const ref = useRef<CameraControlsImpl>(null)
+  const world = useWorld(stadium.id)
+  const obstacles = useMemo(() => obstaclesOf(world), [world])
   const level = useStore((s) => s.level)
   const standId = useStore((s) => s.standId)
   const blockId = useStore((s) => s.blockId)
@@ -144,7 +151,7 @@ export function CameraRig() {
 
   useLayoutEffect(() => {
     const c = ref.current!
-    const shot = shotFor(level, standId, blockId, viewSeat, aspect)
+    const shot = shotFor(level, standId, blockId, viewSeat, aspect, obstacles)
     const from = previous.current
     const turning = seatView !== (from.level === 'seat')
     const crossing = from.standId && standId && from.standId !== standId
@@ -153,7 +160,7 @@ export function CameraRig() {
     firstView.current = false
     useStore.setState({ labelsReady: false })
     const finish = () => {
-      settle(c, level)
+      settle(c, level, obstacles)
       if (level === 'overview' || level === 'stand') useStore.setState({ labelsReady: true })
     }
     tween.current = null
@@ -175,9 +182,9 @@ export function CameraRig() {
       duration: turning ? SEAT_MS : crossing || intro ? SECTOR_MS : MAP_MS,
       path: turning ? 'straight' : !crossing ? 'orbit' : aspect < 1 ? 'portrait' : 'straight',
     }
-  }, [level, standId, blockId, seatView, viewSeat, aspect, reduced, camera])
+  }, [level, standId, blockId, seatView, viewSeat, aspect, reduced, camera, obstacles])
 
-  useFrame((_, dt) => {
+  useFrame(({ invalidate }, dt) => {
     const c = ref.current
     if (!c) return
     const tw = tween.current
@@ -188,6 +195,7 @@ export function CameraRig() {
       camera.updateProjectionMatrix()
     }
     if (tw) {
+      invalidate()
       tw.ms += Math.min(dt * 1000, MAX_STEP_MS)
       const k = Math.min(1, tw.ms / tw.duration)
       const e = k * k * (3 - 2 * k)

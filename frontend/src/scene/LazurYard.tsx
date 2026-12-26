@@ -10,7 +10,7 @@ import { clubBag } from './minyorClubKit'
 import { buildOuter } from './lazurYardOuter'
 import { boardTexture, fenceTexture } from './lazurYardTex'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 
 // everything plain is one mesh, coloured by vertex
 const FLAT: Record<string, string> = {
@@ -76,7 +76,7 @@ export function LazurYard() {
     </Solid>
     <mesh position={[-108.13, 14.4, 3]} rotation-y={Math.PI / 2} raycast={noRaycast}>
       <planeGeometry args={[6.9, 4.9]} />
-      <meshBasicMaterial map={screen} fog={false} />
+      <meshBasicMaterial map={screen} color={SCREEN_GAIN} fog={false} />
     </mesh>
   </>
 }

@@ -1,5 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { AdditiveBlending, DoubleSide } from 'three'
+import { useGrain } from './grain'
+import { MIRROR } from './evening'
 import { noRaycast } from './band'
 import { buildFacade } from './beroeMainFacade'
 import { buildField } from './beroeMainField'
@@ -32,6 +34,7 @@ function build() {
 
 /** part 1 of „Берое“: main stand roof, boxes, VIP/press terrace, facade, four floodlight masts, halfway tunnel & shelters */
 export function BeroeMain() {
+  const grain = useGrain()
   const g = useMemo(build, [])
   const concrete = useConcrete()
   const [ribs, sconceTex] = useMemo(() => [ribTexture(), sconceGlowTexture()], [])
@@ -49,13 +52,13 @@ export function BeroeMain() {
       <meshLambertMaterial {...concrete.maps} color={concrete.color} vertexColors emissive="#4a4640" side={DoubleSide} />
     </mesh>
     <mesh geometry={g.solid} raycast={noRaycast}>
-      <meshLambertMaterial vertexColors emissive="#252728" side={DoubleSide} />
+      <meshStandardMaterial vertexColors emissive="#252728" roughness={0.85} {...grain('plaster')} side={DoubleSide} />
     </mesh>
     <mesh geometry={g.metal} raycast={noRaycast}>
-      <meshLambertMaterial map={ribs} vertexColors emissive="#1c1817" side={DoubleSide} />
+      <meshStandardMaterial map={ribs} vertexColors roughness={0.72} metalness={0.25} emissive="#1c1817" side={DoubleSide} />
     </mesh>
     <mesh geometry={g.glass} raycast={noRaycast}>
-      <meshStandardMaterial color="#1d2730" emissive="#090e14" roughness={0.28} metalness={0.15} side={DoubleSide} />
+      <meshStandardMaterial color="#1d2730" emissive="#090e14" roughness={0.28} metalness={0.15} {...MIRROR} side={DoubleSide} />
     </mesh>
     <mesh geometry={g.clearGlass} raycast={noRaycast}>
       <meshStandardMaterial color="#b8ccd4" roughness={0.15} transparent opacity={0.22} depthWrite={false} side={DoubleSide} />

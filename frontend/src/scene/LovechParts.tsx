@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { DoubleSide } from 'three'
+import { MIRROR } from './evening'
 import { useConcrete } from './concrete'
 import type { Bag } from './ivayloYardKit'
 import { useGrain } from './grain'
@@ -29,7 +30,7 @@ export function LovechParts({ pieces }: { pieces: Bag['pieces'] }) {
       <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.14} roughness={0.9} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>}
     {pieces.glass && <Solid pieces={pieces.glass}>
-      <meshStandardMaterial color="#27313f" emissive="#3a3040" emissiveIntensity={0.45} roughness={0.35} side={DoubleSide} />
+      <meshStandardMaterial color="#27313f" emissive="#3a3040" emissiveIntensity={0.45} roughness={0.35} {...MIRROR} side={DoubleSide} />
     </Solid>}
     {pieces.clear && <Solid pieces={pieces.clear}>
       <meshStandardMaterial color="#3d5272" transparent opacity={0.22} depthWrite={false} roughness={0.3} side={DoubleSide} />

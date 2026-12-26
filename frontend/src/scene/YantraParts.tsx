@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { Color, DoubleSide, Float32BufferAttribute, type Texture } from 'three'
+import { MIRROR } from './evening'
 import { useConcrete } from './concrete'
 import type { Bag } from './ivayloYardKit'
 import { useGrain } from './grain'
@@ -41,7 +42,7 @@ export function YantraParts({ bag, panel }: { bag: Bag; panel?: Texture }) {
       <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.12} roughness={0.9} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>}
     {pieces.glass && <Solid pieces={pieces.glass}>
-      <meshStandardMaterial color="#27313f" emissive="#3a3040" emissiveIntensity={0.45} roughness={0.35} side={DoubleSide} />
+      <meshStandardMaterial color="#27313f" emissive="#3a3040" emissiveIntensity={0.45} roughness={0.35} {...MIRROR} side={DoubleSide} />
     </Solid>}
     {panel && pieces.panel && <Solid pieces={pieces.panel}>
       <meshStandardMaterial map={panel} emissive="#ffffff" emissiveMap={panel} emissiveIntensity={0.2} roughness={0.85} side={DoubleSide} />

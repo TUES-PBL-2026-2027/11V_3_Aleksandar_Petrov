@@ -4,6 +4,7 @@ import { COLORS } from '../colors'
 import { PARAPET, pathPoint, slotLength, tierBack, tierTop } from '../stadium/geometry'
 import type { TierProfile } from '../stadium/types'
 import { stadium } from '../store'
+import { MIRROR } from './evening'
 import { useCladding } from './architecture'
 import { type Path, along, band, beamMatrix, boxMatrix, noRaycast, segPaths } from './band'
 import { GLASS_BAY, glassTexture } from './canvasTextures'
@@ -47,7 +48,7 @@ function Glazing() {
   return (
     <group>
       <mesh geometry={g.pane} raycast={noRaycast}>
-        <meshStandardMaterial color="#0d1218" roughness={0.18} metalness={0.5} emissive="#ffffff" emissiveMap={g.tex} emissiveIntensity={0.85} envMapIntensity={0.8} side={2} />
+        <meshStandardMaterial color="#0d1218" roughness={0.18} metalness={0.5} emissive="#ffffff" emissiveMap={g.tex} emissiveIntensity={0.85} envMapIntensity={0.8} {...MIRROR} side={2} />
       </mesh>
       <mesh geometry={g.slab} raycast={noRaycast} receiveShadow>
         <meshStandardMaterial color={look.concrete ?? COLORS.concrete} roughness={0.95} side={2} {...paved({ world: true, bay: [4, 4] })} />

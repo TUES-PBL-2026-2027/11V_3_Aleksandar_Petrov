@@ -14,7 +14,7 @@ const STADIUM_RANGE_M = 400
 /** how much further out a level holds than where it starts, so it doesn't flip back and forth at the limit */
 const ZOOM_SLACK = 0.3
 // long enough for most satellite tiles to arrive on the way
-const FLIGHT_MS = { country: 1600, city: 2200, stadium: 1800 }
+const FLIGHT_MS = { country: 1400, city: 1750, stadium: 1500 }
 
 export interface View {
   level: 'country' | 'city' | 'stadium'

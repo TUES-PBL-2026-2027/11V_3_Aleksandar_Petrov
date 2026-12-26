@@ -11,7 +11,7 @@ import { buildMasts, buildProps, SCREEN, SCREEN_TURN } from './lokomotivGoYardPr
 import { buildStands } from './lokomotivGoYardStands'
 import { signAtlas } from './lokomotivGoYardTex'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 import { YantraParts } from './YantraParts'
 
 function build() {
@@ -45,7 +45,7 @@ export function LokomotivGoYard() {
     <group position={[SCREEN.x, SCREEN.y, SCREEN.z]} rotation-y={SCREEN_TURN}>
       <mesh position-z={0.01} raycast={noRaycast}>
         <planeGeometry args={[SCREEN.width, SCREEN.height]} />
-        <meshBasicMaterial map={screen} toneMapped={false} />
+        <meshBasicMaterial map={screen} color={SCREEN_GAIN} toneMapped={false} />
       </mesh>
     </group>
   </>

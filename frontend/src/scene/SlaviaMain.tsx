@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { DoubleSide } from 'three'
+import { MIRROR } from './evening'
 import { noRaycast } from './band'
 import { paint } from './canvasTextures'
 import { useConcrete } from './concrete'
@@ -14,6 +15,8 @@ function build() {
   const building = buildSlaviaBuilding(parts)
   return { ...parts, ...building, tunnelCover: buildSlaviaGround(parts) }
 }
+
+const WINDOW = { emissiveIntensity: 0.08, roughness: 0.45, ...MIRROR }
 
 export function SlaviaMain() {
   const { solids, boxes, lettering, crest, tunnelCover } = useMemo(build, [])
@@ -35,7 +38,7 @@ export function SlaviaMain() {
     {[...boxes].map(([name, matrices]) => <Members key={name} matrices={matrices}>
       <meshStandardMaterial
         color={slaviaSurfaces[name]} emissive={slaviaSurfaces[name]}
-        emissiveIntensity={name === 'window' ? 0.08 : 0.15} roughness={name === 'window' ? 0.45 : 0.88}
+        emissiveIntensity={0.15} roughness={0.88} {...(name === 'window' && WINDOW)}
       />
     </Members>)}
     <mesh geometry={tunnelCover} raycast={noRaycast}>

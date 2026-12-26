@@ -1,5 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { DoubleSide } from 'three'
+import { useGrain } from './grain'
+import { MIRROR } from './evening'
 import { noRaycast } from './band'
 import { meshTexture, ribTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
@@ -19,6 +21,7 @@ function build() {
 
 /** the two covered stands: roofs, masts, walls, the way out, front walls and fences */
 export function LazurRoofs() {
+  const grain = useGrain()
   const g = useMemo(build, [])
   const concrete = useConcrete()
   const [bars, ribs] = useMemo(() => [meshTexture([0.16, 1.6]), ribTexture()], [])
@@ -31,13 +34,13 @@ export function LazurRoofs() {
       <meshLambertMaterial {...concrete.maps} color={CREAM} emissive="#6e6757" side={DoubleSide} />
     </mesh>
     <mesh geometry={g.solid} raycast={noRaycast}>
-      <meshLambertMaterial vertexColors emissive="#2a2823" side={DoubleSide} />
+      <meshStandardMaterial vertexColors emissive="#2a2823" roughness={0.85} {...grain('plaster')} side={DoubleSide} />
     </mesh>
     <mesh geometry={g.sheet} raycast={noRaycast}>
-      <meshLambertMaterial map={ribs} color="#e2e5e6" emissive="#26272a" side={DoubleSide} />
+      <meshStandardMaterial map={ribs} roughness={0.72} metalness={0.25} color="#e2e5e6" emissive="#26272a" side={DoubleSide} />
     </mesh>
     <mesh geometry={g.glass} raycast={noRaycast}>
-      <meshStandardMaterial color="#2b3b4c" emissive="#101820" roughness={0.35} side={DoubleSide} />
+      <meshStandardMaterial color="#2b3b4c" emissive="#101820" roughness={0.35} {...MIRROR} side={DoubleSide} />
     </mesh>
     <mesh geometry={g.warm} raycast={noRaycast}>
       <meshBasicMaterial color="#8a6a42" side={DoubleSide} />

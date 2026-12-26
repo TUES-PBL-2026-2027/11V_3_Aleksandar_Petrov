@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { DoubleSide } from 'three'
+import { MIRROR } from './evening'
 import { meshTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
 import { useGrain } from './grain'
@@ -7,7 +8,10 @@ import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import type { Pieces } from './ogostaYardKit'
 import type { Sheet } from './ogostaYardTex'
-import { useCrest } from './useCrest'
+import { preloadPicture, useCrest } from './useCrest'
+
+preloadPicture('/assets/textures/ogosta-arms.webp')
+preloadPicture('/assets/textures/ogosta-bfu.webp')
 
 
 export function OgostaParts({ pieces, boards }: { pieces: Pieces; boards: Sheet }) {
@@ -36,7 +40,7 @@ export function OgostaParts({ pieces, boards }: { pieces: Pieces; boards: Sheet 
       <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.22} roughness={0.9} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>}
     {pieces.glass && <Solid pieces={pieces.glass}>
-      <meshStandardMaterial color="#27313f" emissive="#3a3040" emissiveIntensity={0.45} roughness={0.35} side={DoubleSide} />
+      <meshStandardMaterial color="#27313f" emissive="#3a3040" emissiveIntensity={0.45} roughness={0.35} {...MIRROR} side={DoubleSide} />
     </Solid>}
     {pieces.panel && <Solid pieces={pieces.panel}>
       <meshStandardMaterial map={panels} emissive="#ffffff" emissiveMap={panels} emissiveIntensity={0.22} roughness={0.85} />

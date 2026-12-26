@@ -5,8 +5,8 @@ export const COLORS = {
   skyPink: '#a96e7d',
   skyHorizon: '#d98a64',
   skyGlow: '#f2a470',
-  /** the grass far away: the fog fades to it, and the mountains rise out of it */
-  land: '#18241f',
+  /** the evening haze: the fog fades to it, and the mountains rise out of it */
+  land: '#383a50',
   concrete: '#b9bdc2',
   nosing: '#c4202a',
   roof: '#5d6470',

@@ -7,7 +7,7 @@ import { noRaycast } from './band'
 import { yardBag } from './ivayloYardKit'
 import { Solid } from './LautaMainSolid'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 import { YantraParts } from './YantraParts'
 
 function build() {
@@ -33,7 +33,7 @@ export function BonchukYard() {
     </Solid>
     <mesh position={[SCREEN.x, SCREEN.y, SCREEN.z]} rotation-y={-Math.PI / 2} raycast={noRaycast}>
       <planeGeometry args={[SCREEN.width, SCREEN.height]} />
-      <meshBasicMaterial map={screen} toneMapped={false} />
+      <meshBasicMaterial map={screen} color={SCREEN_GAIN} toneMapped={false} />
     </mesh>
   </>
 }

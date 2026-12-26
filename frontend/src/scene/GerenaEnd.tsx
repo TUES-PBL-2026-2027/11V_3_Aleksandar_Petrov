@@ -2,14 +2,18 @@ import { useMemo } from 'react'
 import { useTexture } from '@react-three/drei'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { BufferGeometry, ExtrudeGeometry, Float32BufferAttribute, Matrix4, Shape, SRGBColorSpace, type Texture, Vector2, Vector3 } from 'three'
+import { preloadTextures } from './assets'
 import { cornerStand } from '../demo/georgiAsparuhov'
 import { stadium } from '../store'
 import { band, beamMatrix, boxMatrix, noRaycast, segPaths } from './band'
 import { BANK, CORNER, CREST, HOARDING, PLATEAU, profileY } from './gerenaSite'
 import { hoardingTexture } from './gerenaTextures'
 import { Members } from './Members'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 import { useCrest } from './useCrest'
+
+const BANNER = '/assets/logos/levski-bank-banner.webp'
+preloadTextures(BANNER)
 
 const { shape } = stadium
 const FRONT = shape.a + shape.r0
@@ -76,7 +80,7 @@ function Scoreboard() {
       <mesh geometry={g.white} position-y={g.top} raycast={noRaycast}><meshStandardMaterial color="#e9ecef" emissive="#2a2f36" roughness={0.8} /></mesh>
       <mesh position={[0, g.y0 + BOARD.height / 2, 0.5]} raycast={noRaycast}>
         <planeGeometry args={[BOARD.width - 2 * BOARD.frame, BOARD.height - 2 * BOARD.frame]} />
-        <meshBasicMaterial map={screen} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
+        <meshBasicMaterial map={screen} color={SCREEN_GAIN} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} />
       </mesh>
     </group>
     <Members matrices={rail}><meshStandardMaterial color="#8d949b" metalness={0.3} roughness={0.5} /></Members>
@@ -141,7 +145,7 @@ function Hoarding() {
 
 /** the club crest painted across the slope below the scoreboard, and the hoarding below it */
 export function NorthEnd() {
-  const crest = useTexture('/assets/logos/levski-bank-banner.png', (texture) => {
+  const crest = useTexture(BANNER, (texture) => {
     texture.colorSpace = SRGBColorSpace
     texture.anisotropy = 8
   })

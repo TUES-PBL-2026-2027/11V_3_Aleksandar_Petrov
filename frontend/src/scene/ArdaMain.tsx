@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from 'react'
 import { BoxGeometry, DoubleSide, Matrix4, Object3D, PlaneGeometry } from 'three'
 import { stadium } from '../store'
+import { useGrain } from './grain'
+import { MIRROR } from './evening'
 import { noRaycast } from './band'
 import { buildRampAndCabin } from './ardaMainCabin'
 import { buildFacadeAndPark } from './ardaMainFacade'
@@ -56,6 +58,7 @@ function build() {
 
 /** part 1 of „Арена Арда“: ribbed main roof, tunnel, VIP boxes & lodge, side stairs & landings, ramp, commentators' cabin, yellow facade & car park */
 export function ArdaMain() {
+  const grain = useGrain()
   const g = useMemo(build, [])
   const crest = useCrest()
 
@@ -85,25 +88,25 @@ export function ArdaMain() {
 
   return <group>
     <mesh geometry={g.wall} raycast={noRaycast} receiveShadow>
-      <meshLambertMaterial vertexColors emissive="#33343a" side={DoubleSide} />
+      <meshStandardMaterial vertexColors emissive="#33343a" roughness={0.85} {...grain('plaster')} side={DoubleSide} />
     </mesh>
     <mesh geometry={g.solid} raycast={noRaycast}>
-      <meshLambertMaterial vertexColors emissive="#2a2e35" side={DoubleSide} />
+      <meshStandardMaterial vertexColors emissive="#2a2e35" roughness={0.85} {...grain('plaster')} side={DoubleSide} />
     </mesh>
     <mesh geometry={g.facadeYellow} raycast={noRaycast}>
-      <meshLambertMaterial vertexColors emissive="#d2b612" side={DoubleSide} />
+      <meshStandardMaterial vertexColors emissive="#d2b612" roughness={0.85} {...grain('plaster')} side={DoubleSide} />
     </mesh>
     <mesh geometry={g.asphalt} raycast={noRaycast} receiveShadow>
       <meshLambertMaterial vertexColors emissive="#1c2026" polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} />
     </mesh>
     <mesh geometry={g.glass} raycast={noRaycast}>
-      <meshStandardMaterial color="#0e1722" emissive="#060c14" roughness={0.22} metalness={0.14} transparent opacity={0.64} side={DoubleSide} />
+      <meshStandardMaterial color="#0e1722" emissive="#060c14" roughness={0.22} metalness={0.14} transparent opacity={0.64} {...MIRROR} side={DoubleSide} />
     </mesh>
     <mesh geometry={g.warm} raycast={noRaycast}>
       <meshBasicMaterial vertexColors side={DoubleSide} />
     </mesh>
     <mesh geometry={g.roofFascia} raycast={noRaycast}>
-      <meshLambertMaterial map={fasciaTex} emissive="#ffffff" emissiveMap={fasciaTex} emissiveIntensity={0.26} side={DoubleSide} />
+      <meshStandardMaterial map={fasciaTex} roughness={0.72} metalness={0.25} emissive="#ffffff" emissiveMap={fasciaTex} emissiveIntensity={0.26} side={DoubleSide} />
     </mesh>
     <mesh geometry={g.tunnelSign} raycast={noRaycast}>
       <meshLambertMaterial map={tunnelTex} emissive="#ffffff" emissiveMap={tunnelTex} emissiveIntensity={0.08} side={DoubleSide} />
@@ -121,7 +124,7 @@ export function ArdaMain() {
       <meshLambertMaterial map={panelTex} emissive="#ffffff" emissiveMap={panelTex} emissiveIntensity={0.22} side={DoubleSide} />
     </mesh>
     <Members matrices={g.vipCrests} geometry={VIP_COVER}>
-      <meshLambertMaterial color={C.navy} emissive="#0c1a4c" />
+      <meshStandardMaterial color={C.navy} roughness={0.72} metalness={0.25} emissive="#0c1a4c" />
     </Members>
     <Members matrices={g.vipCrests} geometry={CREST_QUAD}>
       <meshLambertMaterial map={vipTex} transparent alphaTest={0.25} emissive="#ffffff" emissiveMap={vipTex} emissiveIntensity={0.18} />

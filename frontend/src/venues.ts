@@ -70,5 +70,8 @@ export const venues: Venue[] = [
   { spec: lokomotivGo, coords: [25.6804779, 43.1235813], bearing: 359.2, horizon: 'gornaOryahovitsa', footprint: [212, 152], outline: STADIUM_OUTLINES['lokomotiv-go'] },
 ]
 
+/** what stands round a stadium, written by scripts/world.py */
+export const worldUrl = (id: string) => `/assets/world/${id}.json`
+
 const id = new URLSearchParams(globalThis.location?.search).get('stadium')
 export const currentVenue = venues.find(({ spec }) => spec.id === id)

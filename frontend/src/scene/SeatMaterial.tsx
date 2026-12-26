@@ -38,7 +38,8 @@ float exposed = max(smoothstep(0.16, 0.205, abs(vSeat.x)), smoothstep(0.72, 0.78
 exposed = max(exposed, smoothstep(0.16, 0.215, vSeat.z));
 float grazing = 1.0 - smoothstep(0.06, 0.42, max(dot(normal, geometryViewDir), 0.0));
 float seatReflect = mix(0.15, 1.0 + 0.18 * exposed * grazing * seatDetail, vSeatPlastic);
-reflectedLight.directSpecular *= seatReflect;
+// a lamp's sparkle on plastic stays too weak for the bloom to spread
+reflectedLight.directSpecular = min(reflectedLight.directSpecular * seatReflect, vec3(0.6));
 reflectedLight.indirectSpecular *= seatReflect;
 `
 

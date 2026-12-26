@@ -5,6 +5,7 @@ import { crestBanners } from '../demo/georgiAsparuhov'
 import { PARAPET, SLOTS, slotLength, tierBack, tierTop } from '../stadium/geometry'
 import type { SlotId, TierProfile } from '../stadium/types'
 import { stadium } from '../store'
+import { MIRROR } from './evening'
 import { useCladding } from './architecture'
 import { Members } from './Members'
 import { band, beamMatrix, boxMatrix, noRaycast } from './band'
@@ -198,7 +199,7 @@ function MainStand() {
     <Members matrices={units}><meshStandardMaterial color="#b9bfc6" roughness={0.65} metalness={0.25} {...clad({ world: true, bay: [0.95, 40], lip: true })} /></Members>
     <Members matrices={blueTrim}><meshStandardMaterial color="#164897" emissive="#051637" {...clad({ world: true, bay: [3.3, 40], lip: true, wear: 0.7 })} /></Members>
     {panes.map((geometry,i) => <mesh key={i} geometry={geometry} raycast={noRaycast}>
-      <meshStandardMaterial color="#293b52" emissive="#ffecc9" emissiveMap={glass} emissiveIntensity={i ? 0.44 : 0.75} side={2} roughness={0.27} />
+      <meshStandardMaterial color="#293b52" emissive="#ffecc9" emissiveMap={glass} emissiveIntensity={i ? 0.44 : 0.75} {...MIRROR} side={2} roughness={0.27} />
     </mesh>)}
     {/* the group is turned round: a board facing the pitch is turned once more */}
     {loges.map((draw, i) => <Print key={i} width={5} height={0.8} draw={draw} position={[i ? -25 : 25, floor - 0.5, back - 0.8]} rotation-y={Math.PI} />)}

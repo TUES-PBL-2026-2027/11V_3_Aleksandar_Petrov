@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { DoubleSide, PlaneGeometry } from 'three'
 import { SCOREBOARD } from '../demo/lokomotivSofia'
+import { MIRROR } from './evening'
 import { noRaycast } from './band'
 import { meshTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
@@ -10,9 +11,8 @@ import { buildLokomotivAGrounds } from './lokomotivAGrounds'
 import { buildLokomotivAHall } from './lokomotivAHall'
 import { fasciaSignTexture, hallPanelTexture, perimeterBannerTexture, tunnelHoodTexture } from './lokomotivATextures'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 
-const VIDEO_GAIN = 1.15
 const BOARD_RED = '#8f1c20'
 
 function Scoreboard() {
@@ -60,7 +60,7 @@ function Scoreboard() {
       </mesh>
       {/* LED screen face using shared useScoreScreen (both crests, score, match time) */}
       <mesh geometry={faceGeo} position={[0, cy, 0.06]} raycast={noRaycast}>
-        <meshBasicMaterial map={screenMap} color={[VIDEO_GAIN, VIDEO_GAIN, VIDEO_GAIN]} fog={false} />
+        <meshBasicMaterial map={screenMap} color={SCREEN_GAIN} fog={false} />
       </mesh>
     </group>
   )
@@ -97,7 +97,7 @@ export function LokomotivA() {
       <Solid pieces={hall.stucco}><meshStandardMaterial color="#d4d4cf" emissive="#b8b8b0" emissiveIntensity={0.14} roughness={0.85} side={DoubleSide} /></Solid>
       <Solid pieces={hall.redTrim}><meshStandardMaterial color="#a61e26" emissive="#701318" emissiveIntensity={0.18} roughness={0.78} side={DoubleSide} /></Solid>
       <Solid pieces={hall.darkFrame}><meshStandardMaterial color="#202329" roughness={0.85} side={DoubleSide} /></Solid>
-      <Solid pieces={hall.windowGlass}><meshStandardMaterial color="#1e2d3d" emissive="#0c1520" emissiveIntensity={0.22} roughness={0.35} transparent opacity={0.48} depthWrite={false} side={DoubleSide} /></Solid>
+      <Solid pieces={hall.windowGlass}><meshStandardMaterial color="#1e2d3d" emissive="#0c1520" emissiveIntensity={0.22} roughness={0.35} transparent opacity={0.48} {...MIRROR} depthWrite={false} side={DoubleSide} /></Solid>
       <Solid pieces={hall.yellowPaint}><meshStandardMaterial color="#d8b818" emissive="#b89810" emissiveIntensity={0.2} roughness={0.85} side={DoubleSide} /></Solid>
       <Solid pieces={hall.boothWhite}><meshStandardMaterial color="#e0e2dd" emissive="#b8bcb4" emissiveIntensity={0.16} roughness={0.82} side={DoubleSide} /></Solid>
       <Solid pieces={hall.steel}><meshStandardMaterial color="#454b54" roughness={0.7} metalness={0.3} side={DoubleSide} /></Solid>

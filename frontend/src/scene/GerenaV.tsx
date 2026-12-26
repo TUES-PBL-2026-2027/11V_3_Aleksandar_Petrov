@@ -5,6 +5,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { AMBULANCE_PASSAGE, CREST_WINDOW, MAIN_PORTALS, PLAYER_BANNERS, PLAYER_NOTCH, ambulanceBay, crestBanners, mainStandInset } from '../demo/georgiAsparuhov'
 import { PARAPET, pathPoint, rowDepth, rowHeight, slotLength, tierBack, tierTop } from '../stadium/geometry'
 import { stadium } from '../store'
+import { MIRROR } from './evening'
 import { useCladding } from './architecture'
 import { band, beamMatrix, boxMatrix, noRaycast, segPaths, type Path } from './band'
 import { glassTexture, paint } from './canvasTextures'
@@ -101,7 +102,7 @@ export function CentreBuilding() {
     <Members matrices={g.plant}><meshStandardMaterial color="#b3bac1" roughness={0.7} /></Members>
     <mesh geometry={g.dish} raycast={noRaycast}><meshStandardMaterial color="#d5d8da" roughness={0.6} /></mesh>
     {g.glazed.map((geometry, i) => <mesh key={i} geometry={geometry} raycast={noRaycast}>
-      <meshStandardMaterial color="#293b52" emissive="#ffecc9" emissiveMap={g.glow} emissiveIntensity={0.42} side={2} roughness={0.27} />
+      <meshStandardMaterial color="#293b52" emissive="#ffecc9" emissiveMap={g.glow} emissiveIntensity={0.42} {...MIRROR} side={2} roughness={0.27} />
     </mesh>)}
     {g.rear.map((geometry, i) => <mesh key={i} geometry={geometry} raycast={noRaycast}>
       <meshStandardMaterial color="#1c2733" side={2} roughness={0.3} />
@@ -282,7 +283,7 @@ export function PlayerBanners() {
     }
   }, [inner, outer, rows])
   return <>
-    <mesh geometry={g.sheets} raycast={noRaycast}><meshLambertMaterial color="#294fae" emissive="#101f47" side={2} /></mesh>
+    <mesh geometry={g.sheets} raycast={noRaycast}><meshStandardMaterial color="#294fae" roughness={0.55} emissive="#101f47" side={2} /></mesh>
     {[motto, since].map((draw, i) => <Print key={i} width={10.5} height={g.height} draw={draw} position={g.prints[i]} quaternion={g.turn} />)}
   </>
 }

@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { SLOTS, pathPoint, tierTop } from '../stadium/geometry'
 import { rng } from '../rng'
 import { stadium } from '../store'
+import { MIRROR } from './evening'
 import { useCladding } from './architecture'
 import { type Path, type Seg, along, band, boxMatrix, noRaycast, segPaths, whole } from './band'
 import { GLASS_BAY, glassTexture, paint } from './canvasTextures'
@@ -167,7 +168,7 @@ export function Exterior() {
         <meshStandardMaterial color="#76808a" emissive="#76808a" emissiveIntensity={0.15} roughness={0.6} metalness={0.3} side={2} />
       </mesh>
       <mesh geometry={glass} raycast={noRaycast}>
-        <meshStandardMaterial color="#0d1218" roughness={0.18} metalness={0.5} emissive="#ffffff" emissiveMap={warm} emissiveIntensity={0.8} envMapIntensity={0.8} side={2} />
+        <meshStandardMaterial color="#0d1218" roughness={0.18} metalness={0.5} emissive="#ffffff" emissiveMap={warm} emissiveIntensity={0.8} envMapIntensity={0.8} {...MIRROR} side={2} />
       </mesh>
       <mesh geometry={soffit} raycast={noRaycast}>
         <meshStandardMaterial color="#2a2522" roughness={0.7} metalness={0.3} emissive="#ff9a55" emissiveIntensity={0.18} side={2} {...clad({ world: true, bay: [2.4, 2.4] })} />

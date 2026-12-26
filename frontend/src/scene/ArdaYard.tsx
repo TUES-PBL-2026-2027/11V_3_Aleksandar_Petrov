@@ -8,15 +8,17 @@ import { useGrain } from './grain'
 import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import { clubBag } from './minyorClubKit'
-import { useSurface } from './surfaces'
+import { preloadSurface, useSurface } from './surfaces'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 import { buildBowl } from './ardaYardBowl'
 import { BOARD, LANE_W, LANES, R_IN, TRK_CZ, TRK_N, TRK_S } from './ardaYardKit'
 import { BOARD_CENTER_Y, BOARD_H, BOARD_ROT_Y, BOARD_W } from './ardaYardMasts'
 import { buildOuter } from './ardaYardOuter'
 import { barFenceTexture, boardTexture, endLawnTexture, wireMeshTexture } from './ardaYardTex'
 import { buildTrack } from './ardaYardTrack'
+
+preloadSurface('rubber')
 
 const PAINTED: Record<string, string> = {
   kerb: '#e8e7df',
@@ -156,7 +158,7 @@ export function ArdaYard() {
     <LampBank matrices={lamps} mast />
     <mesh position={[sx, BOARD_CENTER_Y, sz]} rotation-y={BOARD_ROT_Y} raycast={noRaycast}>
       <planeGeometry args={[BOARD_W, BOARD_H]} />
-      <meshBasicMaterial map={screen} fog={false} />
+      <meshBasicMaterial map={screen} color={SCREEN_GAIN} fog={false} />
     </mesh>
   </>
 }

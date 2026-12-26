@@ -5,9 +5,9 @@ import { venues } from './venues'
 
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals() })
 
-test('SCENERY covers exactly the lazy chunks of Scene.tsx', async () => {
-  const scene = await readFile(new URL('./scene/Scene.tsx', import.meta.url), 'utf8')
-  const lazy = [...scene.matchAll(/lazy\(\(\) => import\('\.\/(\w+)'\)/g)].map((m) => m[1])
+test('SCENERY covers exactly the chunks of scenery.ts', async () => {
+  const scene = await readFile(new URL('./scene/scenery.ts', import.meta.url), 'utf8')
+  const lazy = [...scene.matchAll(/import\('\.\/(\w+)'\)/g)].map((m) => m[1])
   expect(Object.values(SCENERY).sort()).toEqual(lazy.sort())
   for (const id of Object.keys(SCENERY)) expect(venues.map((v) => v.spec.id)).toContain(id)
 })
@@ -27,9 +27,9 @@ test('downloads each file once, retries failures, ignores unknown ids', async ()
   await run('nope')
   expect(urls()).toEqual([])
   await run('georgi-asparuhov')
-  expect(urls()).toEqual(['/viewer-manifest.json', '/assets/a.js', '/assets/g.js', '/assets/logos/levski.svg'])
+  expect(urls()).toEqual(['/viewer-manifest.json', '/assets/a.js', '/assets/g.js', '/assets/logos/levski.svg', '/assets/world/georgi-asparuhov.json'])
   broken = false
   await run('georgi-asparuhov')
   await run('georgi-asparuhov')
-  expect(urls().slice(4)).toEqual(['/assets/a.js'])
+  expect(urls().slice(5)).toEqual(['/assets/a.js'])
 })

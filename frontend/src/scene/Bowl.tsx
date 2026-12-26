@@ -274,7 +274,7 @@ function BlockMesh({ block, chairs, concrete }: { block: Block; chairs: Chairs; 
       {!block.standing && <instancedMesh
         ref={seatsRef}
         args={[chair, undefined, block.seats.length]}
-        receiveShadow
+        userData={{ shadowless: true }}
         onPointerMove={onSeatMove}
         onPointerOut={onOut}
         onClick={onSeatClick}

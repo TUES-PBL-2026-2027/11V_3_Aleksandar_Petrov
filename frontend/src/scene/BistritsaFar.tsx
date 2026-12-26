@@ -19,9 +19,8 @@ import { useConcrete } from './concrete'
 import { GROUND_GRAIN, useGrain } from './grain'
 import { Solid } from './LautaMainSolid'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 
-const VIDEO_GAIN = 1.12
 
 function mergeOrNull(list: BufferGeometry[]) {
   if (!list.length) return null
@@ -137,7 +136,7 @@ export function BistritsaFar() {
     )}
     {g.screenCards && (
       <mesh geometry={g.screenCards} raycast={noRaycast}>
-        <meshBasicMaterial map={scoreMap} color={[VIDEO_GAIN, VIDEO_GAIN, VIDEO_GAIN]} fog={false} side={DoubleSide} />
+        <meshBasicMaterial map={scoreMap} color={SCREEN_GAIN} fog={false} side={DoubleSide} />
       </mesh>
     )}
   </>

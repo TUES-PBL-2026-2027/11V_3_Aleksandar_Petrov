@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from 'react'
 import { DoubleSide } from 'three'
 import { druzhba } from '../demo/druzhba'
+import { useGrain } from './grain'
+import { MIRROR } from './evening'
 import { noRaycast } from './band'
 import { crestTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
@@ -30,6 +32,7 @@ function build() {
 }
 
 export function DruzhbaMain() {
+  const grain = useGrain()
   const { geometry: g, masts } = useMemo(build, [])
   const { maps } = useConcrete()
   const score = useMemo(() => boardTexture(match), [])
@@ -46,19 +49,19 @@ export function DruzhbaMain() {
       <meshLambertMaterial {...maps} vertexColors side={DoubleSide} emissive="#49453b" />
     </mesh>
     <mesh geometry={g.plaster} raycast={noRaycast} receiveShadow>
-      <meshLambertMaterial vertexColors side={DoubleSide} emissive="#4b463d" />
+      <meshStandardMaterial vertexColors side={DoubleSide} emissive="#4b463d" roughness={0.85} {...grain('plaster')} />
     </mesh>
     <mesh geometry={g.solid} raycast={noRaycast} receiveShadow>
-      <meshLambertMaterial vertexColors side={DoubleSide} emissive="#181b18" />
+      <meshStandardMaterial vertexColors side={DoubleSide} emissive="#181b18" roughness={0.85} {...grain('plaster')} />
     </mesh>
     <mesh geometry={g.roof} raycast={noRaycast} castShadow receiveShadow>
-      <meshLambertMaterial vertexColors side={DoubleSide} emissive="#151918" />
+      <meshStandardMaterial vertexColors side={DoubleSide} emissive="#151918" roughness={0.72} metalness={0.25} />
     </mesh>
     <mesh geometry={g.soffit} raycast={noRaycast}>
-      <meshLambertMaterial vertexColors side={DoubleSide} emissive="#4a4c48" />
+      <meshStandardMaterial vertexColors side={DoubleSide} emissive="#4a4c48" roughness={0.85} {...grain('plaster')} />
     </mesh>
     <mesh geometry={g.glass} raycast={noRaycast}>
-      <meshStandardMaterial vertexColors side={DoubleSide} emissive="#242724" roughness={0.29} metalness={0.18} />
+      <meshStandardMaterial vertexColors emissive="#242724" roughness={0.29} metalness={0.18} {...MIRROR} />
     </mesh>
     <mesh geometry={g.score} raycast={noRaycast}>
       <meshBasicMaterial map={score} toneMapped={false} />

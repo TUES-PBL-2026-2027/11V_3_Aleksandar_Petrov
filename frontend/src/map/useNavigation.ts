@@ -28,6 +28,7 @@ export function useNavigation(map: MapLibreMap | undefined, setHot: (hot: boolea
     prefetchView(map, next)
     frame(map, next)
     cancelWait.current = waitForTiles(map, next.level, () => setLate(true), () => {
+      cancelWait.current = null
       setBuffering(false)
       setLate(false)
     })
@@ -39,6 +40,12 @@ export function useNavigation(map: MapLibreMap | undefined, setHot: (hot: boolea
     const sub = map.on('move', (event) => {
       if (!event.originalEvent) return
       framed.current = false
+      if (cancelWait.current) {
+        cancelWait.current()
+        cancelWait.current = null
+        setBuffering(false)
+        setLate(false)
+      }
       setView((last) => {
         const next = viewAt(map, last)
         if (same(last, next)) return last

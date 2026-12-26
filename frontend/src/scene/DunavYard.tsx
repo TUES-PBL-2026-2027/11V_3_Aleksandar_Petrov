@@ -10,8 +10,10 @@ import { useGrain } from './grain'
 import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import { clubBag } from './minyorClubKit'
-import { useSurface } from './surfaces'
+import { preloadSurface, useSurface } from './surfaces'
 import { useCrest } from './useCrest'
+
+preloadSurface('rubber')
 
 const PAINTED: Record<string, string> = {
   line: '#eceae2',

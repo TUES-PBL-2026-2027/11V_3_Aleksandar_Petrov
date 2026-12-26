@@ -9,7 +9,9 @@ import { stripe } from './paintLines'
 import { Members } from './Members'
 import { AREA, GRASS_NORMAL_SCALE, SURROUND, useGrass } from './grass'
 import { NATIONAL_TRACK, trackCut, trackCutSteps } from './layout'
-import { useSurface } from './surfaces'
+import { preloadSurface, useSurface } from './surfaces'
+
+preloadSurface('rubber')
 
 const { lanes: LANES, width: WIDTH, runoff: RUNOFF } = NATIONAL_TRACK
 const PAINT = 0.05

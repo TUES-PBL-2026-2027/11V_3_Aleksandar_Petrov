@@ -1,5 +1,6 @@
 import { useLoader } from '@react-three/fiber'
 import { RepeatWrapping, SRGBColorSpace, TextureLoader, type Texture } from 'three'
+import { preloadTextures } from './assets'
 
 export type SurfaceKind = 'metal' | 'paving' | 'rubber'
 
@@ -19,6 +20,10 @@ const FILES: Record<SurfaceKind, string[]> = {
   paving: ['/assets/textures/paving_color.jpg', '/assets/textures/paving_normal.jpg'],
   rubber: ['/assets/textures/rubber_color.jpg', '/assets/textures/rubber_normal.jpg'],
 }
+
+export const preloadSurface = (kind: SurfaceKind) => preloadTextures(FILES[kind])
+preloadSurface('metal')
+preloadSurface('paving')
 
 // configure each loader result before its first GPU upload
 const prepared = new WeakMap<Texture, SurfaceSet>()

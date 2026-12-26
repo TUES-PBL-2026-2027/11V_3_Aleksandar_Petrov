@@ -3,6 +3,7 @@ import { cameraOf, type View } from './camera'
 
 /** longest the veil may cover the map after arrival; the tiles underneath are good enough by then */
 const LATE_MAX_MS = 2500
+const VEIL_DELAY_MS = 220
 
 /** maps whose Google tiles failed, so they stay on Esri */
 const failed = new WeakSet<MapLibreMap>()
@@ -63,10 +64,22 @@ export function watchGoogleErrors(map: MapLibreMap) {
 
 const requested = new Set<string>()
 
+function sourceFor(map: MapLibreMap, level: View['level'], esri: boolean) {
+  const id = esri ? 'esri-world-imagery' : level === 'country' ? 'google-base' : 'google-satellite'
+  return map.getSource<RasterTileSource>(id)!
+}
+
+function hasVisibleTiles(map: MapLibreMap, level: View['level']) {
+  const { id, tileSize, minzoom, maxzoom, roundZoom } = sourceFor(map, level, onEsri.has(map))
+  const manager = map.style.tileManagers[id]
+  return map.coveringTiles({ tileSize, minzoom, maxzoom, roundZoom })
+    .every((coord) => manager.getTile(coord)?.hasData())
+}
+
 /** requests the tiles a view ends on before the camera gets there, so the browser cache has them by arrival */
 export function prefetchView(map: MapLibreMap, view: View) {
   const { center, zoom } = cameraOf(map, view)
-  const { tiles, tileSize, maxzoom } = map.getSource<RasterTileSource>(wantsEsri(map, view) ? 'esri-world-imagery' : 'google-satellite')!
+  const { tiles, tileSize, maxzoom } = sourceFor(map, view.level, wantsEsri(map, view))
   const { clientWidth, clientHeight } = map.getContainer()
   const z = Math.min(maxzoom, Math.round(zoom! + Math.log2(512 / tileSize)))
   const count = 2 ** z
@@ -79,7 +92,10 @@ export function prefetchView(map: MapLibreMap, view: View) {
       const url = tiles[(x + y) % tiles.length].replace('{x}', `${x}`).replace('{y}', `${y}`).replace('{z}', `${z}`)
       if (requested.has(url)) continue
       requested.add(url)
-      fetch(url).catch(() => requested.delete(url))
+      fetch(url).then((response) => {
+        if (!response.ok) throw new Error(url)
+        return response.arrayBuffer()
+      }).catch(() => requested.delete(url))
     }
   }
 }
@@ -88,16 +104,13 @@ export function prefetchView(map: MapLibreMap, view: View) {
 export function waitForTiles(map: MapLibreMap, level: View['level'], late: () => void, done: () => void) {
   let renderSub: { unsubscribe: () => void } | null = null
   let timer = 0
-  // the base layer holds the country view's own tiles
-  const source = () => {
-    if (onEsri.has(map)) return 'esri-world-imagery'
-    return level === 'country' ? 'google-base' : 'google-satellite'
-  }
+  let veilTimer = 0
 
   const cancel = () => {
     moveSub.unsubscribe()
     renderSub?.unsubscribe()
     window.clearTimeout(timer)
+    window.clearTimeout(veilTimer)
   }
   const finish = () => {
     cancel()
@@ -105,15 +118,14 @@ export function waitForTiles(map: MapLibreMap, level: View['level'], late: () =>
   }
   const arrive = () => {
     moveSub.unsubscribe()
-    let waiting = false
-    // render fires after the tile list is updated for the final camera, and again for every tile that lands
+    // The final tile list is available on render. Cached tiles can still be decoding.
     renderSub = map.on('render', () => {
-      if (map.isSourceLoaded(source())) finish()
-      else if (!waiting) {
-        waiting = true
-        late()
-      }
+      if (hasVisibleTiles(map, level)) finish()
     })
+    veilTimer = window.setTimeout(() => {
+      if (hasVisibleTiles(map, level)) finish()
+      else late()
+    }, VEIL_DELAY_MS)
     map.triggerRepaint()
     timer = window.setTimeout(finish, LATE_MAX_MS)
   }

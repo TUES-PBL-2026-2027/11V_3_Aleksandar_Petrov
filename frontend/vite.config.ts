@@ -9,7 +9,7 @@ function viewerManifest(): Plugin {
     enforce: 'post',
     generateBundle(_, bundle) {
       const chunks = new Map(Object.values(bundle).flatMap((c) => c.type === 'chunk' ? [[c.fileName, c] as const] : []))
-      const lazyRoots = new Set<string>()
+      const lazyRoots = new Set([...chunks.values()].flatMap((c) => c.dynamicImports))
       // a chunk, its static imports, their css and the public models and textures their code names
       const collect = (root: string) => {
         const files = new Set<string>()
@@ -21,8 +21,7 @@ function viewerManifest(): Plugin {
           seen.add(name)
           files.add(`/${name}`)
           chunk.viteMetadata?.importedCss.forEach((css) => files.add(`/${css}`))
-          for (const [asset] of chunk.code.matchAll(/\/assets\/(?:models|textures|logos)\/[\w./-]+\.\w+/g)) files.add(asset)
-          chunk.dynamicImports.forEach((lazy) => lazyRoots.add(lazy))
+          for (const [asset] of chunk.code.matchAll(/\/assets\/(?:models|textures|logos|world)\/[\w./-]+\.\w+/g)) files.add(asset)
           chunk.imports.forEach(walk)
         }
         walk(root)

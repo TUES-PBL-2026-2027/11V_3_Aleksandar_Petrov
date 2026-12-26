@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { ClampToEdgeWrapping } from 'three'
 import { pathPoint } from '../stadium/geometry'
 import { stadium } from '../store'
+import { MIRROR } from './evening'
 import { useCladding } from './architecture'
 import { noRaycast } from './band'
 import { glassTexture, paint, ribTexture } from './canvasTextures'
@@ -140,7 +141,7 @@ function Skybox({ data }: { data: ReturnType<typeof buildCentralSkybox> }) {
         <meshStandardMaterial color={SKYBOX_PLASTER} roughness={0.88} envMapIntensity={0.4} {...clad({ world: true, bay: [3.6, 1.6], lip: true, scan: 0.4 })} />
       </Members>
       <mesh geometry={data.glass} raycast={noRaycast}>
-        <meshStandardMaterial color="#0d1218" roughness={0.16} metalness={0.5} emissive="#ffffff" emissiveMap={skyboxGlassTex} emissiveIntensity={0.65} envMapIntensity={0.8} side={2} />
+        <meshStandardMaterial color="#0d1218" roughness={0.16} metalness={0.5} emissive="#ffffff" {...MIRROR} emissiveMap={skyboxGlassTex} emissiveIntensity={0.65} envMapIntensity={0.8} side={2} />
       </mesh>
       <mesh geometry={data.railing} raycast={noRaycast}>
         <meshStandardMaterial color="#a9d2dc" roughness={0.08} metalness={0.2} transparent opacity={0.22} depthWrite={false} side={2} />
@@ -181,7 +182,7 @@ function Exterior({ data }: { data: ReturnType<typeof buildExterior> }) {
         <meshStandardMaterial map={louverTex} color={LAMELLA_SILVER} roughness={0.5} metalness={0.25} envMapIntensity={1} emissive={LAMELLA_SILVER} emissiveMap={louverTex} emissiveIntensity={0.34} side={2} {...clad({ bay: [6.4, 5], dark: [0], scan: 0.6 })} />
       </mesh>
       <mesh geometry={data.nGroundGlass} raycast={noRaycast}>
-        <meshStandardMaterial color="#0d1218" roughness={0.18} metalness={0.5} emissive="#ffffff" emissiveMap={groundGlassTex} emissiveIntensity={0.64} envMapIntensity={0.8} side={2} />
+        <meshStandardMaterial color="#0d1218" roughness={0.18} metalness={0.5} emissive="#ffffff" {...MIRROR} emissiveMap={groundGlassTex} emissiveIntensity={0.64} envMapIntensity={0.8} side={2} />
       </mesh>
       <mesh geometry={data.nSoffit} raycast={noRaycast}>
         <meshStandardMaterial color="#2a2d32" roughness={0.78} emissive={GOLD_GLOW} emissiveIntensity={0.14} side={2} {...clad({ world: true, bay: [2.4, 2.4] })} />

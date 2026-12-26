@@ -53,7 +53,8 @@ function cabin({ plaster, glass, solid }: MainPiles, x: number, z: number) {
     const [ax, az] = perimeter[i]
     const [bx, bz] = perimeter[(i + 1) % perimeter.length]
     plaster.quad(v(ax, base, az), v(bx, base, bz), v(bx, sill, bz), v(ax, sill, az), C.white)
-    glass.quad(v(ax, sill, az), v(bx, sill, bz), v(bx, top, bz), v(ax, top, az), C.glass)
+    // faces out only: from the seats inside there is nothing in the way
+    glass.quad(v(bx, sill, bz), v(ax, sill, az), v(ax, top, az), v(bx, top, bz), C.glass)
     const panes = i === 3 ? 3 : 1
     for (let k = 0; k < panes; k++) {
       const u = k / panes

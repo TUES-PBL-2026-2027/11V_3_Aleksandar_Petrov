@@ -1,9 +1,12 @@
-import { useTexture } from '@react-three/drei'
 import { useMemo } from 'react'
 import { BoxGeometry, Color, Float32BufferAttribute, type Matrix4 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { boxMatrix, noRaycast } from './band'
 import { paint } from './canvasTextures'
+import { preloadPicture, useCrest } from './useCrest'
+
+const MARK = '/assets/textures/georgi-asparuhov-sector-b.webp'
+preloadPicture(MARK)
 
 const BLUE = '#164897'
 const SIZE = { depth: 3.2, height: 3.4, width: 10 }
@@ -50,13 +53,14 @@ function windowTextures() {
   return { map: draw(false), glow: draw(true) }
 }
 
-function signTexture(mark: HTMLImageElement) {
+function signTexture(mark: HTMLImageElement | null) {
   return paint(2400, 440, (g) => {
     g.fillStyle = '#0f3a85'
     g.fillRect(0, 0, 2400, 440)
     g.fillStyle = '#ffffff'
     g.fillRect(0, 0, 2400, 14)
     g.fillRect(0, 426, 2400, 14)
+    if (!mark) return
     const height = 380
     const width = height * mark.naturalWidth / mark.naturalHeight
     g.drawImage(mark, (2400 - width) / 2, (440 - height) / 2, width, height)
@@ -66,8 +70,8 @@ function signTexture(mark: HTMLImageElement) {
 export function GerenaKiosk({ position }: { position: [number, number, number] }) {
   const body = useMemo(bodyGeometry, [])
   const windows = useMemo(windowTextures, [])
-  const mark = useTexture('/assets/textures/georgi-asparuhov-sector-b.webp')
-  const sign = useMemo(() => signTexture(mark.image as HTMLImageElement), [mark])
+  const mark = useCrest(MARK)
+  const sign = useMemo(() => signTexture(mark), [mark])
   const band = SIZE.width - 0.4
   return (
     <group position={[position[0], position[1] + PLINTH, position[2]]}>

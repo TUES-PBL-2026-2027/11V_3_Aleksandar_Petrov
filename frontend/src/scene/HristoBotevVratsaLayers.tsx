@@ -1,4 +1,5 @@
 import { type BufferGeometry, DoubleSide, type Texture } from 'three'
+import { MIRROR } from './evening'
 import { useConcrete } from './concrete'
 import { useGrain } from './grain'
 import { GroundPaint } from './GroundPaint'
@@ -28,7 +29,7 @@ export function HristoBotevVratsaLayers({ pieces, sign, stone }: { pieces: Recor
       <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.13} roughness={0.9} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>}
     {pieces.glass && <Solid pieces={pieces.glass}>
-      <meshStandardMaterial color="#27313f" emissive="#3a3040" emissiveIntensity={0.45} roughness={0.35} side={DoubleSide} />
+      <meshStandardMaterial color="#27313f" emissive="#3a3040" emissiveIntensity={0.45} roughness={0.35} {...MIRROR} side={DoubleSide} />
     </Solid>}
     {pieces.clear && <Solid pieces={pieces.clear}>
       <meshStandardMaterial color="#b9d4f2" transparent opacity={0.3} depthWrite={false} roughness={0.3} side={DoubleSide} />

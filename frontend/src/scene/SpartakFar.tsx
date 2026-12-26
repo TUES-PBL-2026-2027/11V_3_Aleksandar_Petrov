@@ -16,7 +16,7 @@ import { buildOuter } from './spartakFarOuter'
 import { TARP, TUNNEL, buildSteps, nosing } from './spartakFarSteps'
 import { GRASS } from './spartakMainKit'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 
 // colour, and the share of it given back as light in place of floodlight bounce
 const FLAT: Record<string, [color: string, glow: number]> = {
@@ -106,7 +106,7 @@ export function SpartakFar() {
       </mesh>
       <mesh raycast={noRaycast}>
         <planeGeometry args={[SCREEN.w, SCREEN.h]} />
-        <meshBasicMaterial map={scoreMap} fog={false} />
+        <meshBasicMaterial map={scoreMap} color={SCREEN_GAIN} fog={false} />
       </mesh>
       {[-1.8, 1.8].map((x) => (
         <mesh key={x} position={[x, -SCREEN.h / 2 - 0.35, -0.2]} raycast={noRaycast}>

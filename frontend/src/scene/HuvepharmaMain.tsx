@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { type Texture, Shape, ShapeGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { MIRROR } from './evening'
 import { type Cladding, useCladding } from './architecture'
 import { noRaycast } from './band'
 import { glassTexture, paint } from './canvasTextures'
@@ -109,7 +110,7 @@ export function HuvepharmaMain() {
           : finish === 'window' ? <meshBasicMaterial color="#8f846a" />
             : <meshStandardMaterial color={COLOURS[finish]} roughness={0.85} side={2} {...(SHEETS[finish] && clad(SHEETS[finish]))} />}
     </mesh>)}
-    <mesh geometry={g.windows} raycast={noRaycast}><meshBasicMaterial color="#58666e" /></mesh>
+    <mesh geometry={g.windows} raycast={noRaycast}><meshStandardMaterial color="#58666e" emissive="#58666e" emissiveIntensity={0.5} roughness={0.3} {...MIRROR} /></mesh>
     <mesh position={[0, (GLASS_BOX.bottom + GLASS_BOX.top) / 2, wz(BOX_WALL - 0.07)]} raycast={noRaycast}>
       <planeGeometry args={[GLASS_BOX.half * 2 - 0.1, GLASS_BOX.top - GLASS_BOX.bottom]} />
       <meshBasicMaterial map={g.interior} color="#c8b08a" />

@@ -11,9 +11,8 @@ import { FLAT_MATS, MESH_MATS, farBag } from './tichaFarKit'
 import { buildOpenAndScoreboard, SCOREBOARD } from './tichaFarOpen'
 import { buildGreenSteps } from './tichaFarSteps'
 import { board1913Texture, buildTopAndCabin } from './tichaFarTop'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 
-const VIDEO_GAIN = 1.12
 // beat Pitch.tsx polygonOffset (-1, -1) and contact shadows (-3, -3) on low open-end ground sheets
 const GROUND_OFFSET = new Set(['asphalt', 'paving', 'sand'])
 
@@ -51,7 +50,7 @@ export function TichaFar() {
       <meshStandardMaterial map={sign1913} emissive="#ffffff" emissiveMap={sign1913} emissiveIntensity={0.14} roughness={0.82} side={DoubleSide} />
     </mesh>
     <mesh geometry={scoreboard} raycast={noRaycast}>
-      <meshBasicMaterial map={scoreMap} color={[VIDEO_GAIN, VIDEO_GAIN, VIDEO_GAIN]} fog={false} side={DoubleSide} />
+      <meshBasicMaterial map={scoreMap} color={SCREEN_GAIN} fog={false} side={DoubleSide} />
     </mesh>
     {FLAT_MATS.map(([name, color, glow, rough = 0.85]) => pieces[name].length > 0 && (
       <Solid key={name} pieces={pieces[name]}>

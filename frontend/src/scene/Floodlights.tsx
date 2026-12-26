@@ -144,8 +144,8 @@ void main() {
   vec3 light;
   if (uMast > 0.5) {
     float core = max(vWidth * 0.42, 1.9);
-    light = vec3(0.9, 0.95, 1.0) * (6.0 * lobe(vAt, vec2(core, core * 0.85)) + 0.5 * lobe(vAt, vec2(core * 2.0)))
-      + vec3(0.55, 0.7, 1.0) * 0.085 * lobe(vAt, vec2(9.5));
+    light = vec3(0.9, 0.95, 1.0) * (4.5 * lobe(vAt, vec2(core, core * 0.85)) + 0.3 * lobe(vAt, vec2(core * 2.0)))
+      + vec3(0.55, 0.7, 1.0) * 0.05 * lobe(vAt, vec2(9.5));
   } else {
     light = vec3(0.9, 0.95, 1.0) * (3.0 * lobe(vAt, vec2(vWidth * 0.33, 0.48)) + 0.19 * lobe(vAt, vec2(vWidth * 0.48, 1.4)));
   }

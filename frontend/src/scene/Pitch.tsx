@@ -8,7 +8,7 @@ import { type Path, carve, noRaycast, rectPaths, segPaths, whole } from './band'
 import { paint } from './canvasTextures'
 import { Flags } from './Flags'
 import { Goal } from './Goal'
-import { AREA, GRASS_NORMAL_SCALE, SURROUND, noise, useGrass } from './grass'
+import { AREA, GRASS_NORMAL_SCALE, SURROUND, noiseRows, useGrass } from './grass'
 import { BOARDS, BOARD_GAPS, DUGOUTS, GATES, BENCH_SIDE, TUNNEL, TURF, apron, barrier, frontOf, frontRecesses, openAir } from './layout'
 import { corners, fieldMarkings } from './markings'
 import { PitchLines } from './PitchLines'
@@ -31,6 +31,8 @@ function pitchTexture() {
       cut: cuts[Math.floor((x + halfLength) / STRIPE) & 1],
     }
   })
+  const broad = noiseRows(columns.map(({ x }) => x / 13)), fine = noiseRows(columns.map(({ x }) => x / 4.5 + 31))
+  const [broadRow, fineRow] = [new Float64Array(width), new Float64Array(width)]
 
   const tex = paint(width, height, (g) => {
     const pixels = g.createImageData(width, height)
@@ -38,10 +40,12 @@ function pitchTexture() {
       const z = (row + 0.5 - height / 2) / PX
       const crossCut = Math.tanh(6 * Math.sin(Math.PI * (z + halfWidth) / 8))
       const rowLight = 1.13 - 0.18 * (z / halfWidth) ** 2
+      broad(z / 13, broadRow)
+      fine(z / 4.5, fineRow)
       for (let col = 0; col < width; col++) {
         const { x, falloff, crossContrast, cut } = columns[col]
         const variation = 0.018 * Math.sin(0.54 * x + 0.28 * z) + 0.012 * Math.sin(0.92 * z - 0.77 * x)
-        const patches = 0.1 * (noise(x / 13, z / 13) - 0.5) + 0.08 * (noise(x / 4.5 + 31, z / 4.5) - 0.5)
+        const patches = 0.1 * (broadRow[col] - 0.5) + 0.08 * (fineRow[col] - 0.5)
         const light = (rowLight - falloff) * (1 + crossCut * crossContrast + variation + patches)
         const grain = (rand() - 0.5) * 12
         const i = (row * width + col) * 4

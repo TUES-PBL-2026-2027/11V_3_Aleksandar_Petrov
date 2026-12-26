@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { MIRROR } from './evening'
 import { type Cladding, useCladding } from './architecture'
 import { noRaycast } from './band'
 import { glassTexture, paint, ribTexture } from './canvasTextures'
@@ -81,7 +82,7 @@ export function HuvepharmaStands() {
       <meshStandardMaterial color="#b9d6dc" emissive="#12181b" roughness={0.6} transparent opacity={0.09} depthWrite={false} side={2} />
     </mesh>
     <mesh geometry={g.lit!} raycast={noRaycast}>
-      <meshStandardMaterial color="#1c2733" emissive="#ffecc9" emissiveMap={maps.lit} emissiveIntensity={0.32} roughness={0.6} side={2} />
+      <meshStandardMaterial color="#1c2733" emissive="#ffecc9" emissiveMap={maps.lit} emissiveIntensity={0.32} roughness={0.6} {...MIRROR} side={2} />
     </mesh>
     <mesh geometry={g.door!} raycast={noRaycast}><meshBasicMaterial color="#c99a5b" /></mesh>
     <mesh geometry={g.signs!} raycast={noRaycast}>

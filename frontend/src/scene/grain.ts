@@ -1,5 +1,6 @@
 import { useTexture } from '@react-three/drei'
 import { RepeatWrapping, type Texture, type WebGLProgramParametersWithUniforms } from 'three'
+import { preloadTextures } from './assets'
 
 /** the surfaces packed in the two grain pictures (scripts/blender/prep_grain.py): picture, channel, metres of one repeat, contrast */
 const GRAIN = {
@@ -17,6 +18,7 @@ export type GrainKind = keyof typeof GRAIN
 export const GROUND_GRAIN: Record<string, GrainKind> = { asphalt: 'asphalt', paving: 'concrete', concrete: 'concrete', grass: 'grass', bank: 'grass', turf: 'grass', sand: 'earth' }
 
 const FILES = ['/assets/textures/grain_hard.jpg', '/assets/textures/grain_soft.jpg']
+preloadTextures(FILES)
 
 const PARS = /* glsl */ `
 uniform sampler2D uGrain, uGrainGreen;

@@ -9,7 +9,7 @@ import { LETTERS, lettersTexture, panelTexture } from './hebarMainTex'
 import { yardBag } from './ivayloYardKit'
 import { Solid } from './LautaMainSolid'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 import { YantraParts } from './YantraParts'
 
 function build() {
@@ -36,7 +36,7 @@ export function HebarMain() {
     </Solid>
     <mesh position={[SCREEN.x, SCREEN.y, SCREEN.z]} raycast={noRaycast}>
       <planeGeometry args={[SCREEN.w, SCREEN.h]} />
-      <meshBasicMaterial map={screen} toneMapped={false} />
+      <meshBasicMaterial map={screen} color={SCREEN_GAIN} toneMapped={false} />
     </mesh>
     <mesh position={[0, roofY(-43.3) + 0.14, -43.08]} raycast={noRaycast}>
       <planeGeometry args={[LETTERS.w, LETTERS.h]} />

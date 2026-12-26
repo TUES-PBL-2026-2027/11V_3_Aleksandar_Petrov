@@ -6,7 +6,7 @@ import { stadium } from '../store'
 import { band, noRaycast, rectPaths, segPaths, whole } from './band'
 import { clubBoardTexture } from './canvasTextures'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 import { BOARDS, BOARD_GAPS, RIBBON, VIDEO, look, nationalStadium, openAir, ribbonSlots, videoCorners } from './layout'
 
 const { shape } = stadium
@@ -16,7 +16,6 @@ const BOARD_GAIN = 1.36
 const RIBBON_GAIN = 0.95
 const panel = openAir && !nationalStadium ? look.club : stadium.club.kits[0].shirt
 // slightly above 1 stays under the bloom threshold, so the panels read bright without glowing
-const VIDEO_GAIN = 1.12
 
 function useCrawl(tex: Texture, tile: number, speed: number) {
   useFrame((_, dt) => {
@@ -89,7 +88,7 @@ function VideoBoards() {
       </mesh>
       <mesh raycast={noRaycast}>
         <planeGeometry args={[VIDEO.width, VIDEO.height]} />
-        <meshBasicMaterial map={texture} color={[VIDEO_GAIN, VIDEO_GAIN, VIDEO_GAIN]} fog={false} />
+        <meshBasicMaterial map={texture} color={SCREEN_GAIN} fog={false} />
       </mesh>
     </group>
   ))

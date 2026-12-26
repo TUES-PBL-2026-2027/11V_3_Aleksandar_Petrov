@@ -12,7 +12,9 @@ import { buildSokol } from './spartakMainSokol'
 import { spartakMaps } from './spartakMainTextures'
 import { buildTowers } from './spartakMainTowers'
 import { buildVip } from './spartakMainVip'
-import { useCrest } from './useCrest'
+import { preloadPicture, useCrest } from './useCrest'
+
+preloadPicture('/assets/logos/spartak-tunnel.webp')
 
 // flat colours; the glow stands in for the bounce light of a night match
 const FLAT: [Name, string, number][] = [
@@ -39,7 +41,7 @@ export function SpartakMain() {
   const grain = useGrain()
   const pieces = useMemo(build, [])
   const crest = useCrest()
-  const emblem = useCrest('/assets/logos/spartak-tunnel.png')
+  const emblem = useCrest('/assets/logos/spartak-tunnel.webp')
   const maps = useMemo(() => ({ ...spartakMaps(crest, emblem, WALL_LENGTH), rib: ribTexture(), wire: meshTexture() }), [crest, emblem])
   useEffect(() => () => Object.values(maps).forEach((map) => map.dispose()), [maps])
   const concrete = useConcrete()

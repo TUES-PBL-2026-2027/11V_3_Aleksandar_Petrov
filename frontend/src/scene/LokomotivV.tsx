@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { Vector2 } from 'three'
+import { MIRROR } from './evening'
 import { noRaycast } from './band'
 import { useConcrete } from './concrete'
 import { buildVEnds } from './lokomotivVEnds'
@@ -111,13 +112,13 @@ export function LokomotivV() {
       <meshStandardMaterial {...concrete.maps} normalScale={normalScale} color="#a6a198" emissive="#5c5952" emissiveIntensity={0.2} roughness={0.96} side={2} />
     </mesh>
     <mesh geometry={ext.clerestory} raycast={noRaycast}>
-      <meshStandardMaterial map={maps.clerestory} emissive="#c6ced4" emissiveMap={maps.clerestory} emissiveIntensity={0.4} roughness={0.45} side={2} />
+      <meshStandardMaterial map={maps.clerestory} emissive="#c6ced4" {...MIRROR} emissiveMap={maps.clerestory} emissiveIntensity={0.4} roughness={0.45} side={2} />
     </mesh>
     <Members matrices={ext.boxCladdingMatrices}>
       <meshStandardMaterial map={maps.redClad} emissive="#6c1c1e" emissiveIntensity={0.36} roughness={0.82} />
     </Members>
     <mesh geometry={ext.pressGlass} raycast={noRaycast}>
-      <meshStandardMaterial map={maps.pressGlass} emissive="#334556" emissiveMap={maps.pressGlass} emissiveIntensity={0.28} roughness={0.25} metalness={0.4} transparent opacity={0.9} depthWrite={false} side={2} />
+      <meshStandardMaterial map={maps.pressGlass} emissive="#334556" {...MIRROR} emissiveMap={maps.pressGlass} emissiveIntensity={0.28} roughness={0.25} metalness={0.4} transparent opacity={0.9} depthWrite={false} side={2} />
     </mesh>
 
     {/* exterior undercroft piers, dark recessed bays, 2-storey annex & entry stairs */}
@@ -131,7 +132,7 @@ export function LokomotivV() {
       <meshStandardMaterial {...concrete.maps} normalScale={normalScale} color="#bcb6a8" emissive="#6c675e" emissiveIntensity={0.22} roughness={0.94} />
     </Members>
     <mesh geometry={ext.annexWindows} raycast={noRaycast}>
-      <meshStandardMaterial map={maps.annexWin} emissive="#485058" emissiveMap={maps.annexWin} emissiveIntensity={0.25} roughness={0.4} side={2} />
+      <meshStandardMaterial map={maps.annexWin} emissive="#485058" {...MIRROR} emissiveMap={maps.annexWin} emissiveIntensity={0.25} roughness={0.4} side={2} />
     </mesh>
     <mesh geometry={ext.annexRoof} raycast={noRaycast}>
       <meshStandardMaterial {...concrete.maps} normalScale={normalScale} color="#9a9ea3" emissive="#55595f" emissiveIntensity={0.3} roughness={0.97} side={2} />

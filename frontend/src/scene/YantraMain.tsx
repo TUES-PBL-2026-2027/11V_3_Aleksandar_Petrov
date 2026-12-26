@@ -1,10 +1,13 @@
 import { useEffect, useMemo } from 'react'
 import { yardBag } from './ivayloYardKit'
-import { useCrest } from './useCrest'
+import { preloadPicture, useCrest } from './useCrest'
 import { buildHouse } from './yantraMainHouse'
 import { buildStand } from './yantraMainStand'
 import { panelTexture } from './yantraMainTex'
 import { YantraParts } from './YantraParts'
+
+preloadPicture('/assets/textures/yantra-word.webp')
+preloadPicture('/assets/textures/yantra-motto.webp')
 
 function build() {
   const bag = yardBag()

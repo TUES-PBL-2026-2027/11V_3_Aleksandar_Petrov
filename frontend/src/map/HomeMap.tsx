@@ -5,7 +5,7 @@ import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import '../home.css'
 import { preloadViewer } from '../preloadViewer'
-import { venues } from '../venues'
+import { venues, type Venue } from '../venues'
 import { cities, reducedMotion, type View } from './camera'
 import { Hud } from './Hud'
 import { Markers } from './Markers'
@@ -22,6 +22,7 @@ setWorkerUrl(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascri
 setMaxParallelImageRequests(48)
 
 const LEAVE_MS = 260
+const stadiumUrl = ({ spec }: Venue) => `/?stadium=${spec.id}`
 /** most stadiums in one city whose satellite pictures load before any is picked */
 const AHEAD = 3
 
@@ -37,7 +38,7 @@ export default function HomeMap() {
     setLeaving(true)
     setTimeout(() => {
       map.remove()
-      location.assign(`/?stadium=${venue.spec.id}`)
+      location.assign(stadiumUrl(venue))
     }, reducedMotion() ? 0 : LEAVE_MS)
   }, [map, venue, leaving])
 
@@ -53,6 +54,16 @@ export default function HomeMap() {
     }
     preloadViewer(level === 'stadium' ? venue!.spec.id : undefined)
   }, [map, level, city, venue, ready])
+
+  // chrome builds the picked stadium behind the map, so opening it only has to show it
+  useEffect(() => {
+    if (!ready || level !== 'stadium') return
+    const rules = document.createElement('script')
+    rules.type = 'speculationrules'
+    rules.text = JSON.stringify({ prerender: [{ urls: [stadiumUrl(venue!)] }] })
+    document.head.append(rules)
+    return () => rules.remove()
+  }, [level, venue, ready])
 
   const picked = {
     city: (name: string): View => ({ level: 'city', city: cities.find((c) => c.name === name) }),

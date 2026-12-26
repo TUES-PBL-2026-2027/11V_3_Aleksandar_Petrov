@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { useGrain } from './grain'
 import { noRaycast } from './band'
 import { paint } from './canvasTextures'
 import { signFont } from './signFont'
@@ -52,6 +53,7 @@ function wall(length: number, front: boolean, crest: HTMLImageElement | null) {
 }
 
 export function TichaHall() {
+  const grain = useGrain()
   const crest = useCrest()
   const front = useMemo(() => wall(WIDTH, true, crest), [crest])
   const side = useMemo(() => wall(HALL.deep, false, null), [])
@@ -63,21 +65,21 @@ export function TichaHall() {
   return <>
     <mesh position={[HALL.x, y, MIDDLE]} rotation-y={Math.PI / 2} raycast={noRaycast}>
       <planeGeometry args={[WIDTH, HALL.height]} />
-      <meshLambertMaterial map={front} emissive="#ffffff" emissiveMap={front} emissiveIntensity={0.16} />
+      <meshStandardMaterial map={front} roughness={0.85} {...grain('plaster')} emissive="#ffffff" emissiveMap={front} emissiveIntensity={0.16} />
     </mesh>
     {([[HALL.x - HALL.deep / 2, HALL.to, 0, HALL.deep], [HALL.x - HALL.deep / 2, HALL.from, Math.PI, HALL.deep], [back, MIDDLE, -Math.PI / 2, WIDTH]] as const).map(([x, z, turn, length]) => (
       <mesh key={turn} position={[x, y, z]} rotation-y={turn} raycast={noRaycast}>
         <planeGeometry args={[length, HALL.height]} />
-        <meshLambertMaterial map={side} emissive="#ffffff" emissiveMap={side} emissiveIntensity={0.14} />
+        <meshStandardMaterial map={side} roughness={0.85} {...grain('plaster')} emissive="#ffffff" emissiveMap={side} emissiveIntensity={0.14} />
       </mesh>
     ))}
     <mesh position={[HALL.x - HALL.deep / 2, FOOT + HALL.height - 0.4, MIDDLE]} rotation-x={-Math.PI / 2} raycast={noRaycast}>
       <planeGeometry args={[HALL.deep, WIDTH]} />
-      <meshLambertMaterial color="#8d8c88" emissive="#8d8c88" emissiveIntensity={0.1} />
+      <meshStandardMaterial color="#8d8c88" roughness={0.85} {...grain('plaster')} emissive="#8d8c88" emissiveIntensity={0.1} />
     </mesh>
     <mesh position={[HALL.x + yard / 2, (YARD.y + FOOT) / 2, MIDDLE]} raycast={noRaycast}>
       <boxGeometry args={[yard, YARD.y - FOOT, WIDTH]} />
-      <meshLambertMaterial color="#7a7e82" emissive="#7a7e82" emissiveIntensity={0.09} />
+      <meshStandardMaterial color="#7a7e82" roughness={0.85} {...grain('plaster')} emissive="#7a7e82" emissiveIntensity={0.09} />
     </mesh>
   </>
 }

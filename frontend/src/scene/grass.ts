@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { useTexture } from '@react-three/drei'
 import { RepeatWrapping, SRGBColorSpace } from 'three'
 import type { CanvasTexture, Material } from 'three'
+import { preloadTextures } from './assets'
 import { rng } from '../rng'
 import { PITCH } from '../stadium/geometry'
 import { paint } from './canvasTextures'
@@ -19,6 +20,7 @@ const GRASS_MAPS = [
   '/assets/textures/grass_color.jpg',
   '/assets/textures/grass_normal.jpg',
 ]
+preloadTextures(GRASS_MAPS)
 
 const hash = (i: number, j: number) => {
   const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453
@@ -39,6 +41,27 @@ export function noise(x: number, z: number) {
   const fx = u * u * (3 - 2 * u), fz = v * v * (3 - 2 * v)
   const a = cell(i, j), b = cell(i + 1, j), c = cell(i, j + 1), d = cell(i + 1, j + 1)
   return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz
+}
+
+/** the same noise for one row of a picture at a time: `at` are the x of its columns */
+export function noiseRows(at: number[]) {
+  const columns = at.map((x) => { const i = Math.floor(x), u = x - i; return { i, f: u * u * (3 - 2 * u) } })
+  const first = Math.min(...columns.map(({ i }) => i))
+  const cols = Int32Array.from(columns, ({ i }) => i - first)
+  const fades = Float64Array.from(columns, ({ f }) => f)
+  const count = Math.max(...cols) + 2
+  const line = (j: number) => Float64Array.from({ length: count }, (_, i) => hash(first + i, j))
+  let j = NaN, upper = line(0), lower = upper
+  return (z: number, out: Float64Array) => {
+    const row = Math.floor(z), v = z - row
+    if (row !== j) { upper = line(row); lower = line(row + 1); j = row }
+    const fz = v * v * (3 - 2 * v)
+    for (let k = 0; k < out.length; k++) {
+      const i = cols[k], fx = fades[k]
+      const a = upper[i], b = upper[i + 1], c = lower[i], d = lower[i + 1]
+      out[k] = a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz
+    }
+  }
 }
 
 // metres one repeat of the blade picture covers up close

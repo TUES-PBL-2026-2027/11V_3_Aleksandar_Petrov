@@ -1,6 +1,6 @@
-import { venues } from './venues'
+import { venues, worldUrl } from './venues'
 
-/** the lazy scenery chunk Scene.tsx mounts per stadium, checked by preloadViewer.test.js */
+/** the lazy scenery chunk of scenery.ts per stadium, checked by preloadViewer.test.js */
 export const SCENERY: Record<string, string> = {
   'aleksandar-shalamanov': 'Slavia',
   'lokomotiv-sofia': 'Lokomotiv',
@@ -47,7 +47,7 @@ export function preloadViewer(stadiumId?: string): void {
   if (import.meta.env.DEV || (stadiumId && !venue)) return
   manifest ??= get('/viewer-manifest.json').then((r) => r.json() as Promise<Manifest>)
   manifest.then(({ viewer, lazy }) => {
-    for (const url of [...viewer, ...venue ? [...lazy[SCENERY[venue.spec.id]] ?? [], venue.spec.club.logo] : []]) {
+    for (const url of [...viewer, ...venue ? [...lazy[SCENERY[venue.spec.id]] ?? [], venue.spec.club.logo, worldUrl(venue.spec.id)] : []]) {
       if (!url || started.has(url)) continue
       started.add(url)
       // the body has to be read or the browser may not keep it

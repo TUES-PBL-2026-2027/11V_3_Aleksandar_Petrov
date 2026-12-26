@@ -4,9 +4,9 @@ import { ShaderChunk } from 'three'
  * Faces modelled in the same plane (a window in its wall, a fence on a slab) would flicker, because rounding picks a different one
  * at every pixel. Every built-in material pulls its points a hair towards the camera along the line of sight, which moves nothing
  * on screen, and how far depends on its colour: the darker or stronger one stays in front, always the same one.
- * three's own helper shaders have no colour and are left alone.
+ * three's own helper shaders and the shadow maps have no colour and are left alone.
  */
-ShaderChunk.clipping_planes_pars_vertex += '\n#define PLANE_ORDER\nuniform vec3 diffuse;\n'
+ShaderChunk.color_pars_vertex += '\n#define PLANE_ORDER\nuniform vec3 diffuse;\n'
 ShaderChunk.project_vertex += /* glsl */ `
 #ifdef PLANE_ORDER
 if (!isOrthographic) {

@@ -10,7 +10,7 @@ import { buildTall, SCREEN_SIZE } from './huvepharmaGroundsTall'
 import { bannerTexture, flagTexture, floorTexture, signTexture } from './huvepharmaGroundsTextures'
 import { Members } from './Members'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 import { LampBank } from './Floodlights'
 import { useGrain } from './grain'
 
@@ -73,7 +73,7 @@ export function HuvepharmaGrounds() {
     <LampBank matrices={kit.lens} mast tube />
     <Members matrices={kit.glass}><meshStandardMaterial color="#bcd4d8" roughness={0.6} transparent opacity={0.16} depthWrite={false} side={2} /></Members>
     <mesh geometry={g.screens} raycast={noRaycast}>
-      <meshBasicMaterial map={screen} color={[1.12, 1.12, 1.12]} fog={false} />
+      <meshBasicMaterial map={screen} color={SCREEN_GAIN} fog={false} />
     </mesh>
     <Printed geometry={g.signs} map={signs} />
     <Printed geometry={g.banners} map={banner} />

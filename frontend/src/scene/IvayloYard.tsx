@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { Color, DoubleSide, Float32BufferAttribute } from 'three'
 import { BOARD } from '../demo/ivaylo'
+import { MIRROR } from './evening'
 import { noRaycast } from './band'
 import { useConcrete } from './concrete'
 import { LampBank } from './Floodlights'
@@ -15,7 +16,7 @@ import { useGrain } from './grain'
 import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 
 
 /** one list per material, each piece carrying its colour by vertex */
@@ -65,7 +66,7 @@ export function IvayloYard() {
       <meshStandardMaterial vertexColors emissive="#ffffff" emissiveIntensity={0.12} roughness={0.9} side={DoubleSide} {...grain('plaster', true)} />
     </Solid>
     <Solid pieces={pieces.glass}>
-      <meshStandardMaterial color="#27313f" emissive="#3a3040" emissiveIntensity={0.45} roughness={0.35} side={DoubleSide} />
+      <meshStandardMaterial color="#27313f" emissive="#3a3040" emissiveIntensity={0.45} roughness={0.35} {...MIRROR} side={DoubleSide} />
     </Solid>
     <Solid pieces={pieces.clear}>
       <meshStandardMaterial color="#b9d4f2" transparent opacity={0.3} depthWrite={false} roughness={0.3} side={DoubleSide} />
@@ -76,7 +77,7 @@ export function IvayloYard() {
     <LampBank matrices={lamps} mast />
     <mesh position={[BOARD.x, BOARD.y, BOARD.z]} rotation-y={Math.PI} raycast={noRaycast}>
       <planeGeometry args={[BOARD.width, BOARD.height]} />
-      <meshBasicMaterial map={screen} fog={false} />
+      <meshBasicMaterial map={screen} color={SCREEN_GAIN} fog={false} />
     </mesh>
   </>
 }

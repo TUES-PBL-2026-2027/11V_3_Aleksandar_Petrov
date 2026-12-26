@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Matrix4, Vector3 } from 'three'
 import { SLOTS, rowDepth, rowHeight, slotLength, tierBack, tierTop } from '../stadium/geometry'
 import { stadium } from '../store'
+import { MIRROR } from './evening'
 import { useCladding } from './architecture'
 import { along, band, beamMatrix, boxMatrix, noRaycast, segPaths, whole } from './band'
 import { paint } from './canvasTextures'
@@ -12,7 +13,7 @@ import { NationalTrack } from './NationalTrack'
 import { fillSpread, signFont } from './signFont'
 import { SHELL, canopyShell, ribX, ribY, sectorFences, topBand, topBandTexture } from './nationalBowl'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 import { Surroundings } from './Surroundings'
 import { FloodRig, LampBank } from './Floodlights'
 
@@ -173,7 +174,7 @@ function Shell() {
       <Members matrices={g.trim}><meshStandardMaterial color="#efe7d3" emissive="#686153" roughness={0.91} {...clad({ world: true, bay: [4.9, 40], lip: true, scan: 0.3, wear: 0.4 })} /></Members>
       <Members matrices={g.pale}><meshStandardMaterial color="#ecece6" emissive="#38383a" roughness={0.9} {...clad({ world: true, bay: [2, 0.9], lip: true, scan: 0.4, wear: 0.4 })} /></Members>
       <Members matrices={g.floor}><meshStandardMaterial color="#c8c8c1" roughness={0.95} {...clad({ world: true, bay: [2, 2], scan: 0.4 })} /></Members>
-      <Members matrices={g.glass}><meshStandardMaterial color="#233943" roughness={0.22} metalness={0.55} emissive="#152125" /></Members>
+      <Members matrices={g.glass}><meshStandardMaterial color="#233943" roughness={0.22} metalness={0.55} emissive="#152125" {...MIRROR} /></Members>
       <Members matrices={g.lit}><meshStandardMaterial color="#6b5a3c" emissive="#e0a85a" emissiveIntensity={0.75} roughness={0.4} /></Members>
       <Members matrices={g.frames}><meshStandardMaterial color="#e2ddd0" emissive="#4d4940" roughness={0.8} /></Members>
       <Members matrices={g.openings}><meshStandardMaterial color="#272929" roughness={0.86} /></Members>
@@ -263,7 +264,7 @@ function WestBoard() {
       </mesh>
       <mesh raycast={noRaycast}>
         <planeGeometry args={[10, 5.7]} />
-        <meshBasicMaterial map={texture} color={[1.12, 1.12, 1.12]} />
+        <meshBasicMaterial map={texture} color={SCREEN_GAIN} />
       </mesh>
       {[-5.7, 5.7].map((u) => <mesh key={u} position={[u, -6.2, -0.5]} raycast={noRaycast}>
         <boxGeometry args={[0.48, 7.7, 0.55]} />

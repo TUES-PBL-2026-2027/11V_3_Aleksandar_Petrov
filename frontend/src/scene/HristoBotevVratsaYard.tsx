@@ -10,7 +10,7 @@ import { signTexture, stoneTexture } from './hristoBotevVratsaYardTex'
 import { buildTrack } from './hristoBotevVratsaYardTrack'
 import { buildWalls } from './hristoBotevVratsaYardWalls'
 import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 
 /** the track, front walls and rails, banks, gate, masts, the south walk and the video board */
 export function HristoBotevVratsaYard() {
@@ -37,7 +37,7 @@ export function HristoBotevVratsaYard() {
     <LampBank matrices={lamps} mast />
     <mesh position={[x, BOARD.y, z]} rotation-y={Math.PI / 2} raycast={noRaycast}>
       <planeGeometry args={[BOARD.width, BOARD.height]} />
-      <meshBasicMaterial map={screen} fog={false} />
+      <meshBasicMaterial map={screen} color={SCREEN_GAIN} fog={false} />
     </mesh>
   </>
 }

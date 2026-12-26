@@ -10,9 +10,12 @@ import { useGrain } from './grain'
 import { GroundPaint } from './GroundPaint'
 import { Solid } from './LautaMainSolid'
 import { clubBag } from './minyorClubKit'
-import { useSurface } from './surfaces'
-import { useCrest } from './useCrest'
-import { useScoreScreen } from './useScoreScreen'
+import { preloadSurface, useSurface } from './surfaces'
+import { preloadPicture, useCrest } from './useCrest'
+import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
+
+preloadSurface('rubber')
+preloadPicture('/assets/textures/beroe-graffiti.webp')
 
 const FLAT: Record<string, string> = {
   concrete: '#b4ada0',
@@ -141,7 +144,7 @@ export function BeroeYard() {
     </Solid>
     <mesh position={[screenX, screenY, screenZ]} rotation-y={Math.PI / 2} raycast={noRaycast}>
       <planeGeometry args={[screenW, screenH]} />
-      <meshBasicMaterial map={screen} fog={false} />
+      <meshBasicMaterial map={screen} color={SCREEN_GAIN} fog={false} />
     </mesh>
   </>
 }

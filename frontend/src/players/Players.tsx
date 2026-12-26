@@ -52,7 +52,9 @@ export function SeatMatch() {
 function Warmup() {
   const scenario = useMemo(() => {
     const rand = rng(0)
-    return buildScenario(pickScenario(rand), stadium.blocks[0].seats[0], rand)
+    const all = buildScenario(pickScenario(rand), stadium.blocks[0].seats[0], rand)
+    // one is enough for the materials
+    return { ...all, players: all.players.slice(0, 1) }
   }, [])
   return (
     <group visible={false}>

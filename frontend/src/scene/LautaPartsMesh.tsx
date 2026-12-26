@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { BufferGeometry, type Group, type Matrix4, Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { MIRROR } from './evening'
 import { type Cladding, useCladding } from './architecture'
 import { noRaycast } from './band'
 import { glassTexture, meshTexture, ribTexture } from './canvasTextures'
@@ -71,7 +72,7 @@ export function LautaPartsMesh({ parts }: { parts: Parts }) {
     {mesh('beam', solid('#525c70', 0.42))}
     {mesh('steel', solid('#3d424a', 0.22))}
     {mesh('glass', <meshStandardMaterial color="#b9d6dc" emissive="#12181b" roughness={0.6} transparent opacity={0.13} depthWrite={false} side={2} />)}
-    {mesh('lit', <meshStandardMaterial color="#1c2733" emissive="#ffecc9" emissiveMap={maps.lit} emissiveIntensity={0.9} roughness={0.6} side={2} />)}
+    {mesh('lit', <meshStandardMaterial color="#1c2733" emissive="#ffecc9" emissiveMap={maps.lit} emissiveIntensity={0.9} roughness={0.6} {...MIRROR} side={2} />)}
     {mesh('infill', <meshStandardMaterial map={maps.wire} color="#d3d8da" emissive="#2a2d2f" roughness={0.7} alphaToCoverage side={2} />)}
   </>
 }

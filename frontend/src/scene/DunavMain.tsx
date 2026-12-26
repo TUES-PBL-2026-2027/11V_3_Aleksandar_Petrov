@@ -1,5 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { CylinderGeometry, DoubleSide } from 'three'
+import { useGrain } from './grain'
+import { MIRROR } from './evening'
 import { noRaycast } from './band'
 import { deckTopTexture, meshTexture, ribTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
@@ -35,6 +37,7 @@ function build() {
 
 /** part 1 of „Дунав“: west roof & press building, S-1 front wall & side stairs, east tunnel & building, scoreboard, 4 masts, axis openings */
 export function DunavMain() {
+  const grain = useGrain()
   const g = useMemo(build, [])
   const concrete = useConcrete()
   const [topSheet, underSheet, wireMesh, bannerTex] = useMemo(
@@ -61,16 +64,16 @@ export function DunavMain() {
       <meshLambertMaterial {...concrete.maps} color={concrete.color} vertexColors emissive="#34312c" side={DoubleSide} />
     </mesh>
     <mesh geometry={g.solid} raycast={noRaycast}>
-      <meshLambertMaterial vertexColors emissive="#1c1f24" side={DoubleSide} />
+      <meshStandardMaterial vertexColors emissive="#1c1f24" roughness={0.85} {...grain('plaster')} side={DoubleSide} />
     </mesh>
     <mesh geometry={g.sheetTop} raycast={noRaycast}>
-      <meshLambertMaterial map={topSheet} color="#dfe4e8" emissive="#22252a" side={DoubleSide} />
+      <meshStandardMaterial map={topSheet} roughness={0.72} metalness={0.25} color="#dfe4e8" emissive="#22252a" side={DoubleSide} />
     </mesh>
     <mesh geometry={g.sheetUnder} raycast={noRaycast}>
-      <meshLambertMaterial map={underSheet} color="#343b45" emissive="#101318" side={DoubleSide} />
+      <meshStandardMaterial map={underSheet} roughness={0.72} metalness={0.25} color="#343b45" emissive="#101318" side={DoubleSide} />
     </mesh>
     <mesh geometry={g.glass} raycast={noRaycast}>
-      <meshStandardMaterial color="#121c28" emissive="#070c14" roughness={0.22} metalness={0.25} transparent opacity={0.72} side={DoubleSide} />
+      <meshStandardMaterial color="#121c28" emissive="#070c14" roughness={0.22} metalness={0.25} transparent opacity={0.72} {...MIRROR} side={DoubleSide} />
     </mesh>
     <mesh geometry={g.warm} raycast={noRaycast}>
       <meshBasicMaterial vertexColors side={DoubleSide} />

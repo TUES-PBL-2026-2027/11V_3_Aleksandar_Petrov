@@ -17,7 +17,7 @@ function capsule(g: CanvasRenderingContext2D, r: number) {
   g.closePath()
 }
 
-export function groundTexture(slogan: HTMLImageElement) {
+export function groundTexture(slogan: HTMLImageElement | null) {
   const rand = rng(1914)
   const { size, px } = GROUND
   const n = size * px
@@ -66,14 +66,16 @@ export function groundTexture(slogan: HTMLImageElement) {
   g.fill()
 
   // the painted words behind the goal at the ultras' end, read from the pitch side
-  g.save()
-  g.translate(-60, 0)
-  g.rotate(Math.PI / 2)
-  const deep = 17.4
-  const wide = deep * slogan.naturalWidth / slogan.naturalHeight
-  // twice: the paint is see-through in the picture and nearly white in the photo
-  for (let i = 0; i < 2; i++) g.drawImage(slogan, -wide / 2, 0, wide, deep)
-  g.restore()
+  if (slogan) {
+    g.save()
+    g.translate(-60, 0)
+    g.rotate(Math.PI / 2)
+    const deep = 17.4
+    const wide = deep * slogan.naturalWidth / slogan.naturalHeight
+    // twice: the paint is see-through in the picture and nearly white in the photo
+    for (let i = 0; i < 2; i++) g.drawImage(slogan, -wide / 2, 0, wide, deep)
+    g.restore()
+  }
 
   // poured slabs: expansion joints, a drain round the foot of the stands and broad old stains
   g.save()

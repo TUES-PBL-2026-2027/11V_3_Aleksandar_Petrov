@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useTexture } from '@react-three/drei'
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, Matrix4, RepeatWrapping, SRGBColorSpace, Vector3 } from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { preloadTextures } from './assets'
 import { AMBULANCE_PASSAGE, ambulanceBay, cornerStand, oldStand } from '../demo/georgiAsparuhov'
 import { pathPoint, slotLength, tierBack, tierTop } from '../stadium/geometry'
 import { stadium } from '../store'
@@ -12,6 +13,9 @@ import { useConcrete } from './concrete'
 import { noise } from './grass'
 import { look } from './layout'
 import { Members } from './Members'
+
+const HILL = ['/assets/textures/hill_color.jpg', '/assets/textures/hill_normal.jpg']
+preloadTextures(HILL)
 
 const { shape } = stadium
 const STEP = 1.25
@@ -123,7 +127,7 @@ function hillGeometry() {
 }
 
 function Hills() {
-  const [map, normalMap] = useTexture(['/assets/textures/hill_color.jpg', '/assets/textures/hill_normal.jpg'], (list) => {
+  const [map, normalMap] = useTexture(HILL, (list) => {
     list.forEach((t) => {
       t.wrapS = t.wrapT = RepeatWrapping
       t.anisotropy = 8
