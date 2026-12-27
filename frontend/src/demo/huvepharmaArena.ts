@@ -114,7 +114,7 @@ export const huvepharmaArena: StadiumSpec = {
     { id: 'B', name: 'Сектор Б „Моци“', price: 5 },
     { id: 'V', name: 'Сектор В', price: 6 },
     { id: 'G', name: 'Сектор Г', price: 5 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 5, guests: ['G-1', 'G-2', 'G-3', 'G-4'] },
+    { id: 'GUESTS', within: 'G', price: 5, guests: ['G-1', 'G-2', 'G-3', 'G-4'] },
   ],
   ring: {
     N: [

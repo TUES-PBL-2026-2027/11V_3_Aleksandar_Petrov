@@ -64,6 +64,18 @@ export function drape({ axis, ground }: World, lift: number) {
   }
 
   return {
+    /** a piece held up at its own height instead of lying on the land */
+    raise(poly: Vertex[], height: (v: Vertex) => number) {
+      for (let k = 1; k < poly.length - 1; k++) {
+        let [b, c] = [poly[k], poly[k + 1]]
+        if ((b[0] - poly[0][0]) * (c[1] - poly[0][1]) > (b[1] - poly[0][1]) * (c[0] - poly[0][0])) [b, c] = [c, b]
+        for (const v of [poly[0], b, c]) {
+          position.push(v[0], height(v) + lift, v[1])
+          normal.push(0, 1, 0)
+          road.push(v[2], v[3], v[4])
+        }
+      }
+    },
     add(poly: Vertex[]) {
       const xs = poly.map((p) => p[0])
       const zs = poly.map((p) => p[1])
@@ -136,14 +148,11 @@ export function ownGround({ own }: World) {
   }
 }
 
-/** a strip along the line; cut into small pieces next to the stadium, so that its edge there is sharp */
-export function lay(own: ReturnType<typeof ownGround>, layer: ReturnType<typeof drape>, line: Point[], width: number | number[], round = false) {
-  const near = own.near(line)
-  const add = own.clear(layer)
-  const half = typeof width === 'number' ? width / 2 : width.map((w) => w / 2)
-  // widths that differ from point to point come with a line that is dense enough already
-  ribbon(near && typeof width === 'number' ? densify(line, 2) : line, half, add, { strips: near && typeof width === 'number' ? Math.ceil(width / 2.5) : 1 })
-  if (round) [0, line.length - 1].forEach((i) => add(cap(line[i], typeof half === 'number' ? half : half[i])))
+/** a strip along the line with round ends if asked; cut narrower next to the stadium, so that its edge there is sharp */
+export function lay(own: ReturnType<typeof ownGround>, add: (poly: Vertex[]) => void, line: Point[], along: number[], width: number[], round = false) {
+  const half = width.map((w) => w / 2)
+  ribbon(line, half, add, { strips: own.near(line) ? Math.ceil(Math.max(...width) / 2.5) : 1 })
+  if (round) for (const i of [0, line.length - 1]) add(cap(line[i], half[i], along[i]))
 }
 
 /** round bends instead of kinks, never cutting a corner by more than `reach` metres */
@@ -220,9 +229,9 @@ export function ribbon(line: Point[], half: number | number[], add: (quad: Verte
 }
 
 /** a round end, so two ways that meet leave no notch */
-export function cap([x, z]: Point, half: number): Vertex[] {
+export function cap([x, z]: Point, half: number, along: number): Vertex[] {
   return Array.from({ length: 12 }, (_, i) => {
     const a = i * Math.PI / 6
-    return [x + Math.cos(a) * half, z + Math.sin(a) * half, 0, 0, half]
+    return [x + Math.cos(a) * half, z + Math.sin(a) * half, 0, along, half]
   })
 }

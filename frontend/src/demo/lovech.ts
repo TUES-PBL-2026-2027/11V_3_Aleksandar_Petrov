@@ -87,7 +87,7 @@ export const lovech: StadiumSpec = {
     { id: 'B', name: 'Сектор Б', price: 5 },
     { id: 'V', name: 'Сектор В', price: 5 },
     { id: 'G', name: 'Сектор Г', price: 5 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 5, guests: ['G-1', 'G-2'] },
+    { id: 'GUESTS', within: 'G', price: 5, guests: ['G-1', 'G-2'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

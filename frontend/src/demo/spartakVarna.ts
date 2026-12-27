@@ -92,7 +92,7 @@ export const spartakVarna: StadiumSpec = {
     { id: 'VIP', within: 'A', price: 30 },
     { id: 'S', name: 'Трибуна „Соколъ“', price: 12 },
     { id: 'V', name: 'Сектор В', price: 12 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 12, guests: ['A-1', 'A-2'] },
+    { id: 'GUESTS', within: 'A', price: 12, guests: ['A-1', 'A-2'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

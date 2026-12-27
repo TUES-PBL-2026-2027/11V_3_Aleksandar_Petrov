@@ -94,7 +94,8 @@ void main() {
   vec4 c = modelViewMatrix * vec4(aCentre, 1.0);
   float dist = max(length(c.xyz), 0.001);
   vec3 eye = -c.xyz / dist;
-  float front = smoothstep(-0.3, 0.5, dot(normalize(mat3(modelViewMatrix) * aFacing), eye));
+  vec3 face = normalize(mat3(modelViewMatrix) * aFacing);
+  float front = smoothstep(-0.25, 0.45, dot(face, eye));
   vWidth = aWidth;
   vWash = position.z;
   if (vWash > 0.5) {
@@ -107,7 +108,7 @@ void main() {
     vec3 p = c.xyz + dir * (0.4 + reach * position.y) + vec3(side * (position.x * halfWidth), 0.0);
     vAt = position.xy;
     vBox = vec3(1.0);
-    vGain = mix(0.35, 1.0, front) * smoothstep(13.0, 40.0, dist) * smoothstep(0.05, 0.5, length(projected));
+    vGain = mix(0.5, 1.0, front) * smoothstep(13.0, 40.0, dist) * smoothstep(0.05, 0.5, length(projected));
     gl_Position = projectionMatrix * vec4(p, 1.0);
     return;
   }
@@ -115,10 +116,12 @@ void main() {
   float k = clamp(dist / 110.0, 0.4, 1.0);
   vBox = uMast > 0.5 ? vec3(16.0, 16.0, 16.0) : vec3(max(aWidth * 0.8, 3.0), 3.8, 6.5);
   vAt = vec2(position.x * vBox.x, position.y * (position.y > 0.0 ? vBox.y : vBox.z));
-  vGain = mix(uMast > 0.5 ? 0.38 : 0.3, 1.0, front);
-  vec3 p = c.xyz + vec3(vAt * k, 0.0);
-  // pulled towards the eye so the lamp's own housing does not cut the glow; same size on screen
-  p *= 1.0 - min(uMast > 0.5 ? 3.0 : 1.4, dist * 0.5) / dist;
+  vGain = mix(uMast > 0.5 ? 0.38 : 0.46, 1.0, front);
+  // from behind, keep the glow in front of the lens so the housing stays dark in silhouette while light spills past the rim
+  vec3 anchor = c.xyz + face * ((uMast > 0.5 ? 1.2 : 0.55) * (1.0 - front));
+  vec3 p = anchor + vec3(vAt * k, 0.0);
+  // from the front, pull towards the eye so the housing never clips the glow; same size on screen
+  p *= 1.0 - min((uMast > 0.5 ? 3.0 : 1.4) * front, dist * 0.5) / dist;
   gl_Position = projectionMatrix * vec4(p, 1.0);
 }
 `

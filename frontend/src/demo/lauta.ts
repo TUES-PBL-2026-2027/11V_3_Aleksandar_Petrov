@@ -99,7 +99,7 @@ export const lauta: StadiumSpec = {
     { id: 'S', name: 'Спортклуб', price: 12 },
     { id: 'B', name: 'Бесика', price: 10 },
     { id: 'Y', name: 'Южна трибуна', price: 10 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 10, guests: ['Y-4', 'Y-5'] },
+    { id: 'GUESTS', within: 'Y', price: 10, guests: ['Y-4', 'Y-5'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

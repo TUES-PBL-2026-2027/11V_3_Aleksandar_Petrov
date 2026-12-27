@@ -1,5 +1,5 @@
 import { BENDS } from '../demo/spartakVarna'
-import { type Seg, along, carve } from './band'
+import { type Path, type Seg, along, band, carve } from './band'
 import { BACK, type Bag, RUN, arc, deg, frame, length, paths, spot, sweep } from './spartakFarKit'
 import { nosing } from './spartakFarSteps'
 
@@ -96,9 +96,30 @@ function gatehouse(bag: Bag) {
     const run = Math.hypot(b[0] - a[0], b[2] - a[2])
     const dx = (a[2] - b[2]) * half / run
     const dz = (b[0] - a[0]) * half / run
-    bag.beam('concrete', [a[0], a[1] - 0.12, a[2]], [b[0], b[1] - 0.12, b[2]], 2 * half, 0.22)
-    for (const side of i >= 5 ? [-1, 1] : []) {
+    if (i <= 3 || i === 6) {
+      // solid concrete ramp/bridge down to ground so the approach never floats in mid-air
+      const leftBot: Path = [[a[0] - dx, a[2] - dz], [b[0] - dx, b[2] - dz]]
+      const leftTop: Path = [[a[0] - dx, a[2] - dz, a[1]], [b[0] - dx, b[2] - dz, b[1]]]
+      const rightTop: Path = [[a[0] + dx, a[2] + dz, a[1]], [b[0] + dx, b[2] + dz, b[1]]]
+      const rightBot: Path = [[a[0] + dx, a[2] + dz], [b[0] + dx, b[2] + dz]]
+      bag.add('concrete', band([
+        { paths: [leftBot], y: DECK.ground },
+        { paths: [leftTop], y: 0 },
+        { paths: [rightTop], y: 0 },
+        { paths: [rightBot], y: DECK.ground },
+      ]))
+      if (i === 1) {
+        bag.add('concrete', band([
+          { paths: [[[a[0] - dx, a[2] - dz], [a[0] + dx, a[2] + dz]]], y: DECK.ground },
+          { paths: [[[a[0] - dx, a[2] - dz], [a[0] + dx, a[2] + dz]]], y: a[1] },
+        ]))
+      }
+    } else {
+      bag.beam('concrete', [a[0], a[1] - 0.12, a[2]], [b[0], b[1] - 0.12, b[2]], 2 * half, 0.22)
+    }
+    for (const side of i <= 3 || i >= 5 ? [-1, 1] : []) {
       bag.beam('cage', [a[0] + side * dx, a[1] + 0.95, a[2] + side * dz], [b[0] + side * dx, b[1] + 0.95, b[2] + side * dz], 0.05)
+      bag.beam('cage', [a[0] + side * dx, a[1], a[2] + side * dz], [a[0] + side * dx, a[1] + 0.95, a[2] + side * dz], 0.06)
       bag.beam('cage', [b[0] + side * dx, b[1], b[2] + side * dz], [b[0] + side * dx, b[1] + 0.95, b[2] + side * dz], 0.06)
     }
   }

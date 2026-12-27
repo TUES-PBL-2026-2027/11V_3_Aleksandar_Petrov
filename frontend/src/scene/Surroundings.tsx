@@ -156,7 +156,8 @@ export function Surroundings({ reach = FACADE_REACH, pavement, glow = COLORS.glo
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec2 vGround;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGround = (modelMatrix * vec4(transformed, 1.0)).xz;')
-      shader.fragmentShader = shader.fragmentShader
+      // it takes no shadows, and their maps would push the ground past the 16 textures a shader may read
+      shader.fragmentShader = `#undef USE_SHADOWMAP\n${shader.fragmentShader}`
         .replace('#include <common>', `#include <common>\n${common}`)
         .replace('#include <color_fragment>', `#include <color_fragment>
 vec2 dx = dFdx(vGround), dy = dFdy(vGround);

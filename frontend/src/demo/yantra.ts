@@ -91,6 +91,7 @@ export const yantra: StadiumSpec = {
     { id: 'V', name: 'Сектор В', price: 4 },
     { id: 'G', name: 'Сектор Г', price: 4 },
     { id: 'D', name: 'Сектор Д', price: 4 },
+    { id: 'GUESTS', within: 'G', price: 4, guests: ['G-1', 'G-2', 'G-3', 'G-4'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

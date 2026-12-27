@@ -44,7 +44,7 @@ function screen(bag: Bag) {
   const d = BOARD.radius - R0
   const [x, z] = polar(BOARD.deg, d)
   const low = BOARD.y - BOARD.height / 2
-  bag.box('flat|#15161a', [x - 0.25, BOARD.y, z], 0.4, BOARD.height + 0.3, BOARD.width + 0.3)
+  bag.box('flat|#3a3f47', [x - 0.25, BOARD.y, z], 0.4, BOARD.height + 0.3, BOARD.width + 0.3)
   for (const s of [-1, 1]) {
     bag.beam('flat|#2b2d33', [x - 0.3, 0, z + s * 2.2], [x - 0.3, low, z + s * 2.2], 0.32)
     bag.beam(`flat|${WHITE}`, [x - 0.35, low - 3, z + s * 2.2], [x - 0.35, low, z - s * 0.2], 0.12)

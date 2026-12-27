@@ -61,21 +61,28 @@ function widths(rings: Point[][], lines: { line: Point[]; width: number }[]) {
   }))
 }
 
+/** the rivers and streams of the map, with the width to draw them */
+export const waterLines = once((world: World) => widths(
+  world.areas.filter((a) => a.kind === 'water').map((a) => a.ring),
+  world.roads.filter((r) => r.kind === 'water').map((r) => ({ line: smooth(r.line, 20), width: r.width })),
+))
+
 export const waterGeometry = once((world: World) => {
   const own = ownGround(world)
   const water = drape(world, 0.09)
   const banks = drape(world, 0.03)
   const rings = world.areas.filter((a) => a.kind === 'water').map((a) => a.ring)
-  const lines = widths(rings, world.roads.filter((r) => r.kind === 'water').map((r) => ({ line: smooth(r.line, 20), width: r.width })))
 
   for (const ring of rings) {
     const outline = ring.map(([x, z]) => new Vector2(x, z))
     for (const face of ShapeUtils.triangulateShape(outline, [])) own.clear(water)(face.map((i) => [ring[i][0], ring[i][1], 0, 0, 0]))
     ribbon([...ring, ring[0]], 2.5, own.clear(banks))
   }
-  for (const { points, widths: wide } of lines) {
-    lay(own, water, points, wide, true)
-    lay(own, banks, points, wide.map((w) => w + Math.min(4, 1 + w / 4)), true)
+  for (const { points, widths: wide } of waterLines(world)) {
+    // the water's shader has no use for metres along it
+    const along = points.map(() => 0)
+    lay(own, own.clear(water), points, along, wide, true)
+    lay(own, own.clear(banks), points, along, wide.map((w) => w + Math.min(4, 1 + w / 4)), true)
   }
 
   const open = openWater(world.cover)

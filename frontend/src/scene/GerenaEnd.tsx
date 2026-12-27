@@ -8,6 +8,7 @@ import { stadium } from '../store'
 import { band, beamMatrix, boxMatrix, noRaycast, segPaths } from './band'
 import { BANK, CORNER, CREST, HOARDING, PLATEAU, profileY } from './gerenaSite'
 import { hoardingTexture } from './gerenaTextures'
+import { useGrain } from './grain'
 import { Members } from './Members'
 import { SCREEN_GAIN, useScoreScreen } from './useScoreScreen'
 import { useCrest } from './useCrest'
@@ -33,6 +34,7 @@ const grown = (points: number[][], grow: number, depth: number, z: number) => {
 }
 
 function Scoreboard() {
+  const grain = useGrain()
   const screen = useScoreScreen(BOARD.width - 2 * BOARD.frame, BOARD.height - 2 * BOARD.frame)
   const g = useMemo(() => {
     const y0 = LEGS
@@ -74,7 +76,7 @@ function Scoreboard() {
     <group position={[FRONT + (PLATEAU.from + PLATEAU.to) / 2 + 0.2, PLATEAU.y, 0]} rotation-y={-Math.PI / 2}>
       <mesh geometry={g.legs} raycast={noRaycast}><meshStandardMaterial color="#e9ecef" emissive="#2a2f36" roughness={0.8} /></mesh>
       <mesh geometry={g.legOutline} raycast={noRaycast}><meshStandardMaterial color="#1b4c9c" emissive="#07204c" /></mesh>
-      <Members matrices={g.casing}><meshStandardMaterial color="#12306e" emissive="#07204c" /></Members>
+      <Members matrices={g.casing}><meshStandardMaterial color="#12306e" emissive="#07204c" {...grain('plaster')} /></Members>
       <Members matrices={g.rails}><meshStandardMaterial color="#1b4c9c" emissive="#07204c" /></Members>
       <mesh geometry={g.outline} position-y={g.top} raycast={noRaycast}><meshStandardMaterial color="#1b4c9c" emissive="#07204c" /></mesh>
       <mesh geometry={g.white} position-y={g.top} raycast={noRaycast}><meshStandardMaterial color="#e9ecef" emissive="#2a2f36" roughness={0.8} /></mesh>

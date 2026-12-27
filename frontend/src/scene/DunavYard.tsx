@@ -113,7 +113,7 @@ export function DunavYard() {
 
   return <>
     <Solid pieces={pieces.bank}>
-      <meshLambertMaterial color="#526b37" emissive="#ffffff" emissiveIntensity={0.14} {...grain('grass', true)} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+      <meshLambertMaterial color="#526b37" emissive="#ffffff" emissiveIntensity={0.14} {...grain('wild', true)} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
     </Solid>
     <Solid pieces={pieces.asphalt}>
       <meshLambertMaterial color="#7b7b7e" {...grain('asphalt')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />

@@ -86,6 +86,7 @@ export const lazur: StadiumSpec = {
     { id: 'B', name: 'Южна трибуна', price: 8 },
     { id: 'V', name: 'Западна трибуна', price: 5 },
     { id: 'G', name: 'Източна трибуна', price: 5 },
+    { id: 'GUESTS', within: 'G', price: 5, guests: ['G-3', 'G-4'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

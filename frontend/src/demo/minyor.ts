@@ -97,6 +97,7 @@ export const minyor: StadiumSpec = {
     { id: 'A', name: 'Сектор А', price: 10 },
     { id: 'B', name: 'Сектор Б', price: 8 },
     { id: 'V', name: 'Сектор В', price: 5 },
+    { id: 'GUESTS', within: 'V', price: 5, guests: ['V-2', 'V-3'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

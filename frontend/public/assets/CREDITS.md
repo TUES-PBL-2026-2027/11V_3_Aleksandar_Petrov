@@ -44,7 +44,7 @@ The concrete of the stands (`src/scene/concrete.ts`) is Concrete 034, darker on 
 
 `textures/minyor-graffiti.webp`: the fans' own murals and wall text at „Миньор“, redrawn from a [2021 StadiumDB photo](https://stadiumdb.com/stadiums/bul/stadion_minyor); the artwork belongs to its painters, used here only to show the real walls.
 
-The same for these, each redrawn from photos of the real wall, tent or board because no typeface has those letters: `textures/beroe-graffiti.webp`, `textures/georgi-asparuhov-slogan.webp` and `textures/georgi-asparuhov-sector-b.webp` (the ultras' own), `textures/ivaylo-tent.webp` (sport-vt.com), `textures/ogosta-arms.webp` and `textures/ogosta-bfu.webp` (the arms of Монтана and the mark of the Bulgarian Football Union on its boards), `textures/yantra-motto.webp` and `textures/yantra-word.webp` (the club's own lettering). They belong to their owners.
+The same for these, each redrawn from photos of the real wall, tent or board because no typeface has those letters: `textures/beroe-graffiti.webp`, `textures/georgi-asparuhov-slogan.webp` and `textures/georgi-asparuhov-sector-b.webp` (the ultras' own), `textures/ivaylo-tent.webp` (sport-vt.com), `textures/ogosta-arms.webp` and `textures/ogosta-bfu.webp` (the arms of Монтана and the mark of the Bulgarian Football Union on its boards), `textures/slavia-gate-left.webp` and `textures/slavia-gate-right.webp` (the painted cups, years, crest and portrait on the east gate of „Александър Шаламанов“, traced from `euro-10.jpg`), `textures/yantra-motto.webp` and `textures/yantra-word.webp` (the club's own lettering). They belong to their owners.
 
 ## Models
 

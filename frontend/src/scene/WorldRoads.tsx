@@ -6,7 +6,7 @@ const SURFACES = {
   // gravel with a soft, ragged edge
   paths: {
     name: 'path', color: '#a39579', grain: 'gravel', soft: true, scan: true,
-    paint: 'diffuseColor.a = 1.0 - smoothstep(-0.55, 0.05, abs(vRoad.x) - vRoad.z + (roadNoise(vGrainPos.xz * 0.9) - 0.5) * 0.6);',
+    paint: 'diffuseColor.a = 1.0 - smoothstep(-0.55, 0.05, abs(vRoad.x) - vRoad.z + (roadNoise(vGrainPos.xz * 0.35) - 0.5) * 0.2);',
   },
   pavement: {
     name: 'pavement', color: '#a8a399', grain: 'concrete',
@@ -49,10 +49,16 @@ const SURFACES = {
 } satisfies Record<string, Surface>
 
 const KEYS = Object.keys(SURFACES) as (keyof typeof SURFACES)[]
-const LIST: Surface[] = KEYS.map((key) => SURFACES[key])
+const DECK: Surface = { name: 'bridge', color: '#9d998f', grain: 'concrete' }
+const LIST: Surface[] = [...KEYS.map((key) => SURFACES[key]), DECK]
 
 export function WorldRoads({ world }: { world: World }) {
   const materials = useSurfaces(world, LIST, 1)
   const geometry = roadGeometry(world)
-  return KEYS.map((key, i) => <mesh key={key} geometry={geometry[key]} material={materials[i]} renderOrder={i - 8} raycast={() => {}} />)
+  const { concrete, railing } = geometry.bridges
+  return <>
+    {KEYS.map((key, i) => <mesh key={key} geometry={geometry[key]} material={materials[i]} renderOrder={i - 8} raycast={() => {}} />)}
+    {concrete && <mesh geometry={concrete} material={materials[KEYS.length]} raycast={() => {}} />}
+    {railing && <mesh geometry={railing} raycast={() => {}}><meshLambertMaterial color="#6d737b" /></mesh>}
+  </>
 }

@@ -1,16 +1,18 @@
-import { once, type Road, type World } from './worldData'
-import { densify, drape, lay, normals, ownGround, ribbon, smooth, type Point } from './worldDrape'
+import { bridgeBuilder, spans, wetness, type Span } from './worldBridges'
+import { once, type World } from './worldData'
+import { drape, lay, normals, ownGround, ribbon, type Point, type Vertex } from './worldDrape'
+import { refine, ways, type Way } from './worldWays'
 
 const CELL = 24
 const DASH_WIDTH = 6.4
 const EDGE_WIDTH = 7
 
 /** is this spot on the asphalt of a street that runs another way than `dir` */
-function crossings(streets: { road: Road; line: Point[] }[]) {
+function crossings(streets: Way[]) {
   const grid = new Map<string, [number, Point, Point, number][]>()
-  streets.forEach(({ road, line }, id) => line.slice(1).forEach((b, i) => {
+  streets.forEach(({ line, width }, id) => line.slice(1).forEach((b, i) => {
     const a = line[i]
-    const half = road.width / 2
+    const half = width[i] / 2
     for (let x = Math.floor((Math.min(a[0], b[0]) - half) / CELL); x <= Math.floor((Math.max(a[0], b[0]) + half) / CELL); x++)
       for (let z = Math.floor((Math.min(a[1], b[1]) - half) / CELL); z <= Math.floor((Math.max(a[1], b[1]) + half) / CELL); z++) {
         const key = `${x},${z}`
@@ -32,47 +34,67 @@ export const roadGeometry = once((world: World) => {
   const layers = { paths: drape(world, 0.04), pavement: drape(world, 0.06), kerb: drape(world, 0.08), asphalt: drape(world, 0.1), rails: drape(world, 0.11), lines: drape(world, 0.13) }
   const own = ownGround(world)
 
-  const roads = world.roads.filter((r) => r.kind !== 'water').map((road) => ({ road, line: smooth(road.line) }))
-  const streets = roads.filter(({ road }) => road.kind === 'street')
+  const bridges = bridgeBuilder(world.ground)
+  const wet = wetness(world)
+  const roads = ways(world.roads.filter((r) => r.kind !== 'water')).map((way) => {
+    const over = spans(way, wet, world.ground)
+    // short pieces next to the stadium, for a sharp edge there, and on bridges
+    const fine = refine(way, (a, b, from, to) => own.near([a, b]) || over.some((s) => to > s.from - 2 && from < s.to + 2))
+    return { ...fine, over }
+  })
+  const streets = roads.filter((way) => way.kind === 'street')
   const crossed = crossings(streets)
 
-  /** paint on the road: it stops where another street crosses */
-  const mark = (id: number, line: Point[], shift: number, dashed: boolean) => {
-    const points = densify(line, 2)
-    const side = normals(points)
-    const spots = points.map(([x, z], i): Point => [x + side[i][0] * shift, z + side[i][1] * shift])
+  /** adds a piece to the layer: on the land, or up on the deck where the way crosses water */
+  const put = (layer: ReturnType<typeof drape>, over: Span[]) => (poly: Vertex[]) => {
+    const s = poly.reduce((sum, v) => sum + v[3], 0) / poly.length
+    const span = over.find((o) => s > o.from && s < o.to)
+    if (span) layer.raise(poly, (v) => span.height(v[3]))
+    else own.clear(layer)(poly)
+  }
+
+  /** paint on the road: it stops where another street crosses, and where `shift` has nothing to say */
+  const mark = (id: number, { line, along, over }: (typeof streets)[number], shift: (i: number) => number | null, dashed: boolean) => {
+    const side = normals(line)
+    const spots = line.map(([x, z], i): Point | null => {
+      const off = shift(i)
+      return off === null ? null : [x + side[i][0] * off, z + side[i][1] * off]
+    })
     const open = spots.map((p, i) => {
-      const [a, b] = [spots[Math.max(0, i - 1)], spots[Math.min(spots.length - 1, i + 1)]]
+      if (!p) return false
+      const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]]
       const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
       return !crossed(id, p, [(b[0] - a[0]) / d, (b[1] - a[1]) / d]) && !own.on(p[0], p[1])
     })
-    let along = 0
-    for (let i = 0; i + 1 < points.length; i++) {
-      const length = Math.hypot(points[i + 1][0] - points[i][0], points[i + 1][1] - points[i][1])
-      // the third number tells the shader whether it is dashed
-      if (open[i] && open[i + 1]) ribbon([points[i], points[i + 1]], 0.3, (quad) => layers.lines.add(quad.map((v) => [v[0], v[1], v[2], v[3], dashed ? 1 : 0])), { shift, start: along })
-      along += length
+    for (let i = 0; i + 1 < spots.length; i++) {
+      if (!open[i] || !open[i + 1]) continue
+      // the last number tells the shader whether it is dashed
+      ribbon([spots[i]!, spots[i + 1]!], 0.3, (quad) => put(layers.lines, over)(quad.map((v) => [v[0], v[1], v[2], v[3], dashed ? 1 : 0])), { start: along[i] })
     }
   }
 
-  roads.forEach(({ road, line }) => {
-    const { kind, width, main } = road
-    if (kind === 'rail') lay(own, layers.rails, line, width + 1.4)
-    else if (kind === 'path') lay(own, layers.paths, line, width + 0.6)
-    else if (kind === 'pavement') lay(own, layers.pavement, line, width, true)
+  roads.forEach((way) => {
+    const { kind, line, along, width, main, over } = way
+    // a road this narrow has no pavement of its own
+    const sidewalk = width.map((w, i) => (w > 4.5 ? w + (main[i] ? 5.5 : 3.6) : w))
+    const add = (layer: ReturnType<typeof drape>, wide: number[], round = false) => lay(own, put(layer, over), line, along, wide, round)
+    if (kind === 'rail') add(layers.rails, width.map((w) => w + 1.4))
+    else if (kind === 'path') add(layers.paths, width.map((w) => w + 0.6))
+    else if (kind === 'pavement') add(layers.pavement, width, true)
     else {
-      if (width > 4.5) {
-        lay(own, layers.pavement, line, width + (main ? 5.5 : 3.6), true)
-        lay(own, layers.kerb, line, width + 0.5, true)
-      }
-      lay(own, layers.asphalt, line, width, true)
+      add(layers.pavement, sidewalk, true)
+      add(layers.kerb, width.map((w) => (w > 4.5 ? w + 0.5 : w)), true)
+      add(layers.asphalt, width, true)
     }
+    const deck = (i: number) => (kind === 'street' ? sidewalk[i] + 0.4 : kind === 'rail' ? width[i] + 2 : width[i] + 1)
+    for (const span of over) bridges.add(way, span, deck)
   })
-  streets.forEach(({ road: { width, main }, line }, id) => {
-    if (width <= DASH_WIDTH) return
-    mark(id, line, 0, true)
-    if (main && width >= EDGE_WIDTH) for (const side of [-1, 1]) mark(id, line, side * (width / 2 - 0.35), false)
+  streets.forEach((way, id) => {
+    const { width, main } = way
+    mark(id, way, (i) => (width[i] > DASH_WIDTH ? 0 : null), true)
+    for (const side of [-1, 1]) mark(id, way, (i) => (main[i] && width[i] >= EDGE_WIDTH ? side * (width[i] / 2 - 0.35) : null), false)
   })
 
-  return Object.fromEntries(Object.entries(layers).map(([name, layer]) => [name, layer.build()])) as Record<keyof typeof layers, ReturnType<ReturnType<typeof drape>['build']>>
+  const flat = Object.fromEntries(Object.entries(layers).map(([name, layer]) => [name, layer.build()])) as Record<keyof typeof layers, ReturnType<ReturnType<typeof drape>['build']>>
+  return { ...flat, bridges: bridges.build() }
 })

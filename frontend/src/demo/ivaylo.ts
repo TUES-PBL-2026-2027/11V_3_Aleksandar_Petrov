@@ -136,6 +136,7 @@ export const ivaylo: StadiumSpec = {
     { id: 'B', name: 'Сектор Б', price: 5 },
     { id: 'V', name: 'Сектор В', price: 5 },
     { id: 'G', name: 'Сектор Г', price: 5 },
+    { id: 'GUESTS', within: 'B', price: 5, guests: ['B-3', 'B-4'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

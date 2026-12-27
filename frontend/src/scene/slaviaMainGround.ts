@@ -1,6 +1,7 @@
 import { aleksandarShalamanov, SLAVIA_ARC, SLAVIA_MAIN, SLAVIA_REAR } from '../demo/aleksandarShalamanov'
 import { pathPoint, slotAt, tierBack, tierTop } from '../stadium/geometry'
-import { band, segPaths, type Seg } from './band'
+import { band, segPaths, type Path, type Seg } from './band'
+import { slaviaParkY } from './slaviaBowlStand'
 import { type SlaviaMainParts } from './slaviaMainStructure'
 
 const { shape, ring, tiers } = aleksandarShalamanov
@@ -15,7 +16,7 @@ const landing = tierTop(main)
 const upperFront = upper.d0
 const sideWall = 0.18
 const apronFloor = 0.035
-const { walkRise, walkWidth, bankRun, footY } = SLAVIA_REAR
+const { walkRise, walkWidth, bankRun } = SLAVIA_REAR
 
 function shoulders(parts: SlaviaMainParts) {
   const { add, span, prism } = parts
@@ -42,8 +43,8 @@ function shoulders(parts: SlaviaMainParts) {
     for (const { path, top } of rise) {
       add('concrete', band([{ paths: path(0), y: top - main.fascia - 0.02 }, { paths: path(0), y: top }]))
       add('paving', band([{ paths: path(0), y: top }, { paths: path(walkWidth), y: top }]))
-      const toe = path(walkWidth + bankRun).map((p) => p.map(([x, z]) => [x, z] as [number, number]))
-      add('grass', band([{ paths: path(walkWidth), y: top - 0.04 }, { paths: toe, y: footY }]))
+      const toe = path(walkWidth + bankRun).map((p) => p.map(([x, z]): Path[number] => [x, z, slaviaParkY(x, z)]))
+      add('grass', band([{ paths: path(walkWidth), y: top - 0.04 }, { paths: toe, y: 0 }]))
     }
     // a retaining end where the low bank meets the taller side of the building
     const end = mainBack + walkWidth + bankRun

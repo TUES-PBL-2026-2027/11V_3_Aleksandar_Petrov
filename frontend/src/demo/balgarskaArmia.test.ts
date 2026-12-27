@@ -11,7 +11,8 @@ describe('balgarska armia', () => {
 
   it('names the stadium, its four sectors and the visitors’ one', () => {
     expect(st).toMatchObject({ name: '„Българска армия“', city: 'София' })
-    expect(st.stands.map((s) => s.name)).toEqual(['Сектор А', 'Сектор Б', 'Сектор В', 'Сектор Г', 'Сектор Гости'])
+    expect(st.stands.map((s) => s.name)).toEqual(['Сектор А', 'Сектор Б', 'Сектор В', 'Сектор Г', 'Сектор Б'])
+    expect(st.stands.filter((s) => s.guests).map((s) => s.name)).toEqual(['Сектор Б'])
   })
 
   it('matches the real capacity of each sector within 5%', () => {

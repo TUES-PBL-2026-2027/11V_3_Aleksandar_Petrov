@@ -4,6 +4,7 @@ import { MIRROR } from './evening'
 import { noRaycast } from './band'
 import { paint } from './canvasTextures'
 import { useConcrete } from './concrete'
+import { GROUND_GRAIN, useGrain } from './grain'
 import { Solid } from './LautaMainSolid'
 import { Members } from './Members'
 import { buildSlaviaGround } from './slaviaMainGround'
@@ -21,6 +22,7 @@ const WINDOW = { emissiveIntensity: 0.08, roughness: 0.45, ...MIRROR }
 export function SlaviaMain() {
   const { solids, boxes, lettering, crest, tunnelCover } = useMemo(build, [])
   const concrete = useConcrete()
+  const grain = useGrain()
   const text = useMemo(slaviaFasciaText, [])
   const logo = useCrest()
   const badge = useMemo(() => logo && paint(256, 256, (g) => g.drawImage(logo, 0, 0, 256, 256)), [logo])
@@ -30,7 +32,7 @@ export function SlaviaMain() {
   return <>
     {[...solids].map(([name, pieces]) => <Solid key={name} pieces={pieces}>
       <meshStandardMaterial
-        {...(name === 'concrete' ? concrete.maps : {})}
+        {...(name === 'concrete' ? concrete.maps : grain(name === 'grass' || name === 'apron' ? 'wild' : GROUND_GRAIN[name] ?? 'plaster'))}
         color={slaviaSurfaces[name]} emissive={slaviaSurfaces[name]}
         emissiveIntensity={name === 'soffit' ? 0.26 : 0.15} roughness={0.88} side={DoubleSide}
       />

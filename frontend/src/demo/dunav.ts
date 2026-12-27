@@ -82,7 +82,7 @@ export const dunav: StadiumSpec = {
     { id: 'B', name: 'Сектор Б', price: 12 },
     { id: 'V', name: 'Сектор В', price: 12 },
     { id: 'G', name: 'Сектор Г', price: 12 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 12, guests: ['G-12', 'G-13', 'G-14'] },
+    { id: 'GUESTS', within: 'G', price: 12, guests: ['G-12', 'G-13', 'G-14'] },
     { id: 'D', name: 'Стари пейки', price: 12, closed: true },
   ],
   ticketPrice: (_stand, _label, base) => base,

@@ -115,7 +115,7 @@ export function BeroeYard() {
       <meshLambertMaterial color="#a79f8e" {...grain('concrete')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />
     </Solid>
     <Solid pieces={g.bank}>
-      <meshLambertMaterial color="#4c6138" {...grain('grass')} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+      <meshLambertMaterial color="#4c6138" {...grain('wild')} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
     </Solid>
     <Solid pieces={g.greenRubber}>
       <meshLambertMaterial color="#2d7352" {...grain('rubber')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-5} />

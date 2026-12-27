@@ -3,15 +3,15 @@ import { SLAVIA_ARC, SLAVIA_END, SLAVIA_REAR } from '../demo/aleksandarShalamano
 import { pathPoint } from '../stadium/geometry'
 import type { SlotId } from '../stadium/types'
 import { boxMatrix } from './band'
-import { type MatrixBag, backD, endOpening, frontD, shape, terrace, walkY } from './slaviaBowlKit'
+import { type MatrixBag, SLAVIA_PORTAL, backD, centerZ, endOpening, frontD, shape, terrace, walkY } from './slaviaBowlKit'
 
-const PASSAGE_H = 4.6
-const PORTAL_D = 3.3
-const TOWER_W = 6.6
+const PASSAGE_H = SLAVIA_PORTAL.openH
+const TOWER_W = 6.1
 const TOWER_D = 2.9
-const COL_W = 0.65
-const COL_D = 0.85
-const AIR_GAP = 1.55
+const COL_W = 0.25
+const COL_D = 0.36
+const COL_T = 0.04
+const AIR_GAP = 0.4
 const BOX_H = 7.2
 const UPPER_H = 4.4
 const STRIP_H = 0.62
@@ -21,10 +21,10 @@ const CLOCK_H = 3.85
 const SCORE_W = 1.24
 const SCORE_H = 1.72
 
-function faceCard(x: number, y: number, z: number, w: number, h: number) {
+function faceCard(x: number, y: number, z: number, w: number, h: number, faceEast = false) {
   const g = new PlaneGeometry(w, h)
-  // face -x towards the pitch centre (u=0 at north -z / viewer left, u=1 at south +z / viewer right)
-  g.rotateY(-Math.PI / 2)
+  // default faces -x towards pitch; faceEast faces +x towards the east drive (viewer left = +z south, right = -z north)
+  g.rotateY(faceEast ? Math.PI / 2 : -Math.PI / 2)
   g.translate(x, y, z)
   return g
 }
@@ -133,36 +133,99 @@ export function buildEndPassagesAndTower(bag: MatrixBag) {
       const wedge = gapWedgeGeometry(slot, frac, s * (end.half + wallT), yFront, walkY, end.sign)
       if (wedge) wingGeoms.push(wedge)
     }
-    const floorLen = Math.abs(xOuter - xInner) + (isEast ? PORTAL_D + 1.2 : 1.4)
-    bag.concrete.push(boxMatrix((xInner + xOuter) / 2 + (isEast ? 1.6 : 0), 0.015, 0, 0, floorLen, 0.05, end.half * 2 + 0.1))
+    const floorLen = Math.abs(xOuter - xInner) + (isEast ? SLAVIA_PORTAL.outerX - xOuter + 0.4 : 1.4)
+    bag.concrete.push(boxMatrix((xInner + xOuter) / 2 + (isEast ? (SLAVIA_PORTAL.outerX - xOuter) / 2 : 0), 0.015, 0, 0, floorLen, 0.05, end.half * 2 + 0.1))
+
+    // west (Б) park entrance: flat path straight onto the top walkway with concrete steps descending inside the gap
+    if (!isEast) {
+      const deckW = SLAVIA_REAR.walkWidth + SLAVIA_REAR.bankRun + 0.6
+      const deckX = xOuter - deckW / 2 + 0.25
+      bag.concrete.push(boxMatrix(deckX, walkY / 2 - 0.01, 0, 0, deckW, walkY, end.half * 2 + 1.0))
+      const steps = 16
+      const run = Math.abs(xOuter - xInner)
+      const tread = run / steps
+      const stepRise = walkY / steps
+      for (let i = 0; i < steps; i++) {
+        const sx = xOuter + (i + 0.5) * tread
+        const sy = walkY - (i + 0.5) * stepRise
+        bag.concrete.push(boxMatrix(sx, sy / 2, 0, 0, tread + 0.04, sy, end.half * 2 + 0.05))
+      }
+      // low entry gate posts and rail flanking the park approach onto the top of Б
+      for (const s of [-1, 1]) {
+        const postZ = s * (end.half + 0.25)
+        bag.darkSteel.push(boxMatrix(xOuter, walkY + 0.65, postZ, 0, 0.09, 1.3, 0.09))
+        bag.darkSteel.push(boxMatrix(xOuter - 3.2, walkY + 0.65, postZ, 0, 0.07, 1.3, 0.07))
+        bag.darkSteel.push(boxMatrix(xOuter - 1.6, walkY + 1.15, postZ, 0, 3.2, 0.05, 0.05))
+      }
+    }
   }
 
-  // east (Г) white concrete portal bridge a hair above walkY (~7.71), clear open rectangular passage underneath
-  const portalX = east.backX + PORTAL_D / 2 + 0.15
-  const northEdgeZ = -(east.half + 2.6)
-  const southEdgeZ = east.half + 3.6
-  const portalSpan = southEdgeZ - northEdgeZ
-  const portalCenterZ = (northEdgeZ + southEdgeZ) / 2
-  bag.white.push(boxMatrix(portalX, PASSAGE_H / 2, -(east.half + 1.3), 0, PORTAL_D, PASSAGE_H, 2.6))
-  bag.white.push(boxMatrix(portalX, PASSAGE_H / 2, east.half + 1.8, 0, PORTAL_D, PASSAGE_H, 3.6))
-  const lintelH = walkY + 0.02 - PASSAGE_H
-  bag.white.push(boxMatrix(portalX, PASSAGE_H + lintelH / 2, portalCenterZ, 0, PORTAL_D, lintelH, portalSpan))
-  // thin dark drip lip facing the pitch along the bottom edge of the portal lintel
-  bag.darkSteel.push(boxMatrix(portalX - PORTAL_D / 2 - 0.02, PASSAGE_H + 0.05, 0, 0, 0.06, 0.1, east.half * 2 + 0.2))
+  // east (Г) flat white wall at full height (walkY), straight top edge, holding the earth bank back (euro-10.jpg)
+  const innerX = east.backX - 0.15
+  const outerX = SLAVIA_PORTAL.outerX
+  const portalD = outerX - innerX
+  const portalX = (innerX + outerX) / 2
+  const openHalf = SLAVIA_PORTAL.openHalf
+  const wallHalfZ = SLAVIA_PORTAL.halfZ
+  const sideW = wallHalfZ - openHalf
+  // left (+z south) and right (-z north) full-height piers
+  bag.white.push(boxMatrix(portalX, (PASSAGE_H - 0.3) / 2, -(openHalf + sideW / 2), 0, portalD, PASSAGE_H + 0.3, sideW))
+  bag.white.push(boxMatrix(portalX, (PASSAGE_H - 0.3) / 2, openHalf + sideW / 2, 0, portalD, PASSAGE_H + 0.3, sideW))
+  // straight full-width lintel (~2 m tall)
+  const lintelH = walkY - PASSAGE_H
+  bag.white.push(boxMatrix(portalX, PASSAGE_H + lintelH / 2, 0, 0, portalD, lintelH, wallHalfZ * 2))
+  // thin dark drip lip facing the pitch along the bottom edge of the portal lintel + exterior lamp under top edge
+  bag.darkSteel.push(boxMatrix(innerX - 0.02, PASSAGE_H + 0.05, 0, 0, 0.06, 0.1, openHalf * 2 + 0.2))
+  bag.darkSteel.push(boxMatrix(outerX + 0.06, walkY - 0.55, 0, 0, 0.12, 0.32, 0.38))
 
-  // elevated white scoreboard housing between two tall dark steel columns, leaving an open air gap above walkY
+  // solid concrete retaining walls sealing the cut ends of the grass bank left and right at z = ±wallHalfZ
+  const rWalk = shape.r0 + backD + SLAVIA_REAR.walkWidth
+  const rToe = rWalk + SLAVIA_REAR.bankRun
+  const bankThick = 0.45
+  for (const s of [-1, 1]) {
+    const zEdge = s * wallHalfZ
+    const xWalk = shape.a + Math.sqrt(Math.max(0, rWalk * rWalk - (zEdge - centerZ) ** 2))
+    const xToe = shape.a + Math.sqrt(Math.max(0, rToe * rToe - (zEdge - centerZ) ** 2))
+    // exact bank height at outerX and at toeX so the sloping wall seals the triangular bank cut cleanly
+    const tStart = Math.max(0, (outerX - xWalk) / Math.max(0.1, xToe - xWalk))
+    const yStart = (walkY - 0.02) + (SLAVIA_REAR.footY - (walkY - 0.02)) * tStart
+    const x0 = Math.min(xWalk, outerX) - 0.2
+    wingGeoms.push(wingWallGeometry(x0, xToe + 0.08, zEdge - s * (bankThick / 2), bankThick, walkY, SLAVIA_REAR.footY))
+    // cap vertical corner seam inside the white wall thickness so nothing dark shows from oblique angles
+    if (outerX > xWalk) {
+      wingGeoms.push(wingWallGeometry(xWalk, outerX, zEdge - s * (bankThick / 2), bankThick, walkY, yStart))
+    }
+  }
+
+  // asphalt drive from the opening straight out to road 555 (x ≈ 132.2 m), opening + 1 m each side outside the wall
+  const driveLen = SLAVIA_PORTAL.driveEndX - outerX
+  const driveGeo = boxMatrix(outerX + driveLen / 2, 0.02, 0, 0, driveLen, 0.05, SLAVIA_PORTAL.driveHalf * 2)
+  const innerDriveGeo = boxMatrix((east.frontX - 0.25 + outerX) / 2, 0.022, 0, 0, outerX - (east.frontX - 0.25), 0.048, openHalf * 2)
+
+  // elevated white scoreboard housing sitting ~0.4 m above the wall on three short stubs, slim I-profile steel edges flush with the box
   const towerZ = SLAVIA_END.towerZ
-  const boxX = portalX - 0.18
+  const boxX = outerX - TOWER_D / 2 - 0.02
   const faceX = boxX - TOWER_D / 2
   const boxY0 = walkY + AIR_GAP
   const boxY1 = boxY0 + BOX_H
 
-  // two tall dark charcoal steel pillars rising continuously from walkY to ~0.9 m above the housing roof
+  // three short dark steel stubs supporting the housing above the flat wall
+  for (const dz of [-2.0, 0, 2.0]) {
+    bag.darkSteel.push(boxMatrix(boxX, walkY + AIR_GAP / 2, towerZ + dz, 0, 0.28, AIR_GAP + 0.06, 0.24))
+  }
+
+  // two slim I-profile dark steel columns (~0.25 m wide) running flush along the north and south edges of the box
   const colY0 = walkY - 0.04
   const colY1 = boxY1 + 0.9
-  const colX = faceX + COL_D / 2 - 0.08
+  const colH = colY1 - colY0
+  const colMidY = (colY0 + colY1) / 2
+  const colX = outerX - COL_D / 2 - 0.02
   for (const s of [-1, 1]) {
-    bag.darkSteel.push(boxMatrix(colX, (colY0 + colY1) / 2, towerZ + s * (TOWER_W / 2 + COL_W / 2 - 0.12), 0, COL_D, colY1 - colY0, COL_W))
+    const colZ = towerZ + s * (TOWER_W / 2 + COL_W / 2)
+    // web + front/back flanges of the I-profile
+    bag.darkSteel.push(boxMatrix(colX, colMidY, colZ, 0, COL_D - 2 * COL_T, colH, COL_T))
+    bag.darkSteel.push(boxMatrix(colX - (COL_D - COL_T) / 2, colMidY, colZ, 0, COL_T, colH, COL_W))
+    bag.darkSteel.push(boxMatrix(colX + (COL_D - COL_T) / 2, colMidY, colZ, 0, COL_T, colH, COL_W))
   }
 
   // stepped bottom lip locking the housing cleanly into the dark columns (scoreboard-sportal.jpg)
@@ -214,11 +277,11 @@ export function buildEndPassagesAndTower(bag: MatrixBag) {
 
   // left & right recessed score matrix frames + middle operator window (flush below team strip)
   const scoreMidY = (lowerY0 + lowerY1) / 2 + 0.04
-  const scoreZOff = 1.85
+  const scoreZOff = 1.72
   for (const s of [-1, 1]) {
     bag.darkSteel.push(boxMatrix(faceX + 0.02, scoreMidY, towerZ + s * scoreZOff, 0, 0.12, SCORE_H + 0.12, SCORE_W + 0.12))
   }
-  const winW = 1.58
+  const winW = 1.48
   const winH = 0.64
   const winMidY = stripY0 - winH / 2 - 0.04
   bag.darkSteel.push(boxMatrix(faceX + 0.03, winMidY, towerZ, 0, 0.14, winH + 0.08, winW + 0.08))
@@ -232,5 +295,9 @@ export function buildEndPassagesAndTower(bag: MatrixBag) {
   const homeScoreGeo = faceCard(faceX - 0.05, scoreMidY, towerZ - scoreZOff, SCORE_W, SCORE_H)
   const awayScoreGeo = faceCard(faceX - 0.05, scoreMidY, towerZ + scoreZOff, SCORE_W, SCORE_H)
 
-  return { wingGeoms, clockGeo, stripGeo, homeScoreGeo, awayScoreGeo }
+  // traced black line art murals from euro-10.jpg (left pier = south +z cup, right pier = north -z champion cup + crest + portrait)
+  const artLeftGeo = faceCard(outerX + 0.02, 2.30, openHalf + 0.13 + 2.47 / 2, 2.47, 4.34, true)
+  const artRightGeo = faceCard(outerX + 0.02, 1.96, -(openHalf + 0.09 + 5.45 / 2), 5.45, 3.83, true)
+
+  return { wingGeoms, clockGeo, stripGeo, homeScoreGeo, awayScoreGeo, artLeftGeo, artRightGeo, drive: [driveGeo, innerDriveGeo] }
 }

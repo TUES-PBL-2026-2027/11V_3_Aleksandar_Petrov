@@ -37,6 +37,7 @@ describe('„Бистрица“', () => {
   })
 
   it('names its sectors', () => {
-    expect(stadium.stands.map((s) => s.name)).toEqual(['Сектор А', 'Сектор Г', 'Сектор Гости'])
+    expect(stadium.stands.map((s) => s.name)).toEqual(['Сектор А', 'Сектор Г', 'Сектор В'])
+    expect(stadium.stands.filter((s) => s.guests).map((s) => s.name)).toEqual(['Сектор В'])
   })
 })

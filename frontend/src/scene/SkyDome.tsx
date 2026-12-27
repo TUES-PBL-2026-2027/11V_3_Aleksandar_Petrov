@@ -5,6 +5,7 @@ import { HORIZON_MAX_DEG, horizons } from '../demo/horizons'
 import { stadium } from '../store'
 import { currentVenue } from '../venues'
 import { SKY } from './evening'
+import { horizonBytes } from './ridge'
 import { COVER, useWorld } from './worldData'
 
 // rotation only: the sky and its mountains stay infinitely far from the camera
@@ -63,7 +64,7 @@ void main() {
 }
 `
 
-const ridge = (skyline: string) => ring(Uint8Array.from(atob(skyline), (c) => c.charCodeAt(0)))
+const ridge = (skyline: string) => ring(horizonBytes(skyline))
 
 /** one value for every direction */
 function ring(heights: Uint8Array<ArrayBuffer>) {

@@ -33,6 +33,7 @@ describe('„Миньор“', () => {
   })
 
   it('names its sectors', () => {
-    expect(stadium.stands.map((s) => s.name)).toEqual(['Сектор А', 'Сектор Б', 'Сектор В'])
+    expect(stadium.stands.map((s) => s.name)).toEqual(['Сектор А', 'Сектор Б', 'Сектор В', 'Сектор В'])
+    expect(stadium.stands.filter((s) => s.guests).map((s) => s.name)).toEqual(['Сектор В'])
   })
 })

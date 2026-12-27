@@ -3,6 +3,7 @@ import { Vector2 } from 'three'
 import { MIRROR } from './evening'
 import { noRaycast } from './band'
 import { useConcrete } from './concrete'
+import { useGrain } from './grain'
 import { buildVEnds } from './lokomotivVEnds'
 import { buildVExterior } from './lokomotivVExterior'
 import { buildVFins } from './lokomotivVFins'
@@ -55,6 +56,7 @@ export function LokomotivV() {
   }, [maps])
 
   const concrete = useConcrete()
+  const grain = useGrain()
   const normalScale = useMemo(() => new Vector2(0.45, 0.45), [])
 
   return <>
@@ -80,13 +82,13 @@ export function LokomotivV() {
       <meshStandardMaterial {...concrete.maps} normalScale={normalScale} color="#c9c5bc" emissive="#908d86" emissiveIntensity={0.24} roughness={0.95} side={2} />
     </mesh>
     <mesh geometry={roof.roofTop} raycast={noRaycast}>
-      <meshStandardMaterial color="#b4b9bd" emissive="#6d7278" emissiveIntensity={0.42} roughness={0.96} side={2} />
+      <meshStandardMaterial color="#b4b9bd" emissive="#6d7278" emissiveIntensity={0.22} roughness={0.96} side={2} {...grain('membrane')} />
     </mesh>
     <mesh geometry={roof.roofPatch} raycast={noRaycast}>
-      <meshStandardMaterial color="#a4a9ae" emissive="#62676d" emissiveIntensity={0.42} roughness={0.98} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} side={2} />
+      <meshStandardMaterial {...grain('membrane')} color="#a4a9ae" emissive="#62676d" emissiveIntensity={0.22} roughness={0.98} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-1} side={2} />
     </mesh>
     <mesh geometry={roof.cofferPanels} raycast={noRaycast}>
-      <meshStandardMaterial color="#6c6f70" emissive="#45484a" emissiveIntensity={0.45} roughness={0.96} side={2} />
+      <meshStandardMaterial color="#6c6f70" emissive="#45484a" emissiveIntensity={0.3} roughness={0.96} side={2} {...grain('plaster')} />
     </mesh>
     <Members matrices={roof.beams}>
       <meshStandardMaterial color="#ded6b8" emissive="#8a8266" emissiveIntensity={0.45} roughness={0.94} />

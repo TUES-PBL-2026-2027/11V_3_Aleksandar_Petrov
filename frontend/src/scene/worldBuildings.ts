@@ -18,8 +18,9 @@ const WALLS: Record<BuildingKind, string[]> = {
 const TILES = ['#8f4a34', '#9a5238', '#7d4030', '#a35c41', '#86503f']
 const PITCH = Math.tan(27 * Math.PI / 180)
 const EAVE = 0.45
-/** walls go this far into the ground, for slopes */
-const SUNK = 4
+/** minimum depth walls sink below the lowest ground point */
+const SUNK = 3
+const BASE_SUNK = 4
 
 class Mesher {
   position: number[] = []
@@ -121,9 +122,28 @@ export function buildingGeometry(world: Pick<World, 'buildings' | 'ground'>) {
     const facade = facadeOf(b.kind)
     const [cx, cz] = b.ring[0]
     const seed = Math.floor(chance(cx, cz) * 997)
-    const heights = b.ring.map(([x, z]) => world.ground(x, z))
-    const base = (Math.min(...heights) + Math.max(...heights)) / 2
+    let minG = Infinity
+    let maxG = -Infinity
+    let sx = 0
+    let sz = 0
+    b.ring.forEach(([x, z], i) => {
+      sx += x
+      sz += z
+      const [u, w] = b.ring[(i + 1) % b.ring.length]
+      const steps = Math.max(1, Math.ceil(Math.hypot(u - x, w - z) / 8))
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps
+        const g = world.ground(x + (u - x) * t, z + (w - z) * t)
+        if (g < minG) minG = g
+        if (g > maxG) maxG = g
+      }
+    })
+    const midG = world.ground(sx / b.ring.length, sz / b.ring.length)
+    if (midG < minG) minG = midG
+    if (midG > maxG) maxG = midG
+    const base = (minG + maxG) / 2
     const top = base + b.height
+    const sink = Math.max(BASE_SUNK, base - minG + SUNK)
     const parapet = b.roof === 'flat' && b.levels > 2 ? 0.55 : b.roof === 'flat' ? 0.15 : 0
     // chimneys and lift rooms are too small to see from further away
     const close = Math.hypot(cx, cz) < 450
@@ -139,8 +159,8 @@ export function buildingGeometry(world: Pick<World, 'buildings' | 'ground'>) {
       const width = sides[i]
       const bays = Math.round(width / FACADES[facade])
       const blank = bays < 1 || width < 2.4 || b.kind === 'shed' || (slab && Math.abs(Math.cos(Math.atan2(w - z, u - x) - frame.turn)) < 0.5) || (b.kind === 'house' && chance(cx, cz, i) < 0.16)
-      const [y0, y1] = [base - SUNK, top + parapet]
-      const v0 = -SUNK / b.height * b.levels
+      const [y0, y1] = [base - sink, top + parapet]
+      const v0 = -sink / b.height * b.levels
       const v1 = b.levels * (1 + parapet / b.height)
       const uv = blank ? [[-9, v0], [-9 - width, v0], [-9 - width, v1], [-9, v1]] : [[along, v0], [along + bays, v0], [along + bays, v1], [along, v1]]
       along += blank ? 0 : bays

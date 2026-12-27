@@ -80,6 +80,7 @@ export const vasilLevski: StadiumSpec = {
     { id: 'B', name: 'Сектор Б', price: 10 },
     { id: 'V', name: 'Сектор В', price: 15 },
     { id: 'G', name: 'Сектор Г', price: 10 },
+    { id: 'GUESTS', within: 'A', price: 15, guests: ['A-10', 'A-14', 'A-13', 'A-12', 'A-11', 'A-8', 'A-9', 'A-15'] },
   ],
   // what septemvri charged against levski on 2026-11-29: sector a 15, the vip lodge 50
   ticketPrice: (stand, label, base) => stand === 'VIP' && label === 2 ? 50 : base,

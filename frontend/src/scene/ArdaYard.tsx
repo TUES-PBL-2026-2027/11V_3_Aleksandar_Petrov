@@ -36,7 +36,7 @@ const FLAT: Record<string, string> = {
   fenceSteel: '#9ba3ac',
   lightSteel: '#c8cfd6',
   darkSteel: '#2c323b',
-  boardFrame: '#283242',
+  boardFrame: '#46526a',
   panelBack: '#8f969e',
   pitWhite: '#e6e8ea',
   seatWhite: '#edf0f2',
@@ -119,7 +119,7 @@ export function ArdaYard() {
 
   return <>
     <Solid pieces={pieces.bank}>
-      <meshLambertMaterial color="#4f6435" emissive="#ffffff" emissiveIntensity={0.14} {...grain('grass', true)} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+      <meshLambertMaterial color="#4f6435" emissive="#ffffff" emissiveIntensity={0.14} {...grain('wild', true)} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
     </Solid>
     <Solid pieces={pieces.gravel}>
       <meshLambertMaterial color="#c0b6a1" {...grain('gravel')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />

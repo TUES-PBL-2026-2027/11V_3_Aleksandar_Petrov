@@ -125,7 +125,7 @@ export const hristoBotevVratsa: StadiumSpec = {
     { id: 'B', name: 'Сектор Б', price: 6 },
     { id: 'V', name: 'Сектор В', price: 6 },
     { id: 'G', name: 'Сектор Г', price: 6 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 6, guests: ['B-1', 'B-2', 'B-3'] },
+    { id: 'GUESTS', within: 'B', price: 6, guests: ['B-1', 'B-2', 'B-3'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

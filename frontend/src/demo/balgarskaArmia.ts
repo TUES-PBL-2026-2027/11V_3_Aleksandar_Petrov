@@ -59,7 +59,7 @@ export const balgarskaArmia: StadiumSpec = {
     { id: 'B', name: 'Сектор Б', price: 40 },
     { id: 'V', name: 'Сектор В', price: 45 },
     { id: 'G', name: 'Сектор Г', price: 30 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 12, guests: ['B-6', 'B-7'] },
+    { id: 'GUESTS', within: 'B', price: 12, guests: ['B-6', 'B-7'] },
   ],
   // A is the main stand (south, tunnel at halfway), V the long side opposite it with the ЦСКА letters, G the west end, B the east end; B6 and B7 are the away blocks in the A/B corner
   ring: {

@@ -104,6 +104,7 @@ export const bonchuk: StadiumSpec = {
     { id: 'B', name: '„Слънчев бряг“', price: 7 },
     { id: 'V', name: 'Сектор В', price: 7 },
     { id: 'G', name: 'Сектор Г', price: 7 },
+    { id: 'GUESTS', within: 'G', price: 7, guests: ['G-1', 'G-2'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

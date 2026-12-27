@@ -85,7 +85,11 @@ export function buildGround(bag: Bag) {
   for (let i = 1; i < rim.length; i++) {
     const [[x0, z0], [x1, z1]] = [rim[i - 1], rim[i]]
     const foot = (x: number, z: number): V => [x + Math.sign(x) * 20, -0.62, z === EDGE.north ? z - 20 : z === EDGE.south ? z + 20 : z]
-    bag.quad(bank, foot(x0, z0), foot(x1, z1), [x1, rise(z1), z1], [x0, rise(z0), z0])
+    // where the bank climbs, the skirt twists: short pieces shade it smoothly instead of as two hard triangles
+    for (let k = 0, m = rise(z0) === rise(z1) ? 1 : 12; k < m; k++) {
+      const [[ax, az], [bx, bz]] = [k, k + 1].map((i) => [x0 + (x1 - x0) * i / m, z0 + (z1 - z0) * i / m])
+      bag.quad(bank, foot(ax, az), foot(bx, bz), [bx, rise(bz), bz], [ax, rise(az), az])
+    }
     const length = Math.hypot(x1 - x0, z1 - z0)
     const n = Math.ceil(length / 2.5)
     const point = (k: number, y: number): V => {

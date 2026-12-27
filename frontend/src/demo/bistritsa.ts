@@ -135,7 +135,7 @@ export const bistritsa: StadiumSpec = {
     { id: 'VIP', within: 'A', price: 50 },
     { id: 'G', name: 'Сектор Г', price: 12 },
     { id: 'V', name: 'Сектор В', price: 12 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 20, guests: ['V-1'] },
+    { id: 'GUESTS', within: 'V', price: 20, guests: ['V-1'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -153,7 +153,7 @@ export const bistritsa: StadiumSpec = {
     S: [{ tier: 2, priceFactor: 1, start: south(TERRACE.to), end: south(TERRACE.from), standingCapacity: 300, ends: [0, 0], cuts: [['V', 1, 1]] }],
   },
   dressing: {
-    awayFence: { kind: 'mesh', colour: '#1f5138', front: 3, sides: [3, 3], gateAt: 0.05 },
+    awayFence: { kind: 'mesh', colour: '#1f5138', front: 3, sides: [2.6, 2.6], back: 2.6, top: true, gateAt: 0.95 },
     sectorCameraBounds: { x: [-56, 56], z: [-40, 38] },
     views: { 'G-1': { yaw: 24 }, 'V-1': { yaw: 28 } },
     openAir: true, ownFence: true, boxStand: '', videoCorners: [], ribbonSlots: [], gates: [], signFaces: ['condensed'],

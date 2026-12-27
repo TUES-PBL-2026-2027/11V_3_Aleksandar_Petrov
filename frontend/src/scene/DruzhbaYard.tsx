@@ -24,7 +24,7 @@ const FLAT: Record<string, string> = {
   shelterDark: '#103b23',
   seatGreen: '#1e864f',
   darkSteel: '#2c3330',
-  boardBack: '#262d2a',
+  boardBack: '#434d48',
 }
 
 const BARS: Record<string, string> = {
@@ -80,7 +80,7 @@ export function DruzhbaYard() {
 
   return <>
     <Solid pieces={pieces.bank}>
-      <meshLambertMaterial color="#4f6435" emissive="#ffffff" emissiveIntensity={0.14} {...grain('grass', true)} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
+      <meshLambertMaterial color="#4f6435" emissive="#ffffff" emissiveIntensity={0.14} {...grain('wild', true)} side={DoubleSide} polygonOffset polygonOffsetFactor={-1} polygonOffsetUnits={-2} />
     </Solid>
     <Solid pieces={pieces.asphalt}>
       <meshLambertMaterial color="#837f77" {...grain('asphalt')} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-4} />

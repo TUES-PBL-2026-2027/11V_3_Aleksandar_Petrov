@@ -1,6 +1,5 @@
-import { useFrame } from '@react-three/fiber'
-import { useMemo, useRef } from 'react'
-import { BufferGeometry, type Group, type Matrix4, Vector3 } from 'three'
+import { useMemo } from 'react'
+import { type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { MIRROR } from './evening'
 import { type Cladding, useCladding } from './architecture'
@@ -9,28 +8,6 @@ import { glassTexture, meshTexture, ribTexture } from './canvasTextures'
 import { LampBank } from './Floodlights'
 import type { Parts } from './lautaParts'
 import { Members } from './Members'
-
-/** one bank per lamp row, shown only from the side it shines to: from behind there is just the dark housing */
-function Lamps({ matrices }: { matrices: Matrix4[] }) {
-  const rows = useMemo(() => {
-    const found = new Map<string, Matrix4[]>()
-    for (const m of matrices) {
-      // a lens looks along its z axis, up or down the pitch or across it
-      const z = new Vector3().setFromMatrixColumn(m, 2)
-      const at = new Vector3().setFromMatrixPosition(m)
-      const along = Math.abs(z.x) > Math.abs(z.z) ? 'x' : 'z'
-      const key = `${along}${Math.sign(at[along])}`
-      found.set(key, [...(found.get(key) ?? []), m])
-    }
-    return [...found].map(([key, list]) => ({ key, list, along: key[0] as 'x' | 'z', line: new Vector3().setFromMatrixPosition(list[0])[key[0] as 'x' | 'z'] }))
-  }, [matrices])
-  const refs = useRef<(Group | null)[]>([])
-  useFrame(({ camera }) => rows.forEach(({ along, line }, i) => {
-    const group = refs.current[i]
-    if (group) group.visible = (line - camera.position[along]) * Math.sign(line) > 0
-  }))
-  return rows.map((row, i) => <group key={row.key} ref={(group) => { refs.current[i] = group }}><LampBank matrices={row.list} /></group>)
-}
 
 /** draws a set of parts, one material per list */
 export function LautaPartsMesh({ parts }: { parts: Parts }) {
@@ -53,7 +30,7 @@ export function LautaPartsMesh({ parts }: { parts: Parts }) {
 
   return <>
     {boxes('white', '#d6d9d8', 0.26)}
-    {boxes('roofTrim', '#eef1f1', 0.5)}
+    {boxes('roofTrim', '#eef1f1', 0.25)}
     {boxes('grey', '#a9adad', 0.26)}
     {boxes('dark', '#3b3f46', 0.32)}
     {boxes('steel', '#3d424a', 0.22)}
@@ -63,10 +40,10 @@ export function LautaPartsMesh({ parts }: { parts: Parts }) {
     {boxes('green', '#3f7d64', 0.14)}
     {boxes('red', '#8a2a30', 0.14)}
     {boxes('window', '#171c24', 0.1)}
-    <Lamps matrices={box.lamp} />
-    {mesh('roofTop', sheet('#eef1f1', maps.rib, 0.55))}
+    <LampBank matrices={box.lamp} />
+    {mesh('roofTop', sheet('#eef1f1', maps.rib, 0.25))}
     {mesh('roofUnder', sheet('#565c64', maps.rib, 0.16))}
-    {mesh('band', sheet('#4a4d55', flat, 0.55))}
+    {mesh('band', sheet('#4a4d55', flat, 0.3))}
     {mesh('column', solid('#b6b9b7', 0.34, { world: true, bay: [40, 3], scan: 0.5 }), true)}
     {mesh('wall', solid('#444a55', 0.36, { world: true, bay: [3.4, 40], wear: 0.6, scan: 0.4 }))}
     {mesh('beam', solid('#525c70', 0.42))}

@@ -137,7 +137,7 @@ export const beroe: StadiumSpec = {
     { id: 'B', name: 'Сектор Б', price: 8 },
     { id: 'V', name: 'Сектор В', price: 5 },
     { id: 'G', name: 'Сектор Г', price: 5 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 10, guests: ['G-11', 'G-12'] },
+    { id: 'GUESTS', within: 'G', price: 10, guests: ['G-11', 'G-12'] },
   ],
   ticketPrice: (stand, label, base) => (stand === 'A' && label >= 21 ? 25 : base),
   ring: {

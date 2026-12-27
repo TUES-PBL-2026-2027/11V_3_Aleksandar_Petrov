@@ -92,7 +92,7 @@ export const ticha: StadiumSpec = {
   stands: [
     { id: 'A', name: 'Сектор А', price: 8 },
     { id: 'B', name: 'Сектор Б', price: 8 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 8, guests: ['B-1', 'B-2'] },
+    { id: 'GUESTS', within: 'B', price: 8, guests: ['B-1', 'B-2'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

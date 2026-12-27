@@ -99,21 +99,19 @@ export function buildVEnds() {
   const swStart = (V_ENDS.SW.from - 90) / 90
   const swEnd = (V_ENDS.SW.to - 90) / 90
 
-  // bare concrete terraces matching seated V-1..V-10 exactly
+  // bare concrete terrace on SW (SE is built as standing block G-1)
   const terraces: BufferGeometry[] = [
-    blockGeometry(V_SHAPE, V_PROFILE, 'SE', seStart, seEnd, null, true),
     blockGeometry(V_SHAPE, V_PROFILE, 'SW', swStart, swEnd, null, true),
     endCaps(V_SHAPE, [
-      { tier: V_PROFILE, slot: 'SE', s: seStart },
       { tier: V_PROFILE, slot: 'SW', s: swEnd },
     ]),
   ]
 
-  // end side walls closing the bare concrete terrace back to ground y = 0
+  // end side wall closing the bare concrete SW terrace back to ground y = 0
   const endWallPos: number[] = []
   const endWallUv: number[] = []
   const endWallColor: number[] = []
-  for (const { slot, s } of [{ slot: 'SE' as SlotId, s: seStart }, { slot: 'SW' as SlotId, s: swEnd }]) {
+  for (const { slot, s } of [{ slot: 'SW' as SlotId, s: swEnd }]) {
     const d0 = tierFront(V_PROFILE)
     const d1 = tierBack(V_PROFILE)
     const yTop = tierTop(V_PROFILE)

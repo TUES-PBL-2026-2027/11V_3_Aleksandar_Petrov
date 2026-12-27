@@ -2,13 +2,14 @@ import { useEffect, useMemo } from 'react'
 import { useTexture } from '@react-three/drei'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import {
-  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, Matrix4, MeshLambertMaterial,
+  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, MeshLambertMaterial,
   PlaneGeometry, PointsMaterial, Quaternion, SphereGeometry, RepeatWrapping, ShaderMaterial, SRGBColorSpace, UniformsLib, UniformsUtils, Vector3, type Texture, type WebGLProgramParametersWithUniforms,
 } from 'three'
 import { preloadTextures } from './assets'
 import { COLORS } from '../colors'
 import { SKYLIGHT, SUNSET } from './evening'
 import { desktop } from './quality'
+import { ridgeAngle } from './ridge'
 import { SUN } from './Sun'
 import { Cars } from './WorldCars'
 import { WorldRoads } from './WorldRoads'
@@ -41,7 +42,22 @@ function facadeMaterial(kind: Facade, map: Texture, mask: Texture) {
       .replace('#include <color_fragment>', /* glsl */ `
         vec3 tint = vColor.rgb;
         vec3 facadeGlow = vec3(0.0);
-        if (vWall.x < -5.0) {
+        vec2 dx = dFdx(vWall) / 8.0, dy = dFdy(vWall) / 8.0;
+        if (vWall.y < 0.0) {
+          // concrete retaining plinth on slopes: running-bond courses, subtle grain and a lip shadow under the ground floor
+          float u = vWall.x < -5.0 ? -vWall.x - 9.0 : vWall.x * 3.2;
+          float row = floor(vWorld.y / 0.75);
+          vec2 block = vec2(u / 2.8 + 0.5 * mod(row, 2.0), vWorld.y / 0.75);
+          vec2 seam = abs(fract(block) - 0.5);
+          vec2 wide = max(fwidth(block), vec2(0.002));
+          float joint = max(smoothstep(0.475 - wide.x, 0.5, seam.x), smoothstep(0.465 - wide.y, 0.5, seam.y)) * clamp(0.16 / max(wide.x, wide.y), 0.0, 1.0);
+          float tone = 0.93 + 0.11 * hash3(vec3(floor(block), vSeed));
+          float grain = 0.94 + 0.12 * hash3(vec3(floor(vec2(u * 1.9, vWorld.y * 2.4)), vSeed + 5.0));
+          float depth = mix(0.72, 1.0, smoothstep(-3.8, -0.1, vWall.y));
+          float lip = 1.0 - 0.16 * smoothstep(-0.18, 0.0, vWall.y);
+          vec3 plinth = mix(vec3(0.46, 0.44, 0.41), tint * 0.6, 0.28);
+          diffuseColor.rgb = plinth * tone * grain * (1.0 - 0.11 * joint) * depth * lip;
+        } else if (vWall.x < -5.0) {
           float streak = texture2D(uFacade, vec2(vWall.x * 0.31, 0.93) * vec2(0.125, 1.0)).g;
           // a blank wall: seams between the panels, and flats that insulated theirs in another colour
           vec2 cell = floor(vec2(vWall.x / 6.0, vWall.y));
@@ -53,9 +69,8 @@ function facadeMaterial(kind: Facade, map: Texture, mask: Texture) {
           diffuseColor.rgb = mix(tint, other, patched * 0.8 * uPanel) * mix(0.92, clamp(streak, 0.7, 1.0), 0.6) * (1.0 - 0.3 * uPanel * joint);
         } else {
           // the ground floor is there once, the seven above it repeat
-          float level = vWall.y < 1.0 ? max(vWall.y, 0.0) : 1.0 + mod(vWall.y - 1.0, 7.0);
+          float level = vWall.y < 1.0 ? vWall.y : 1.0 + mod(vWall.y - 1.0, 7.0);
           vec2 at = vec2(vWall.x, level) / 8.0;
-          vec2 dx = dFdx(vWall) / 8.0, dy = dFdy(vWall) / 8.0;
           vec3 picture = textureGrad(uFacade, at, dx, dy).rgb;
           vec3 mask = textureGrad(uMask, at, dx, dy).rgb;
           // the walls were painted a light grey, 0.79 on screen
@@ -296,23 +311,40 @@ function FarTown({ world }: { world: World }) {
   const boxes = useCopies(() => {
     const list = desktop ? world.far : world.far.filter((b) => b.height > 9 || b.long * b.short > 260)
     const unit = new BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
+    const meta = new Float32Array(list.length * 2)
+    unit.setAttribute('aMeta', new InstancedBufferAttribute(meta, 2))
     const material = new MeshLambertMaterial()
     material.customProgramCacheKey = () => 'far-town'
     material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-      shader.vertexShader = 'varying vec3 vBox;\nvarying vec3 vSide;\nvarying float vHigh;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBox = (instanceMatrix * vec4(position, 1.0)).xyz;\nvSide = normal;\nvHigh = length(instanceMatrix[1].xyz);')
-      shader.fragmentShader = 'varying vec3 vBox;\nvarying vec3 vSide;\nvarying float vHigh;\n' + shader.fragmentShader
+      shader.vertexShader = 'attribute vec2 aMeta;\nvarying vec3 vBox;\nvarying vec3 vSide;\nvarying vec2 vMeta;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBox = (instanceMatrix * vec4(position, 1.0)).xyz;\nvSide = normal;\nvMeta = aMeta;')
+      shader.fragmentShader = 'varying vec3 vBox;\nvarying vec3 vSide;\nvarying vec2 vMeta;\n' + shader.fragmentShader
         .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
           vec3 lampCell = floor(vBox / vec3(3.0, 2.9, 3.0));
-          float lampOn = step(0.9, fract(sin(dot(lampCell, vec3(127.1, 311.7, 74.7))) * 43758.5453)) * step(abs(vSide.y), 0.5);
-          if (vSide.y > 0.5) diffuseColor.rgb = vHigh < 12.0 ? vec3(0.2, 0.085, 0.055) : vec3(0.15, 0.145, 0.14);
+          float above = step(vMeta.x, vBox.y);
+          float lampOn = above * step(0.9, fract(sin(dot(lampCell, vec3(127.1, 311.7, 74.7))) * 43758.5453)) * step(abs(vSide.y), 0.5);
+          if (vSide.y > 0.5) diffuseColor.rgb = vMeta.y < 9.0 ? vec3(0.2, 0.085, 0.055) : vec3(0.15, 0.145, 0.14);
+          else if (above < 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.4, 0.38), 0.55) * 0.62;
           else diffuseColor.rgb *= 0.72;`)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.68, 0.36) * lampOn * 0.4 + diffuseColor.rgb * ' + SKYLIGHT + ';')
     }
     const mesh = new InstancedMesh(unit, material, list.length)
     const turn = new Quaternion()
     const tone = new Color()
+    const offsets: [number, number][] = [[1, 1], [-1, 1], [-1, -1], [1, -1], [1, 0], [-1, 0], [0, 1], [0, -1]]
     list.forEach((b, i) => {
-      mesh.setMatrixAt(i, new Matrix4().compose(new Vector3(b.x, world.ground(b.x, b.z) - 3, b.z), turn.setFromAxisAngle(UP, -b.turn), new Vector3(b.long, b.height + 3, b.short)))
+      const c = Math.cos(b.turn), s = Math.sin(b.turn)
+      const hl = b.long / 2, hs = b.short / 2
+      const lx = hl * c, lz = hl * s, sx = -hs * s, sz = hs * c
+      let minG = world.ground(b.x, b.z), maxG = minG
+      for (const [a, d] of offsets) {
+        const g = world.ground(b.x + a * lx + d * sx, b.z + a * lz + d * sz)
+        if (g < minG) minG = g
+        if (g > maxG) maxG = g
+      }
+      const base = (minG + maxG) / 2
+      const y0 = minG - 3
+      meta.set([base, b.height], i * 2)
+      mesh.setMatrixAt(i, new Matrix4().compose(new Vector3(b.x, y0, b.z), turn.setFromAxisAngle(UP, -b.turn), new Vector3(b.long, base + b.height - y0, b.short)))
       mesh.setColorAt(i, tone.set(['#c9bfa9', '#b5aea2', '#d6cbb4', '#a8a59f', '#c2a58a'][Math.floor(chance(b.x, b.z) * 5)]))
     })
     return mesh
@@ -333,15 +365,32 @@ function Masts({ world }: { world: World }) {
 }
 
 const AVIATION = '#ff4a36'
+/** locks far landmarks to the camera's horizon just like Mountains in SkyDome, so they never drift off the ridge */
+function skyAnchored<T extends MeshBasicMaterial | PointsMaterial>(material: T, key: string): T {
+  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <project_vertex>',
+      'vec4 mvPosition = vec4( mat3( viewMatrix ) * transformed, 1.0 );\ngl_Position = projectionMatrix * mvPosition;',
+    )
+  }
+  material.customProgramCacheKey = () => key
+  return material
+}
+
 /** television towers and domes that people know the town by */
 function Landmarks({ world }: { world: World }) {
-  const [solid, faint, lights] = useMemo(() => {
-    const tips: number[] = []
+  const [solid, faint, nearLights, farLights, faintMat, farLightMat] = useMemo(() => {
+    const nearTips: number[] = []
+    const farTips: number[] = []
     const haze = new Color(COLORS.skyMid).lerp(new Color(COLORS.skyPink), 0.5)
     const build = (far: boolean) => {
       const parts = world.landmarks.filter((l) => (l.scale < 1) === far).flatMap(({ x, z, foot, scale, turn, parts }) => {
-        const base = foot ?? world.ground(x, z)
+        const r = Math.hypot(x, z)
+        const base = far
+          ? r * Math.tan(Math.min(Math.atan2(foot ?? 0, r), ridgeAngle(x, z) - 0.0007))
+          : (foot ?? world.ground(x, z))
         const top = Math.max(...parts.map((p) => p[1]))
+        const tips = far ? farTips : nearTips
         if (top > 80) for (const share of [1, 0.62]) tips.push(x, base + top * share * scale, z)
         return parts.map(([y0, y1, r0, r1, sides, colour, dx, dz]) => {
           const g = sides ? new CylinderGeometry(r1, r0, y1 - y0, sides, 1).translate(0, (y0 + y1) / 2, 0) : new SphereGeometry(1, 20, 8, 0, 2 * Math.PI, 0, Math.PI / 2).scale(r0, y1 - y0, r0).translate(0, y0, 0)
@@ -357,14 +406,24 @@ function Landmarks({ world }: { world: World }) {
       return parts.length ? mergeGeometries(parts) : null
     }
     const pair = [build(false), build(true)] as const
-    const points = new BufferGeometry()
-    points.setAttribute('position', new BufferAttribute(new Float32Array(tips), 3))
-    return [...pair, points] as const
+    const makePoints = (coords: number[]) => {
+      const g = new BufferGeometry()
+      g.setAttribute('position', new BufferAttribute(new Float32Array(coords), 3))
+      return g
+    }
+    return [
+      pair[0], pair[1],
+      makePoints(nearTips), makePoints(farTips),
+      skyAnchored(new MeshBasicMaterial({ vertexColors: true, fog: false }), 'sky-landmark'),
+      skyAnchored(new PointsMaterial({ color: AVIATION, size: 3, sizeAttenuation: false, fog: false }), 'sky-landmark-dot'),
+    ] as const
   }, [world])
+  useEffect(() => () => { faintMat.dispose(); farLightMat.dispose() }, [faintMat, farLightMat])
   return <>
     {solid && <mesh geometry={solid} raycast={noCast}><meshLambertMaterial vertexColors emissive="#2e2e3d" /></mesh>}
-    {faint && <mesh geometry={faint} raycast={noCast}><meshBasicMaterial vertexColors fog={false} /></mesh>}
-    <points geometry={lights} raycast={noCast}><pointsMaterial color={AVIATION} size={3} sizeAttenuation={false} fog={false} /></points>
+    {faint && <mesh geometry={faint} material={faintMat} frustumCulled={false} raycast={noCast} />}
+    <points geometry={nearLights} raycast={noCast}><pointsMaterial color={AVIATION} size={3} sizeAttenuation={false} fog={false} /></points>
+    <points geometry={farLights} material={farLightMat} frustumCulled={false} raycast={noCast} />
   </>
 }
 

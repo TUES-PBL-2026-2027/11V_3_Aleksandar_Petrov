@@ -9,6 +9,7 @@
   --ash: #c4b4bd;
   --rose-hi: #ec8db1;
   --balkan-hi: #b3d35b;
+  --guests: #5ccfc3;
   --font: 'Archivo Variable', system-ui, sans-serif;
   --gutter: 24px;
   --left: max(var(--gutter), env(safe-area-inset-left));
@@ -100,6 +101,7 @@ canvas { display: block; touch-action: none; }
 .route__step {
   display: flex;
   align-items: center;
+  gap: 6px;
   min-height: 44px;
   padding: 0 8px;
   border: 0;
@@ -194,6 +196,30 @@ button.route__step { text-decoration: underline; text-decoration-color: var(--ou
   transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 100ms var(--ease);
 }
 .block-strip--stacked .block-strip__cell { min-height: 40px; padding: 4px 6px; }
+.block-strip__guests {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 4px;
+  padding: 2px 8px;
+  background: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--guests) 55%, var(--outline));
+  font: 700 11px/1.2 var(--font);
+  letter-spacing: .02em;
+  color: var(--guests);
+}
+.block-strip--guests .block-strip__cell::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--guests);
+}
+.guests-mark,
+.ticket-list li .guests-mark,
+.cart-list__seat .guests-mark {
+  color: var(--guests);
+  font-weight: 700;
+}
 .block-strip__cell::after {
   content: '';
   position: absolute;
@@ -389,11 +415,18 @@ button.route__step { text-decoration: underline; text-decoration-color: var(--ou
   border-bottom: 2px solid var(--rose-hi);
   transition: background-color 140ms ease-out, border-color 140ms ease-out;
 }
+.tag__eyebrow { font: 700 11px/1 var(--font); letter-spacing: .03em; color: var(--guests); }
 .tag__name { font: 750 14px/1.1 var(--font); }
 .tag__price { font: 500 13px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--ash); }
 .tag--sector { min-width: 110px; padding: 8px 12px; }
 .tag--sector .tag__name { font-size: 16px; }
+.tag--guests { padding-top: 6px; }
+.tag--guests::before {
+  border-color: color-mix(in srgb, var(--guests) 55%, var(--outline));
+  border-bottom-color: var(--guests);
+}
 .tag.is-hot:not(:disabled)::before { background: var(--slate); border-color: var(--paper); }
+.tag--guests.is-hot:not(:disabled)::before { border-bottom-color: var(--guests); }
 .tag.is-hot .tag__price { color: var(--paper); }
 .tag:disabled { color: var(--ash); }
 .tag:disabled::before { background: #262329; border-color: #726974; }

@@ -75,7 +75,7 @@ export const druzhba: StadiumSpec = {
     { id: 'V', name: 'Сектор В', price: STANDARD },
     { id: 'C', name: 'Южна Дъга', price: STANDARD, closed: true },
     { id: 'D', name: 'Северна Дъга', price: STANDARD, closed: true },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 10, guests: ['V-6'] },
+    { id: 'GUESTS', within: 'V', price: 10, guests: ['V-6'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

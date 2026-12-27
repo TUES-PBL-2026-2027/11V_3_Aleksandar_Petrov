@@ -1,10 +1,13 @@
 import { useEffect, useMemo } from 'react'
-import { DoubleSide } from 'three'
+import { useTexture } from '@react-three/drei'
+import { DoubleSide, SRGBColorSpace } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { SLAVIA_MAST_HEIGHT, SLAVIA_MASTS } from '../demo/aleksandarShalamanov'
+import { preloadTextures } from './assets'
 import { noRaycast } from './band'
 import { meshTexture } from './canvasTextures'
 import { useConcrete } from './concrete'
+import { useGrain } from './grain'
 import { BENCH_SIDE } from './layout'
 import { Members } from './Members'
 import { PoleMasts, type PoleHead, type PoleMast } from './PoleMasts'
@@ -18,6 +21,10 @@ import { match } from '../match'
 // 24 floodlights per mast arranged in a wide 6x4 rectangular bank (euro-11)
 const MAST_HEAD: PoleHead = { cols: 6, rows: 4, dx: 0.68, dy: 0.62, tilt: 0.42 }
 const MASTS: PoleMast[] = SLAVIA_MASTS.map(([x, z]) => ({ x, z, foot: 0 }))
+const GATE_ART_LEFT = '/assets/textures/slavia-gate-left.webp'
+const GATE_ART_RIGHT = '/assets/textures/slavia-gate-right.webp'
+preloadTextures(GATE_ART_LEFT)
+preloadTextures(GATE_ART_RIGHT)
 
 function build() {
   const bag = matrixBag()
@@ -33,7 +40,14 @@ function build() {
 export function SlaviaBowl() {
   const { bag, tower, wings, stand } = useMemo(build, [])
   const concrete = useConcrete()
+  const grain = useGrain()
   const mesh = useMemo(meshTexture, [])
+  const [artLeft, artRight] = useTexture([GATE_ART_LEFT, GATE_ART_RIGHT], (list) => {
+    for (const t of list) {
+      t.colorSpace = SRGBColorSpace
+      t.anisotropy = 8
+    }
+  })
 
   const clockTex = useMemo(() => createClockTextures(match.seconds), [])
   const stripTex = useMemo(createTeamStripTextures, [])
@@ -62,6 +76,8 @@ export function SlaviaBowl() {
     tower.stripGeo.dispose()
     tower.homeScoreGeo.dispose()
     tower.awayScoreGeo.dispose()
+    tower.artLeftGeo.dispose()
+    tower.artRightGeo.dispose()
     wings?.dispose()
     stand.concreteGeo?.dispose()
     stand.whiteWallGeo?.dispose()
@@ -75,7 +91,7 @@ export function SlaviaBowl() {
 
       {wings && (
         <mesh geometry={wings} raycast={noRaycast} castShadow receiveShadow>
-          <meshStandardMaterial color="#dad7d0" roughness={0.9} side={DoubleSide} />
+          <meshStandardMaterial color="#dad7d0" roughness={0.9} {...grain('plaster')} side={DoubleSide} />
         </mesh>
       )}
       {stand.concreteGeo && (
@@ -85,7 +101,7 @@ export function SlaviaBowl() {
       )}
       {stand.whiteWallGeo && (
         <mesh geometry={stand.whiteWallGeo} raycast={noRaycast} receiveShadow>
-          <meshStandardMaterial color="#e6e1d2" emissive="#e6e1d2" emissiveIntensity={0.22} roughness={0.9} side={DoubleSide} />
+          <meshStandardMaterial color="#e6e1d2" emissive="#e6e1d2" emissiveIntensity={0.22} roughness={0.9} {...grain('plaster')} side={DoubleSide} />
         </mesh>
       )}
       <mesh geometry={stand.fence.mesh} raycast={noRaycast}>
@@ -101,7 +117,7 @@ export function SlaviaBowl() {
         <meshStandardMaterial color="#c9a63f" emissive="#c9a63f" emissiveIntensity={0.3} roughness={0.8} />
       </Members>
       <mesh geometry={stand.embankment} raycast={noRaycast} receiveShadow>
-        <meshStandardMaterial color="#46503d" emissive="#46503d" emissiveIntensity={0.15} roughness={0.92} side={DoubleSide} />
+        <meshStandardMaterial color="#4f6435" emissive="#ffffff" emissiveIntensity={0.14} roughness={0.92} {...grain('wild', true)} side={DoubleSide} />
       </mesh>
       <mesh geometry={tower.clockGeo} raycast={noRaycast}>
         <meshStandardMaterial map={clockTex.map} emissive="#ffffff" emissiveMap={clockTex.emissiveMap} emissiveIntensity={0.42} roughness={0.82} />
@@ -115,10 +131,19 @@ export function SlaviaBowl() {
       <mesh geometry={tower.awayScoreGeo} raycast={noRaycast}>
         <meshStandardMaterial map={awayTex.map} emissive="#ffffff" emissiveMap={awayTex.emissiveMap} emissiveIntensity={1.35} roughness={0.74} />
       </mesh>
+      <mesh geometry={tower.artLeftGeo} raycast={noRaycast}>
+        <meshStandardMaterial map={artLeft} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-1} roughness={0.95} />
+      </mesh>
+      <mesh geometry={tower.artRightGeo} raycast={noRaycast}>
+        <meshStandardMaterial map={artRight} transparent depthWrite={false} polygonOffset polygonOffsetFactor={-1} roughness={0.95} />
+      </mesh>
+      <Members matrices={tower.drive} receiveShadow>
+        <meshStandardMaterial color="#464543" roughness={0.95} />
+      </Members>
 
       {bag.white.length > 0 && (
         <Members matrices={bag.white} castShadow receiveShadow>
-          <meshStandardMaterial color="#e8e6e0" roughness={0.86} />
+          <meshStandardMaterial color="#e8e6e0" roughness={0.86} {...grain('plaster')} />
         </Members>
       )}
       {bag.concrete.length > 0 && (

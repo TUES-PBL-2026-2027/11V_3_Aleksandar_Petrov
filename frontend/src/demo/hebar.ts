@@ -135,7 +135,7 @@ export const hebar: StadiumSpec = {
     { id: 'A', name: 'Сектор А', price: 8 },
     { id: 'B', name: 'Сектор Б', price: 5 },
     { id: 'V', name: 'Сектор В', price: 5 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 10, guests: ['B-1'] },
+    { id: 'GUESTS', within: 'B', price: 10, guests: ['B-1'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

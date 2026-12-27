@@ -153,6 +153,10 @@ export interface AwayFence {
   front?: number
   /** up the stairs at its two outer ends, clockwise; 0 for none */
   sides: [number, number]
+  /** along the back of the sector */
+  back?: number
+  /** wire mesh stretched over the top of the cage, closing it from above */
+  top?: boolean
   /** the height the front stands on, when it is not the top of the front wall, and how far before the wall */
   base?: number
   lead?: number

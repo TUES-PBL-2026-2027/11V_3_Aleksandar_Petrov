@@ -53,7 +53,7 @@ export const C = {
   gateBlue: '#193e7a',
   tunnelBlue: '#19478f',
   tunnelRib: '#5b7eb0',
-  boardNavy: '#132445',
+  boardNavy: '#2c426b',
   charcoal: '#20242a',
   darkVoid: '#13171d',
   frameWhite: '#e6e8ea',

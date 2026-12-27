@@ -103,17 +103,48 @@ def terrain(place, own):
     d = np.array([[own.distance(Point(x, z)) if abs(x) < 500 and abs(z) < 500 else 500 for x in AXIS] for z in AXIS])
     near, far = place.fix.get('level', [6, 70])
     k = np.clip((d - near) / (far - near), 0, 1); k = k * k * (3 - 2 * k)
-    return G * k, base
+    H = G * k
+    for r in place.fix.get('rim', []):
+        # raise the park ground outside a cut-into-slope stand so it meets the top walkway smoothly
+        cx = np.clip(X, -r['a'], r['a'])
+        rad = np.hypot(X - cx, Z - r['cz'])
+        ang = np.degrees(np.arctan2(Z - r['cz'], X - cx))
+        da = np.abs(((ang - r['angle'] + 180) % 360) - 180)
+        wa = np.clip((r['half'] + r['soft'] - da) / r['soft'], 0, 1); wa = wa * wa * (3 - 2 * wa)
+        w_in = np.clip((rad - r['rIn']) / max(r['rOut'] - r['rIn'], 1), 0, 1); w_in = w_in * w_in * (3 - 2 * w_in)
+        w_out = np.clip(1 - (rad - r['rOut']) / r['fade'], 0, 1); w_out = w_out * w_out * (3 - 2 * w_out)
+        w = wa * w_in * w_out
+        H = H * (1 - w) + r['y'] * w
+    return H, base
 
 def sampler(place):
     im = np.asarray(Image.open(f'{place.dir}/sat.jpg').convert('RGB')).astype(float)
     m = place.load('sat.json')
+    res = 156543.034 * math.cos(math.radians(place.lat)) / 2 ** m['z']
+    # tree crowns, hedgerows and orchards on the satellite: green foliage with dark crown shadows and local texture
+    r, g, b = im[..., 0], im[..., 1], im[..., 2]
+    lum = (r + g + b) / 3.0
+    k7 = max(3, int(round(6.2 / res)) | 1)
+    k5 = max(3, int(round(4.4 / res)) | 1)
+    mean_l = ndimage.uniform_filter(lum, size=k7)
+    std_l = np.sqrt(np.maximum(0, ndimage.uniform_filter(lum * lum, size=k7) - mean_l * mean_l))
+    min_l = ndimage.minimum_filter(lum, size=k5)
+    canopy = (g >= r - 2) & (g > b + 3) & (lum < 95) & (((min_l < 52) & (std_l > 9.5)) | ((lum < 60) & (g > r + 4)))
+    it = max(1, int(round(0.9 / res)))
+    canopy = ndimage.binary_closing(ndimage.binary_opening(canopy, iterations=it), iterations=it)
     def f(x, z):
         """a colour per point, 255 255 255 outside the picture"""
         px, py = merc(*place.ll(np.asarray(x, float), np.asarray(z, float)), m['z'])
         i, j = (px - m['x0']).astype(int), (py - m['y0']).astype(int)
         ok = (i >= 0) & (j >= 0) & (i < im.shape[1]) & (j < im.shape[0])
         out = np.full((len(i), 3), 255.); out[ok] = im[j[ok], i[ok]]; return out
+    def sat_tree(x, z):
+        if place.fix.get('soil') is False: return np.zeros(len(x), bool)
+        px, py = merc(*place.ll(np.asarray(x, float), np.asarray(z, float)), m['z'])
+        i, j = (px - m['x0']).astype(int), (py - m['y0']).astype(int)
+        ok = (i >= 0) & (j >= 0) & (i < im.shape[1]) & (j < im.shape[0])
+        out = np.zeros(len(i), bool); out[ok] = canopy[j[ok], i[ok]]; return out
+    f.canopy = sat_tree
     return f
 
 def num(s):
@@ -291,11 +322,12 @@ def trees(place, own, blds, roads, open_ground, sat):
     e, nn = fill[:, 0] * place.s + fill[:, 1] * place.c, fill[:, 0] * place.c - fill[:, 1] * place.s
     w = wood[np.clip(((3000 - nn) / 20).astype(int), 0, 299), np.clip(((e + 3000) / 20).astype(int), 0, 299)]
     under, near_top = C[cj, ci], high[cj, ci]
-    # the canopy map misses some, the satellite has them dark and green
+    # the canopy map misses some (especially hedgerows and orchards), the satellite has them dark, green and textured
     f = np.hypot(fill[:, 0], fill[:, 1]) < 600; px = sat(fill[:, 0], fill[:, 1])
     dark = (px.sum(1) < 285) & (px[:, 1] >= px[:, 0])
-    keep = (under > 2.5) | w & (near_top > 3) | w & dark | w & ~f & (fill[:, 2] < .8)
-    fill = np.stack([fill[:, 0], fill[:, 1], np.where(near_top > 4, near_top * (.75 + .3 * fill[:, 2]), 6 + 6 * fill[:, 2])], 1)[keep]
+    hedgerow = sat.canopy(fill[:, 0], fill[:, 1])
+    keep = (under > 2.5) | w & (near_top > 3) | w & dark | w & ~f & (fill[:, 2] < .8) | hedgerow
+    fill = np.stack([fill[:, 0], fill[:, 1], np.where(near_top > 4, near_top * (.75 + .3 * fill[:, 2]), np.where(hedgerow & ~w, 5 + 4.5 * fill[:, 2], 6 + 6 * fill[:, 2]))], 1)[keep]
     R, CELL = 920, 1.0
     taken = paint(blds, R, CELL) | paint([r['g'].buffer(r['w'] / 2 + .4) for r in roads if r['k'] in (0, 3, 4) and r['w'] > 3] + open_ground, R, CELL) | paint([own], R, CELL)
     out, grid = [], {}

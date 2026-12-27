@@ -9,7 +9,8 @@ const publishedCapacity = 15992
 
 describe('„Александър Шаламанов“', () => {
   it('has a stable inventory across both home sectors and no empty blocks', () => {
-    expect(stadium.stands.map((stand) => stand.name)).toEqual(['Сектор А', 'Сектор В'])
+    expect(stadium.stands.map((stand) => stand.name)).toEqual(['Сектор А', 'Сектор В', 'Сектор Б'])
+    expect(stadium.stands.find((stand) => stand.guests)?.name).toBe('Сектор Б')
     expect(new Set(places.map((seat) => seat.id)).size).toBe(places.length)
     expect(buildStadium(aleksandarShalamanov).blocks.flatMap((block) => block.seats.map((seat) => seat.id))).toEqual(places.map((seat) => seat.id))
     expect(stadium.blocks.every((block) => block.seats.length > 0)).toBe(true)

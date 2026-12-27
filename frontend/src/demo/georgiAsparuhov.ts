@@ -63,7 +63,7 @@ export const georgiAsparuhov: StadiumSpec = {
     { id: 'B', name: 'Сектор Б', price: 9 },
     { id: 'V', name: 'Сектор В', price: 13 },
     { id: 'G', name: 'Сектор Г', price: 10 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 10, guests: ['G-43', 'G-44', 'G-45'] },
+    { id: 'GUESTS', within: 'G', price: 10, guests: ['G-43', 'G-44', 'G-45'] },
   ],
   ring: {
     N: [

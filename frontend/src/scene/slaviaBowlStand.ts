@@ -1,10 +1,51 @@
 import { Vector3 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { SLAVIA_MAIN, SLAVIA_REAR } from '../demo/aleksandarShalamanov'
+import { SLAVIA_ARC, SLAVIA_MAIN, SLAVIA_REAR } from '../demo/aleksandarShalamanov'
 import { pathPoint, slotAt, slotLength } from '../stadium/geometry'
 import { DUGOUTS, GATES, look } from './layout'
 import { type Path, along, band, beamMatrix, boxMatrix, carve, segPaths } from './band'
-import { type MatrixBag, backD, frontD, frontSegs, openSegs, shape, terrace, topY, walkY } from './slaviaBowlKit'
+import { type MatrixBag, SLAVIA_PORTAL, backD, centerZ, frontD, frontSegs, openSegs, shape, terrace, topY, walkY } from './slaviaBowlKit'
+
+const bankEndS = (slot: 'NE' | 'SE', z: number, r: number) => {
+  const off = Math.asin((z - centerZ) / r) / (Math.PI / 2)
+  return slot === 'NE' ? 1 + off : off
+}
+
+const rWalk = shape.r0 + backD + SLAVIA_REAR.walkWidth
+const rToe = rWalk + SLAVIA_REAR.bankRun
+
+// embankment & top fence stop cleanly at the east portal wall sides (z = ±SLAVIA_PORTAL.halfZ)
+const bankSegs = [
+  { slot: 'NE' as const, s0: SLAVIA_ARC.seated, s1: bankEndS('NE', -SLAVIA_PORTAL.halfZ, rWalk) },
+  { slot: 'SE' as const, s0: bankEndS('SE', SLAVIA_PORTAL.halfZ, rWalk), s1: 1 },
+  ...openSegs.slice(2),
+]
+
+function clipBankPaths(paths: Path[], r: number, withY?: boolean) {
+  return paths.map((path, i) => {
+    const out = path.map(([x, z]): Path[number] => withY ? [x, z, slaviaParkY(x, z)] : [x, z])
+    if (i === 0 && out.length > 0) {
+      const z = -SLAVIA_PORTAL.halfZ
+      const x = shape.a + Math.sqrt(Math.max(0, r * r - (z - centerZ) ** 2))
+      out[out.length - 1] = withY ? [x, z, slaviaParkY(x, z)] : [x, z]
+    } else if (i === 1 && out.length > 0) {
+      const z = SLAVIA_PORTAL.halfZ
+      const x = shape.a + Math.sqrt(Math.max(0, r * r - (z - centerZ) ** 2))
+      out[0] = withY ? [x, z, slaviaParkY(x, z)] : [x, z]
+    }
+    return out
+  })
+}
+
+/** height of the park ground outside the bowl: flat at walkY behind Б (-x), sloping smoothly down to footY towards А and Г */
+export function slaviaParkY(x: number, z: number) {
+  const cx = Math.max(-shape.a, Math.min(shape.a, x))
+  const ang = Math.atan2(z - centerZ, x - cx) * (180 / Math.PI)
+  const da = Math.abs((((ang - 180) + 540) % 360) - 180)
+  const t = Math.max(0, Math.min(1, (42 + 50 - da) / 50))
+  const w = t * t * (3 - 2 * t)
+  return SLAVIA_REAR.footY + (walkY - 0.04 - SLAVIA_REAR.footY) * w
+}
 
 const REAR_FENCE_H = 1.15
 const WALL_COPING_H = 0.09
@@ -65,10 +106,11 @@ export function buildOpenStandAndPitchside(bag: MatrixBag) {
     bag.white.push(boxMatrix(p.x, terrace.h0 - WALL_COPING_H / 2, p.z, p.rot, 0.3, WALL_COPING_H, WALL_COPING_D))
   }
 
-  // 2. rear concrete backing wall, top service walkway and outer earth/grass embankment (skipping main building N shoulder)
+  // 2. rear concrete backing wall, top service walkway and outer earth/grass embankment (flat into the park behind Б, sloped down towards А and Г, ending at the east portal wall)
   const rearInner = segPaths(shape, openSegs, backD - 0.1)
   const rearOuter = segPaths(shape, openSegs, backD + SLAVIA_REAR.walkWidth)
-  const slopeFoot = segPaths(shape, openSegs, backD + SLAVIA_REAR.walkWidth + SLAVIA_REAR.bankRun)
+  const bankTop = clipBankPaths(segPaths(shape, bankSegs, backD + SLAVIA_REAR.walkWidth), rWalk)
+  const slopeFoot = clipBankPaths(segPaths(shape, bankSegs, backD + SLAVIA_REAR.walkWidth + SLAVIA_REAR.bankRun), rToe, true)
 
   const backing = band([
     { paths: rearInner, y: -0.1 },
@@ -79,12 +121,12 @@ export function buildOpenStandAndPitchside(bag: MatrixBag) {
     { paths: rearOuter, y: walkY },
   ])
   const embankment = band([
-    { paths: rearOuter, y: walkY - 0.04 },
-    { paths: slopeFoot, y: SLAVIA_REAR.footY },
+    { paths: bankTop, y: walkY - 0.04 },
+    { paths: slopeFoot, y: 0 },
   ])
 
   // 3. dark steel top perimeter fence / handrail along the outer edge of the service path (euro-06, guide-020)
-  const fencePaths = segPaths(shape, openSegs, backD + SLAVIA_REAR.walkWidth - 0.15)
+  const fencePaths = clipBankPaths(segPaths(shape, bankSegs, backD + SLAVIA_REAR.walkWidth - 0.15), rWalk - 0.15)
   chord(fencePaths, walkY + REAR_FENCE_H, 0.045, bag.darkSteel)
   chord(fencePaths, walkY + REAR_FENCE_H * 0.52, 0.032, bag.darkSteel)
   chord(fencePaths, walkY + 0.12, 0.032, bag.darkSteel)

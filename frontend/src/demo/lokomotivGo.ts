@@ -82,7 +82,7 @@ export const lokomotivGo: StadiumSpec = {
     { id: 'B', name: 'Сектор Б', price: 6 },
     { id: 'V', name: 'Сектор В', price: 6 },
     { id: 'G', name: 'Сектор Г', price: 6 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 6, guests: ['G-1', 'G-2', 'G-3'] },
+    { id: 'GUESTS', within: 'G', price: 6, guests: ['G-1', 'G-2', 'G-3'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {

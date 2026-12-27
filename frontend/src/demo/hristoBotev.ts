@@ -90,7 +90,7 @@ export const hristoBotev: StadiumSpec = {
     { id: 'V', name: 'Трибуна Изток', price: 12 },
     { id: 'B', name: 'Трибуна Юг', price: 10 },
     { id: 'G', name: 'Трибуна Север', price: 10 },
-    { id: 'GUESTS', name: 'Сектор Гости', price: 10, guests: ['G-7', 'G-8'] },
+    { id: 'GUESTS', within: 'G', price: 10, guests: ['G-7', 'G-8'] },
   ],
   // N (-Z) = West/Central Stand (A), S (+Z) = East Stand (V), E (+X) = North Stand (G), W (-X) = South Stand (B)
   // SE (+X, +Z) = real NE corner = fenced Away Sector (G-7, G-8)

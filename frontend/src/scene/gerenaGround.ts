@@ -77,7 +77,7 @@ export function groundTexture(slogan: HTMLImageElement | null) {
     g.restore()
   }
 
-  // poured slabs: expansion joints, a drain round the foot of the stands and broad old stains
+  // poured slabs: expansion joints, and a drain round the foot of the stands
   g.save()
   capsule(g, inner)
   g.clip()
@@ -92,12 +92,6 @@ export function groundTexture(slogan: HTMLImageElement | null) {
   stroke('rgba(60,56,48,0.12)', 0.1)
   capsule(g, r0 + 2.6)
   stroke('rgba(50,46,40,0.45)', 0.35)
-  for (let i = 0; i < 700; i++) {
-    g.fillStyle = `rgba(70,62,50,${0.03 + rand() * 0.06})`
-    g.beginPath()
-    g.ellipse((rand() - 0.5) * 2 * (a + inner), (rand() - 0.5) * 2 * inner, 0.4 + rand() * 2.5, 0.3 + rand() * 1.4, rand() * Math.PI, 0, 2 * Math.PI)
-    g.fill()
-  }
   g.restore()
 
   g.setTransform(1, 0, 0, 1, 0, 0)

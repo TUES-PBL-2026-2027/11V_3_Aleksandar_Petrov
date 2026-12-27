@@ -12,6 +12,16 @@ export const backD = tierBack(terrace)
 export const topY = tierTop(terrace) + terrace.rise
 export const walkY = rowHeight(terrace, terrace.rows - 1) + SLAVIA_REAR.walkRise
 
+// east (Г) flat white portal wall and drive dimensions scaled from euro-10.jpg (wall height 7.7 m = 182 px)
+export const SLAVIA_PORTAL = {
+  outerX: 113.6,
+  halfZ: 10.6,
+  openHalf: 3.1,
+  openH: 5.7,
+  driveHalf: 4.1,
+  driveEndX: 133.8,
+} as const
+
 // open bowl segments whose rear embankment, walkway and fence belong to SlaviaBowl
 export const openSegs: Seg[] = [
   { slot: 'NE', s0: SLAVIA_ARC.seated, s1: SLAVIA_ARC.eastNorthEnd },

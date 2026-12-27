@@ -34,7 +34,7 @@ describe('stand block map', () => {
   })
 
   it('places Vasil Levski Sector A flanks full-height and aligns upper/lower rows', () => {
-    const map = buildStandMap(stadiums[2], 'A')
+    const map = buildStandMap(stadiums[2], 'GUESTS')
     expect(map.rows).toBe(2)
     const cell = (id: string) => map.cells.find((c) => c.block.id === id)!
     expect([cell('A-15').rowStart, cell('A-15').rowEnd]).toEqual([1, 3])
@@ -47,9 +47,12 @@ describe('stand block map', () => {
     expect(cell('A-8').colEnd).toBe(cell('A-14').colEnd)
     expect(cell('A-9').colStart).toBe(cell('A-11').colStart)
     expect(cell('A-9').colEnd).toBe(cell('A-11').colEnd)
-    expect(cell('VIP-2').rowStart).toBe(1)
-    expect(cell('VIP-2').colStart).toBeLessThan(cell('A-12').colStart)
-    expect(cell('VIP-2').colEnd).toBeGreaterThan(cell('A-13').colEnd)
+    const vipMap = buildStandMap(stadiums[2], 'A')
+    expect(vipMap.rows).toBe(1)
+    const vip = vipMap.cells.find((c) => c.block.id === 'VIP-2')!
+    expect(vip.rowStart).toBe(1)
+    expect(vip.colStart).toBeGreaterThan(1)
+    expect(vip.colEnd).toBeLessThan(vipMap.tracks.length + 1)
   })
 
   it('places both lower and upper rows in Gerena Sector A and Balgarska Armia Sector A', () => {

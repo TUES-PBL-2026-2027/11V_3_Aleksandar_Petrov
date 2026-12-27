@@ -85,10 +85,10 @@ export interface StadiumSpec {
   tiers: TierProfile[]
   seatWidth: number
   /**
-   * the sectors. a vip box is no sector: `within` makes its blocks part of one, with their own price.
-   * the visitors' sector takes the blocks in `guests` out of the sector they are named after, listed clockwise
+   * the sectors. a vip box or visitors' allocation is no sector of its own: `within` keeps it under its parent sector's name,
+   * and `guests` moves those block ids out into the visitors' entry (listed clockwise)
    */
-  stands: (({ name: string; closed?: boolean; guests?: string[] } | { within: string }) & { id: string; price: number })[]
+  stands: (({ name: string; closed?: boolean } | { within: string; guests?: string[] }) & { id: string; price: number })[]
   ring: Partial<Record<SlotId, Deck[]>>
   soldOut: string[]
   club: Club
@@ -175,13 +175,21 @@ export function buildStadium(spec: StadiumSpec): Stadium {
     }
   }
 
-  const stands: Stand[] = spec.stands.flatMap((s) => 'within' in s ? [] : [{
-    id: s.id,
-    name: s.name,
-    closed: s.closed,
-    guests: !!s.guests,
-    blockIds: s.guests ?? blocks.filter((b) => b.standId === s.id).map((b) => b.id),
-  }]).filter((s) => s.blockIds.length)
+  const stands: Stand[] = spec.stands.flatMap((s) => {
+    if ('within' in s) {
+      if (!s.guests?.length) return []
+      const parent = spec.stands.find((p) => p.id === s.within)
+      if (!parent || !('name' in parent)) throw new Error(`guests stand ${s.id} must reference a named sector (${s.within})`)
+      return [{ id: s.id, name: parent.name, guests: true, blockIds: s.guests }]
+    }
+    return [{
+      id: s.id,
+      name: s.name,
+      closed: s.closed,
+      guests: false,
+      blockIds: blocks.filter((b) => b.standId === s.id).map((b) => b.id),
+    }]
+  }).filter((s) => s.blockIds.length)
 
   return { id: spec.id, name: spec.name, city: spec.city, shape: spec.shape, tiers: spec.tiers, roof: spec.roof, stands, blocks, club: spec.club, dressing: spec.dressing }
 }

@@ -86,6 +86,8 @@ export const lokomotivSofia: StadiumSpec = {
     { id: 'L', within: 'A', price: 20 },
     { id: 'VIP', within: 'A', price: 40 },
     { id: 'V', name: 'Сектор В', price: 10, closed: true },
+    { id: 'G', name: 'Сектор Г', price: 20 },
+    { id: 'GUESTS', within: 'G', price: 20, guests: ['G-1'] },
   ],
   ticketPrice: (_stand, _label, base) => base,
   ring: {
@@ -96,7 +98,10 @@ export const lokomotivSofia: StadiumSpec = {
       a([s2, A_TUNNEL.x], [1], aUpper, 'L'),
       a([A_TUNNEL.x, s5], [2], aUpper, 'VIP'),
     ],
-    SE: [{ tier: 1, priceFactor: 1, start: seFrom / 90, cuts: v([1, 2], [p3 - seFrom, 90 - p3]), vomitories: [1] }],
+    SE: [
+      { tier: 1, priceFactor: 1, start: V_ENDS.SE.from / 90, end: seFrom / 90, standingCapacity: 1300, cuts: [['G', 1, 1]], vomitories: false, ends: [0, 0] },
+      { tier: 1, priceFactor: 1, start: seFrom / 90, cuts: v([1, 2], [p3 - seFrom, 90 - p3]), vomitories: [1] },
+    ],
     S: [{ tier: 1, priceFactor: 1, cuts: v([3, 4, 5, 6, 7, 8], [15.3, 16, 16, 16, 16, 15.8]), vomitories: [0, 3] }],
     SW: [{ tier: 1, priceFactor: 1, end: (swTo - 90) / 90, cuts: v([9, 10], [p7 - 90, swTo - p7]), vomitories: [0, 1] }],
   },

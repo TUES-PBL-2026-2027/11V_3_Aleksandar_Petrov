@@ -79,7 +79,7 @@ export function HuvepharmaGrounds() {
     <Printed geometry={g.banners} map={banner} />
     <Printed geometry={g.flags} map={flag} side={2} />
     <mesh geometry={g.banks} raycast={noRaycast} receiveShadow>
-      <meshLambertMaterial color="#46613a" {...grain('grass')} emissive="#121c0e" />
+      <meshLambertMaterial color="#46613a" {...grain('wild')} emissive="#121c0e" />
     </mesh>
     <mesh geometry={g.mesh} raycast={noRaycast}>
       <meshStandardMaterial map={wire} color="#9aa3a8" transparent depthWrite={false} side={2} roughness={0.8} />

@@ -91,10 +91,10 @@ export function LokomotivA() {
   return (
     <group>
       {/* main hall & canopy */}
-      <Solid pieces={hall.blackWall}><meshStandardMaterial color="#d9d6cc" emissive="#77746a" emissiveIntensity={0.25} roughness={0.9} side={DoubleSide} /></Solid>
-      <Solid pieces={hall.roofTar}><meshStandardMaterial color="#8b9096" emissive="#43474d" emissiveIntensity={0.35} roughness={0.95} side={DoubleSide} /></Solid>
+      <Solid pieces={hall.blackWall}><meshStandardMaterial color="#d9d6cc" emissive="#77746a" emissiveIntensity={0.25} roughness={0.9} side={DoubleSide} {...grain('plaster')} /></Solid>
+      <Solid pieces={hall.roofTar}><meshStandardMaterial color="#8b9096" emissive="#43474d" emissiveIntensity={0.2} roughness={0.95} side={DoubleSide} {...grain('membrane')} /></Solid>
       <Solid pieces={hall.paleConcrete}><meshStandardMaterial {...concrete.maps} color="#d6d0c4" emissive="#8f897c" emissiveIntensity={0.22} roughness={0.92} side={DoubleSide} /></Solid>
-      <Solid pieces={hall.stucco}><meshStandardMaterial color="#d4d4cf" emissive="#b8b8b0" emissiveIntensity={0.14} roughness={0.85} side={DoubleSide} /></Solid>
+      <Solid pieces={hall.stucco}><meshStandardMaterial color="#d4d4cf" emissive="#b8b8b0" emissiveIntensity={0.14} roughness={0.85} side={DoubleSide} {...grain('plaster')} /></Solid>
       <Solid pieces={hall.redTrim}><meshStandardMaterial color="#a61e26" emissive="#701318" emissiveIntensity={0.18} roughness={0.78} side={DoubleSide} /></Solid>
       <Solid pieces={hall.darkFrame}><meshStandardMaterial color="#202329" roughness={0.85} side={DoubleSide} /></Solid>
       <Solid pieces={hall.windowGlass}><meshStandardMaterial color="#1e2d3d" emissive="#0c1520" emissiveIntensity={0.22} roughness={0.35} transparent opacity={0.48} {...MIRROR} depthWrite={false} side={DoubleSide} /></Solid>
@@ -110,7 +110,7 @@ export function LokomotivA() {
       <Solid pieces={grounds.turf}><meshStandardMaterial color="#3c732e" {...grain('grass')} emissive="#1c3815" emissiveIntensity={0.16} roughness={0.95} side={DoubleSide} polygonOffset polygonOffsetFactor={-2} polygonOffsetUnits={-2} /></Solid>
       <Solid pieces={grounds.wallConcrete}><meshLambertMaterial {...concrete.maps} color="#96948e" side={DoubleSide} /></Solid>
       <Solid pieces={grounds.banner}><meshStandardMaterial map={maps.banner} emissive="#ffffff" emissiveMap={maps.banner} emissiveIntensity={0.2} roughness={0.8} side={DoubleSide} /></Solid>
-      <Solid pieces={grounds.embankment}><meshLambertMaterial color="#5f8c40" {...grain('grass')} emissive="#1f3413" side={DoubleSide} /></Solid>
+      <Solid pieces={grounds.embankment}><meshLambertMaterial color="#5f8c40" {...grain('wild')} emissive="#1f3413" side={DoubleSide} /></Solid>
       <Solid pieces={grounds.steel}><meshStandardMaterial color="#3a4048" roughness={0.7} metalness={0.3} side={DoubleSide} /></Solid>
       <Solid pieces={grounds.wireFence}><meshStandardMaterial map={maps.wire} color="#c4ccd4" emissive="#2a3038" roughness={0.8} transparent depthWrite={false} side={DoubleSide} /></Solid>
       <Solid pieces={grounds.gateYellow}><meshStandardMaterial color="#d8b818" emissive="#a88c0e" emissiveIntensity={0.18} roughness={0.8} side={DoubleSide} /></Solid>

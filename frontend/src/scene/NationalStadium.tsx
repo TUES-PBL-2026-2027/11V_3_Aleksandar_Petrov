@@ -7,6 +7,7 @@ import { useCladding } from './architecture'
 import { along, band, beamMatrix, boxMatrix, noRaycast, segPaths, whole } from './band'
 import { paint } from './canvasTextures'
 import { useConcrete } from './concrete'
+import { useGrain } from './grain'
 import { boxDecks, frontOf, rear, serviceDepth, serviceWidth } from './layout'
 import { Members } from './Members'
 import { NationalTrack } from './NationalTrack'
@@ -158,16 +159,17 @@ function Shell() {
   const crest = useCrest()
   const bandMap = useMemo(() => topBandTexture(crest), [crest])
   const { maps } = useConcrete()
+  const grain = useGrain()
   return (
     <>
       {[g.wall, g.deck].map((geometry) => <mesh key={geometry.id} geometry={geometry} raycast={noRaycast} receiveShadow>
         <meshStandardMaterial {...maps} color="#f2ead8" emissive="#605a4d" roughness={0.96} side={2} {...clad({ bay: [4.65, 3.4], dark: [0], scan: 0, wear: 0.4 })} />
       </mesh>)}
       <mesh geometry={g.canopy.under} raycast={noRaycast} castShadow receiveShadow>
-        <meshStandardMaterial color="#e9e8e1" emissive="#3a3c3e" roughness={0.8} side={2} />
+        <meshStandardMaterial color="#e9e8e1" emissive="#3a3c3e" roughness={0.8} side={2} {...grain('membrane')} />
       </mesh>
       <mesh geometry={g.canopy.top} raycast={noRaycast} castShadow>
-        <meshStandardMaterial color="#c6c8c2" emissive="#26282a" roughness={0.8} side={2} />
+        <meshStandardMaterial color="#c6c8c2" emissive="#26282a" roughness={0.8} side={2} {...grain('membrane')} />
       </mesh>
       <Members matrices={g.piers}><meshStandardMaterial color="#cbc6b8" emissive="#56524a" roughness={0.94} {...clad({ world: true, bay: [40, 2.4], dark: [0], lip: true, scan: 0.5, wear: 0.4 })} /></Members>
       <Members matrices={g.stone} receiveShadow><meshStandardMaterial color="#e6ddc8" emissive="#645d4d" roughness={0.94} {...clad({ world: true, bay: [3.2, 1.6], dark: [0, 16.7], lip: true, scan: 0.3, wear: 0.4 })} /></Members>
@@ -253,6 +255,7 @@ function Towers() {
 }
 
 function WestBoard() {
+  const grain = useGrain()
   const texture = useScoreScreen(10, 5.7)
   const z = stadium.shape.b
   const x = -stadium.shape.a - stadium.shape.r0 - 35.6
@@ -260,7 +263,7 @@ function WestBoard() {
     <group position={[x, 20.35, z]} rotation-y={Math.PI / 2}>
       <mesh position-z={-0.35} raycast={noRaycast}>
         <boxGeometry args={[15, 6.5, 0.64]} />
-        <meshStandardMaterial color="#34383c" roughness={0.75} />
+        <meshStandardMaterial color="#4c5258" roughness={0.75} {...grain('plaster')} />
       </mesh>
       <mesh raycast={noRaycast}>
         <planeGeometry args={[10, 5.7]} />

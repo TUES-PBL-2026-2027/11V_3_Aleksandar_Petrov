@@ -76,7 +76,9 @@ export const aleksandarShalamanov: StadiumSpec = {
   numberFromFirstSeat: true,
   stands: [
     { id: 'A', name: 'Сектор А', price: 15 },
+    { id: 'B', name: 'Сектор Б', price: 15 },
     { id: 'V', name: 'Сектор В', price: 15 },
+    { id: 'GUESTS', within: 'B', price: 15, guests: ['B-1', 'B-2', 'B-3', 'B-4'] },
   ],
   ring: {
     N: [
@@ -95,10 +97,10 @@ export const aleksandarShalamanov: StadiumSpec = {
     S: [deck(0, 1, [['V', 9, 10], ['V', 4, 30], ['V', 5, 29], ['V', 10, 11]], terrace)],
     SW: [
       deck(0, arcSeat, [['V', 6, 1]], terrace, [0, 1]),
-      deck(arcSeat, westSouthEnd, [['V', 7, 0.45], ['V', 8, 0.55]], terrace, [1, 0], terracePlaces),
+      deck(arcSeat, westSouthEnd, [['B', 1, 0.45], ['B', 2, 0.55]], terrace, [1, 0], terracePlaces),
     ],
     NW: [
-      deck(westNorthStart, 1 - arcSeat, [['A', 1, 0.58], ['A', 12, 0.42]], terrace, [0, 1], terracePlaces),
+      deck(westNorthStart, 1 - arcSeat, [['B', 3, 0.58], ['B', 4, 0.42]], terrace, [0, 1], terracePlaces),
       deck(1 - arcSeat, 1, [['A', 2, 1]], terrace, [1, 0]),
     ],
   },

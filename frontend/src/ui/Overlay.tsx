@@ -1,11 +1,17 @@
-import { useEffect, useRef, useState, type ButtonHTMLAttributes } from 'react'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { COLORS } from '../colors'
 import { formatPrice } from '../format'
+import type { Stand } from '../stadium/types'
 import { MAX_SEATS, blockById, freePlaces, seatById, soldOut, stadium, onlyBlock, standById, useStore } from '../store'
 import { Labels } from './Labels'
 import { blockLabel } from './blockLabel'
 import { buildStandMap } from './blockMap'
+
+function StandName({ stand }: { stand: Stand }) {
+  return stand.guests ? <><span className="guests-mark">Гости</span> {stand.name}</> : <>{stand.name}</>
+}
+const standText = (stand: Stand) => stand.guests ? `Гости · ${stand.name}` : stand.name
 
 const STATUS_ITEMS = [
   [COLORS.available, 'Свободно'],
@@ -83,15 +89,15 @@ function Location() {
     level, standId, blockId,
   })))
   if (level === 'overview') return null
-  const parts: { label: string; action?: () => void }[] = [{ label: stadium.name, action: goOverview }]
-  if (standId) parts.push({ label: standById.get(standId)!.name, action: () => goStand(standId) })
-  if (blockId && !onlyBlock(standId!)) parts.push({ label: blockLabel(blockById.get(blockId)!) })
+  const parts: { key: string; label: ReactNode; action?: () => void }[] = [{ key: 'stadium', label: stadium.name, action: goOverview }]
+  if (standId) parts.push({ key: standId, label: <StandName stand={standById.get(standId)!} />, action: () => goStand(standId) })
+  if (blockId && !onlyBlock(standId!)) parts.push({ key: blockId, label: blockLabel(blockById.get(blockId)!) })
 
   return (
     <nav className="route fade" aria-label="Избор на място">
       <ol className="route__path">
-        {parts.map(({ label, action }, i) => (
-          <li key={label}>
+        {parts.map(({ key, label, action }, i) => (
+          <li key={key}>
             {i > 0 && <Icon name="next" />}
             {i === parts.length - 1
               ? <span className="route__step" aria-current="step">{label}</span>
@@ -120,10 +126,11 @@ function BlockStrip() {
   const hoveredId = useStore((s) => (s.hover?.kind === 'block' ? s.hover.id : null))
   if (!standId) return null
   const map = standMaps.get(standId)!
-  const name = standById.get(standId)!.name
+  const stand = standById.get(standId)!
   const gridTemplateColumns = map.tracks.map((w) => `${w.toFixed(3)}fr`).join(' ')
   return (
-    <nav className={`block-strip fade${map.rows > 1 ? ' block-strip--stacked' : ''}`} aria-label={`${name} – блокове`} onPointerLeave={clearHover}>
+    <nav className={`block-strip fade${map.rows > 1 ? ' block-strip--stacked' : ''}${stand.guests ? ' block-strip--guests' : ''}`} aria-label={`${standText(stand)} – блокове`} onPointerLeave={clearHover}>
+      {stand.guests && <span className="block-strip__guests">Гости · {stand.name}</span>}
       <div className="block-strip__rail">
         <div
           className="block-strip__grid"
@@ -213,10 +220,10 @@ function TicketList({ selected }: { selected: string[] }) {
             const { block } = seatById.get(id)!
             const ticket = `Билет ${index + 1}`
             const previewLabel = block.standing ? 'Изглед оттук' : 'Изглед от мястото'
-            const where = `${standById.get(block.standId)!.name} · ${blockLabel(block)}`
+            const stand = standById.get(block.standId)!
             return (
               <li key={id} className="fade">
-                <span className="ticket__where">{ticket} · {where}</span>
+                <span className="ticket__where">{ticket} · <StandName stand={stand} /> · {blockLabel(block)}</span>
                 <strong>{ticketName(id)}</strong>
                 <strong>{formatPrice(block.price)}</strong>
                 <button type="button" className="ticket__view" onClick={() => viewFromSeat(id)} aria-label={`${previewLabel}, ${ticket}`}>
@@ -290,7 +297,7 @@ function CartPopup() {
                       className="cart-list__seat"
                       onClick={() => viewFromSeat(id)}
                     >
-                      <span>{standById.get(block.standId)!.name} · {blockLabel(block)}</span>
+                      <span><StandName stand={standById.get(block.standId)!} /> · {blockLabel(block)}</span>
                       <strong>{ticketName(id)}</strong>
                     </button>
                     <span className="num">{formatPrice(block.price)}</span>
