@@ -1,6 +1,5 @@
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl'
 import { venues } from '../venues'
-import { AERIALS } from './aerials'
 import { BULGARIA_BORDER_GEOJSON, WORLD_MASK_GEOJSON } from './bulgaria'
 import { stadiumFootprintGeoJSON } from './geo'
 
@@ -11,7 +10,7 @@ export const footprintRings = new Map(venues.map((v, i) => [v.spec.id, footprint
 const byZoom = (from: number, start: number, to: number, end: number): ExpressionSpecification =>
   ['interpolate', ['linear'], ['zoom'], from, start, to, end]
 export const footprintPaint = (hot: boolean) => ({
-  fill: byZoom(14, 0, 16, hot ? 0.26 : 0.09),
+  fill: byZoom(14, 0, 16, hot ? 0.1 : 0),
   halo: byZoom(14, 0, 16, hot ? 1 : 0.85),
   width: hot ? 5 : 4,
 })
@@ -38,7 +37,6 @@ export const style: StyleSpecification = {
       maxzoom: 20,
       attribution: '© Google',
     },
-    ...Object.fromEntries(Object.entries(AERIALS).map(([id, coordinates]) => [`aerial-${id}`, { type: 'image' as const, url: `/assets/aerials/${id}.webp`, coordinates }])),
     'world-mask': { type: 'geojson', data: WORLD_MASK_GEOJSON },
     'bulgaria-border': { type: 'geojson', data: BULGARIA_BORDER_GEOJSON },
     'stadium-footprints': { type: 'geojson', data: { type: 'FeatureCollection', features: footprints } },
@@ -49,7 +47,6 @@ export const style: StyleSpecification = {
     { id: 'satellite', type: 'raster', source: 'google-satellite', paint: { 'raster-fade-duration': 150 } },
     // lifted towards Google's paler colours, so the change is hard to see
     { id: 'esri', type: 'raster', source: 'esri-world-imagery', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 600 }, 'raster-fade-duration': 150, 'raster-brightness-min': 0.09, 'raster-saturation': -0.25 } },
-    ...Object.keys(AERIALS).map((id) => ({ id: `aerial-${id}`, type: 'raster' as const, source: `aerial-${id}`, minzoom: 12, paint: { 'raster-fade-duration': 0 } })),
     { id: 'world-mask', type: 'fill', source: 'world-mask', paint: { 'fill-color': '#120d15', 'fill-opacity': byZoom(7, 0.56, 10.5, 0) } },
     { id: 'bulgaria-glow', type: 'line', source: 'bulgaria-border', paint: { 'line-color': ROSE, 'line-width': 5, 'line-blur': 3, 'line-opacity': byZoom(8, 0.18, 11, 0) } },
     { id: 'bulgaria-border', type: 'line', source: 'bulgaria-border', paint: { 'line-color': ROSE, 'line-width': 1.5, 'line-opacity': byZoom(8, 0.8, 11, 0) } },

@@ -1,3 +1,5 @@
+import { COUNTRY } from '../navigation'
+import { RouteNav, type RouteStep } from '../ui/RouteNav'
 import type { View } from './camera'
 import { crest } from './places'
 
@@ -11,9 +13,9 @@ interface HudProps {
 /** masthead, breadcrumb and the selected-stadium card over the map */
 export function Hud({ view, ready, go, open }: HudProps) {
   const { level, city, venue } = view
-  const route: { label: string; to: View }[] = [{ label: 'България', to: { ...view, level: 'country' } }]
-  if (city) route.push({ label: city.name, to: { ...view, level: 'city' } })
-  if (venue && level === 'stadium') route.push({ label: venue.spec.name, to: view })
+  const route: RouteStep[] = [{ key: 'country', label: COUNTRY, onClick: () => go({ ...view, level: 'country' }) }]
+  if (city) route.push({ key: 'city', label: city.name, onClick: () => go({ ...view, level: 'city' }) })
+  if (venue && level === 'stadium') route.push({ key: 'stadium', label: venue.spec.name })
 
   return (
     <div className="overlay">
@@ -22,20 +24,7 @@ export function Hud({ view, ready, go, open }: HudProps) {
           Трибуна
         </button>
       </header>
-      {level !== 'country' && (
-        <nav className="route fade" aria-label="Избор на стадион">
-          <ol className="route__path">
-            {route.map(({ label, to }, i) => (
-              <li key={label}>
-                {i > 0 && <Chevron />}
-                {i === route.length - 1
-                  ? <span className="route__step" aria-current="step">{label}</span>
-                  : <button type="button" className="route__step" onClick={() => go(to)}>{label}</button>}
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )}
+      {level !== 'country' && <RouteNav steps={route} label="Избор на стадион" />}
       <div className="dock">
         <aside className="ticket home-card" data-on={level === 'stadium' && ready} inert={level !== 'stadium' || !ready} aria-label="Избран стадион">
           {venue && <>
@@ -49,13 +38,5 @@ export function Hud({ view, ready, go, open }: HudProps) {
         </aside>
       </div>
     </div>
-  )
-}
-
-function Chevron() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   )
 }

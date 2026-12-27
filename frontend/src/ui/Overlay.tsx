@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type MouseEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { COLORS } from '../colors'
 import { formatPrice } from '../format'
+import { COUNTRY, routeUrl, type MapTarget } from '../navigation'
 import type { Stand } from '../stadium/types'
 import { MAX_SEATS, blockById, freePlaces, seatById, soldOut, stadium, onlyBlock, standById, useStore } from '../store'
+import { currentVenue, venues } from '../venues'
 import { Labels } from './Labels'
+import { RouteNav, type RouteStep } from './RouteNav'
 import { blockLabel } from './blockLabel'
 import { buildStandMap } from './blockMap'
 
@@ -30,7 +33,9 @@ function ticketName(id: string) {
   return block.standing ? `Правостоящ · №${seat.number}` : `Ред ${seat.row - (block.rowOffset ?? 0)} · Място ${seat.number}`
 }
 
-export function Overlay() {
+const venueCity = (currentVenue ?? venues[0]).spec.city
+
+export function Overlay({ onMap }: { onMap?: (target: MapTarget) => void }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || useStore.getState().cartOpen || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return
@@ -44,15 +49,21 @@ export function Overlay() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  const onBrandClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!onMap || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
+    event.preventDefault()
+    onMap({ level: 'country' })
+  }
+
   return (
     <div className="overlay" onPointerEnter={clearHover}>
       <header className="masthead">
-        <a className="identity fade" href="/" aria-label="Всички стадиони">
+        <a className="identity fade" href="/" aria-label="Всички стадиони" onClick={onBrandClick}>
           <span className="wordmark">Трибуна</span>
           <span className="venue">{stadium.name} <Icon name="next" /></span>
         </a>
       </header>
-      <Location />
+      <Location onMap={onMap} />
       <CartButton />
       <div className="labels"><Labels /></div>
       <div className="dock">
@@ -84,29 +95,23 @@ function Button({ className = '', ...props }: ButtonHTMLAttributes<HTMLButtonEle
   return <button type="button" className={`btn ${className}`} {...props} />
 }
 
-function Location() {
+function Location({ onMap }: { onMap?: (target: MapTarget) => void }) {
   const { level, standId, blockId } = useStore(useShallow(({ level, standId, blockId }) => ({
     level, standId, blockId,
   })))
-  if (level === 'overview') return null
-  const parts: { key: string; label: ReactNode; action?: () => void }[] = [{ key: 'stadium', label: stadium.name, action: goOverview }]
-  if (standId) parts.push({ key: standId, label: <StandName stand={standById.get(standId)!} />, action: () => goStand(standId) })
+  const goMap = (target: MapTarget) => {
+    if (onMap) onMap(target)
+    else location.assign(routeUrl({ screen: 'map', target }))
+  }
+  const parts: RouteStep[] = [
+    { key: 'country', label: COUNTRY, onClick: () => goMap({ level: 'country' }) },
+    { key: 'city', label: venueCity, onClick: () => goMap({ level: 'city', city: venueCity }) },
+    { key: 'stadium', label: stadium.name, onClick: level === 'overview' ? undefined : goOverview },
+  ]
+  if (standId) parts.push({ key: standId, label: <StandName stand={standById.get(standId)!} />, onClick: () => goStand(standId) })
   if (blockId && !onlyBlock(standId!)) parts.push({ key: blockId, label: blockLabel(blockById.get(blockId)!) })
 
-  return (
-    <nav className="route fade" aria-label="Избор на място">
-      <ol className="route__path">
-        {parts.map(({ key, label, action }, i) => (
-          <li key={key}>
-            {i > 0 && <Icon name="next" />}
-            {i === parts.length - 1
-              ? <span className="route__step" aria-current="step">{label}</span>
-              : <button type="button" className="route__step" onClick={action}>{label}</button>}
-          </li>
-        ))}
-      </ol>
-    </nav>
-  )
+  return <RouteNav steps={parts} label="Избор на място" />
 }
 
 function CartButton() {

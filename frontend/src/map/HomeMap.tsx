@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { setMaxParallelImageRequests, setWorkerUrl } from 'maplibre-gl'
 import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import '../home.css'
+import type { MapTarget } from '../navigation'
 import { preloadViewer } from '../preloadViewer'
-import { venues, type Venue } from '../venues'
+import { currentVenue, venues, type Venue } from '../venues'
 import { cities, reducedMotion, type View } from './camera'
 import { Hud } from './Hud'
 import { Markers } from './Markers'
@@ -13,7 +14,7 @@ import { cityPlaces, stadiumPlaces } from './places'
 import { useFootprint } from './useFootprint'
 import { useMapInstance } from './useMapInstance'
 import { prefetchView } from './satellite'
-import { useNavigation } from './useNavigation'
+import { useNavigation, viewOf } from './useNavigation'
 
 // Vite's worker bundling breaks this prebuilt file ("e is not defined") and nginx serves .mjs with a type
 // browsers refuse for workers, so it ships as text and runs from a blob
@@ -26,11 +27,14 @@ const stadiumUrl = ({ spec }: Venue) => `/?stadium=${spec.id}`
 /** most stadiums in one city whose satellite pictures load before any is picked */
 const AHEAD = 3
 
-export default function HomeMap() {
-  const { container, map, loaded } = useMapInstance()
+const DEFAULT_TARGET: MapTarget = { level: 'country' }
+
+export default function HomeMap({ target = DEFAULT_TARGET, onOpenStadium }: { target?: MapTarget; onOpenStadium?: (venue: Venue) => void }) {
+  const initialView = useMemo(() => viewOf(target), [target])
+  const { container, map, loaded } = useMapInstance(initialView)
   const [hot, setHot] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const { view, buffering, late, go } = useNavigation(map, setHot, leaving)
+  const { view, buffering, late, go } = useNavigation(map, setHot, leaving, target)
   const { level, city, venue } = view
 
   const open = useCallback(() => {
@@ -38,9 +42,10 @@ export default function HomeMap() {
     setLeaving(true)
     setTimeout(() => {
       map.remove()
-      location.assign(stadiumUrl(venue))
+      if (onOpenStadium) onOpenStadium(venue)
+      else location.assign(stadiumUrl(venue))
     }, reducedMotion() ? 0 : LEAVE_MS)
-  }, [map, venue, leaving])
+  }, [map, venue, leaving, onOpenStadium])
 
   useFootprint({ map, view, buffering, hot, setHot, leaving, open })
 
@@ -57,7 +62,7 @@ export default function HomeMap() {
 
   // chrome builds the picked stadium behind the map, so opening it only has to show it
   useEffect(() => {
-    if (!ready || level !== 'stadium') return
+    if (!ready || level !== 'stadium' || currentVenue?.spec.id === venue!.spec.id) return
     const rules = document.createElement('script')
     rules.type = 'speculationrules'
     rules.text = JSON.stringify({ prerender: [{ urls: [stadiumUrl(venue!)] }] })

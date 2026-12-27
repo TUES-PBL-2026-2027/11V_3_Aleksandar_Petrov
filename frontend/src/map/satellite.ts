@@ -1,4 +1,5 @@
 import { MercatorCoordinate, type Map as MapLibreMap, type RasterTileSource } from 'maplibre-gl'
+import { AERIALS } from './aerials'
 import { cameraOf, type View } from './camera'
 
 /** longest the veil may cover the map after arrival; the tiles underneath are good enough by then */
@@ -40,8 +41,23 @@ function fallBackToEsri(map: MapLibreMap) {
   showEsri(map, true)
 }
 
+/** loads the baked aerial overlays for a city's stadiums on demand instead of fetching all 26 on country load */
+function ensureAerials(map: MapLibreMap, view: View) {
+  if (!view.city || !map.getLayer('world-mask')) return
+  for (const { spec: { id } } of view.city.venues) {
+    const coordinates = AERIALS[id]
+    const key = `aerial-${id}`
+    if (!coordinates || map.getSource(key)) continue
+    map.addSource(key, { type: 'image', url: `/assets/aerials/${id}.webp`, coordinates })
+    map.addLayer({ id: key, type: 'raster', source: key, minzoom: 12, paint: { 'raster-fade-duration': 0 } }, 'world-mask')
+  }
+}
+
 /** switches to the satellite source of the view */
-export const syncSatellite = (map: MapLibreMap, next: View) => showEsri(map, wantsEsri(map, next))
+export const syncSatellite = (map: MapLibreMap, next: View) => {
+  showEsri(map, wantsEsri(map, next))
+  ensureAerials(map, next)
+}
 
 // Auto-fallback to Esri if Google satellite tiles ever fail or rate-limit (403/429/network error).
 // Ignore normal aborts/cancellations when MapLibre drops intermediate zoom tiles during flight.
