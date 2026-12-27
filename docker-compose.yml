@@ -1,0 +1,55 @@
+name: tribuna
+services:
+  frontend:
+    build: ./frontend
+    image: tribuna-frontend:local
+    ports:
+      - "127.0.0.1:8081:8080"
+    networks: [web]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  backend:
+    build: ./backend
+    image: tribuna-backend:local
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8082}:8080"
+    networks: [web, data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tribuna
+      SPRING_DATASOURCE_USERNAME: tribuna
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?provide POSTGRES_PASSWORD from the outer environment file}
+      JWT_SECRET: ${JWT_SECRET:?provide JWT_SECRET from the outer environment file}
+      TRIBUNA_ADMIN_EMAIL: ${TRIBUNA_ADMIN_EMAIL:-}
+      TRIBUNA_ADMIN_PASSWORD: ${TRIBUNA_ADMIN_PASSWORD:-}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 25s
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: tribuna
+      POSTGRES_USER: tribuna
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?provide POSTGRES_PASSWORD from the outer environment file}
+    networks: [data]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+networks:
+  web: {}
+  data:
+    internal: true
+volumes:
+  pgdata: {}

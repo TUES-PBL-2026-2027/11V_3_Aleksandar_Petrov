@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-ssr
+.git
+.idea
+.vscode
+target
+bin
+obj
+scripts/*
+!scripts/compress.mjs
+*.log
+*.local
+.env*
+coverage
+test-results
+playwright-report
