@@ -15,6 +15,7 @@ Run them inside `frontend/`:
 | `npm test`      | Run the Vitest tests once                      |
 | `npm run lint`  | Run ESLint                                     |
 | `npm run build` | Type-check and write the production build      |
+| `npm run catalog` | Copy changed seat rows of the 3D models into the backend catalog |
 
 ## Full stack
 

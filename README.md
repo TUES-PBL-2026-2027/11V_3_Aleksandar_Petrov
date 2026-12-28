@@ -10,19 +10,42 @@ flowchart LR
     WEB["nginx\nSite + /api and /ws proxy"]
     API["Spring Boot API\nController -> Service -> Repository"]
     WS["Live Updates\nWebSocket (STOMP)"]
-    DB[("PostgreSQL 17\n10 Tables via Flyway")]
+    DB[("PostgreSQL 17\n11 Tables via Flyway")]
 
-    UI -->|"HTTP (API calls planned)"| WEB
-    UI <-->|"Seat Events (planned)"| WEB
+    UI -->|"HTTP"| WEB
+    UI <-->|"Seat Events"| WEB
     WEB -->|"/api"| API
     WEB <-->|"/ws"| WS
     API --> DB
     API --> WS
 ```
 
-The backend is split into three one-way layers: **controllers** handle HTTP requests and input validation, **services** hold booking and pricing rules, and **repositories** (Spring Data JPA) handle PostgreSQL access. The 3D frontend currently runs against local stadium demo specs while API integration is wired up next.
+The backend is split into three one-way layers: **controllers** handle HTTP requests and input validation, **services** hold booking and pricing rules, and **repositories** (Spring Data JPA) handle PostgreSQL access.
 
-Database migrations run automatically through Flyway in [`backend/src/main/resources/db/migration/V1__init_schema.sql`](backend/src/main/resources/db/migration/V1__init_schema.sql) across 10 tables. Seat holds use a single conditional `UPDATE` so concurrent requests cannot claim the same seat, and `tickets.match_seat_id` has a `UNIQUE` constraint to prevent duplicate tickets.
+Database migrations run automatically through Flyway in [`backend/src/main/resources/db/migration`](backend/src/main/resources/db/migration) across 11 tables. Seat holds use a single conditional `UPDATE` so concurrent requests cannot claim the same seat, and `tickets.match_seat_id` has a `UNIQUE` constraint to prevent duplicate tickets.
+
+### Data
+
+```mermaid
+erDiagram
+    clubs ||--o{ stadiums : owns
+    clubs ||--o{ matches : "home, away"
+    clubs |o--o{ users : organizes
+    stadiums ||--o{ sectors : has
+    stadiums ||--o{ matches : hosts
+    sectors ||--o{ blocks : has
+    blocks ||--o{ seats : has
+    matches ||--o{ price_zones : "price per sector"
+    sectors ||--o{ price_zones : has
+    matches ||--o{ match_seats : "free, held or sold"
+    seats ||--o{ match_seats : has
+    users ||--o{ orders : places
+    matches ||--o{ orders : for
+    orders ||--o{ tickets : has
+    match_seats ||--o| tickets : "sold as"
+```
+
+Clubs, stadiums, seats and prices start in [`backend/src/main/resources/catalog`](backend/src/main/resources/catalog), which the backend loads into an empty database. The site asks `/api/clubs`, `/api/stadiums` and `/api/matches/current?stadium=...`, lays the answer over the 3D model and then follows seat changes over WebSocket. Only the shapes and colours of the stadiums live in the frontend.
 
 ## Design Patterns
 
