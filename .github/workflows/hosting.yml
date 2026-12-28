@@ -56,9 +56,6 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [verify, verify-backend]
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
     outputs:
       frontend_image: ${{ steps.tag.outputs.frontend_image }}
       backend_image: ${{ steps.tag.outputs.backend_image }}
@@ -67,14 +64,17 @@ jobs:
         with:
           persist-credentials: false
       - id: tag
+        # the organization takes no packages from this repo, so the images live under a member's account
+        env:
+          OWNER: ${{ vars.GHCR_USER }}
         run: |
-          echo "frontend_image=ghcr.io/${GITHUB_REPOSITORY,,}/frontend" >> "$GITHUB_OUTPUT"
-          echo "backend_image=ghcr.io/${GITHUB_REPOSITORY,,}/backend" >> "$GITHUB_OUTPUT"
+          echo "frontend_image=ghcr.io/${OWNER,,}/tribuna-frontend" >> "$GITHUB_OUTPUT"
+          echo "backend_image=ghcr.io/${OWNER,,}/tribuna-backend" >> "$GITHUB_OUTPUT"
       - uses: docker/login-action@v4
         with:
           registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ vars.GHCR_USER }}
+          password: ${{ secrets.GHCR_TOKEN }}
       - uses: docker/build-push-action@v7
         with:
           context: frontend
@@ -90,9 +90,6 @@ jobs:
     needs: publish
     runs-on: [self-hosted, windows, tribuna]
     timeout-minutes: 25
-    permissions:
-      contents: read
-      packages: read
     steps:
       - uses: actions/checkout@v5
         with:
@@ -103,18 +100,21 @@ jobs:
         env:
           FRONTEND_IMAGE: ${{ needs.publish.outputs.frontend_image }}:${{ github.sha }}
           BACKEND_IMAGE: ${{ needs.publish.outputs.backend_image }}:${{ github.sha }}
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ vars.GHCR_USER }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
         run: |
           $config = Join-Path $env:RUNNER_TEMP (New-Guid).ToString()
           New-Item -ItemType Directory -Path $config | Out-Null
           try {
-            $env:GHCR_TOKEN | docker --config $config login ghcr.io --username $env:GITHUB_ACTOR --password-stdin
+            $env:GHCR_TOKEN | docker --config $config login ghcr.io --username $env:GHCR_USER --password-stdin
             if ($LASTEXITCODE) { throw 'registry login failed' }
             foreach ($img in $env:FRONTEND_IMAGE, $env:BACKEND_IMAGE) {
               docker --config $config pull $img
               if ($LASTEXITCODE) { throw "image pull failed for $img" }
             }
           } finally {
+            # Windows keeps the login in its credential store, not in the config
+            docker --config $config logout ghcr.io
             $credentials = Join-Path $config 'config.json'
             if (Test-Path -LiteralPath $credentials) { Remove-Item -LiteralPath $credentials -Force }
             Remove-Item -LiteralPath $config
