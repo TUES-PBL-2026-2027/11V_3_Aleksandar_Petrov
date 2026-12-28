@@ -106,6 +106,8 @@ jobs:
           $config = Join-Path $env:RUNNER_TEMP (New-Guid).ToString()
           New-Item -ItemType Directory -Path $config | Out-Null
           try {
+            # on a UTF-8 console PowerShell pipes a BOM first, which would end up in the password
+            [Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false
             $env:GHCR_TOKEN | docker --config $config login ghcr.io --username $env:GHCR_USER --password-stdin
             if ($LASTEXITCODE) { throw 'registry login failed' }
             foreach ($img in $env:FRONTEND_IMAGE, $env:BACKEND_IMAGE) {
