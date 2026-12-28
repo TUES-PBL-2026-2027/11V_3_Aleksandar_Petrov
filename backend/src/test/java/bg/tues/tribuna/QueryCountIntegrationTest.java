@@ -77,6 +77,36 @@ class QueryCountIntegrationTest extends IntegrationTestSupport {
         assertSameSmallCount(before, statements(() -> stadiumService.getAll()));
     }
 
+    @Test
+    void currentMatchQueryCountDoesNotGrowWithSeatsOrBlocks() {
+        Arena small = newArena(block("A1", 1, FEW_SEATS));
+        Arena large = newArena(block("A1", 1, MANY_SEATS), block("A2", 1, 1), block("A3", 1, 1));
+        String smallSlug = slugOf(small);
+        String largeSlug = slugOf(large);
+        newMatch(small, MatchStatus.ON_SALE);
+        Long matchId = newMatch(large, MatchStatus.ON_SALE);
+        seatIds(matchId).stream().limit(MANY_ORDERS).forEach(seatId -> buy(matchId, seatId, newFan()));
+
+        assertSameSmallCount(
+                statements(() -> assertThat(matchService.getCurrent(smallSlug).taken()).isEmpty()),
+                statements(() -> assertThat(matchService.getCurrent(largeSlug).taken()).containsOnlyKeys("A1")));
+    }
+
+    @Test
+    void sectorListQueryCountDoesNotGrowWithSectors() {
+        Arena one = newArena(block("A1", 1, 1));
+        Arena three = newArenaOf(sector("A", false, block("A1", 1, 1)), sector("B", false, block("B1", 1, 1)),
+                sector("C", false, block("C1", 1, 1)));
+
+        assertSameSmallCount(
+                statements(() -> assertThat(stadiumService.getSectors(one.stadiumId())).hasSize(1)),
+                statements(() -> assertThat(stadiumService.getSectors(three.stadiumId())).hasSize(3)));
+    }
+
+    private String slugOf(Arena arena) {
+        return stadiumService.getById(arena.stadiumId()).slug();
+    }
+
     private void assertSameSmallCount(long small, long large) {
         assertThat(large).isEqualTo(small).isLessThanOrEqualTo(MAX_STATEMENTS);
     }

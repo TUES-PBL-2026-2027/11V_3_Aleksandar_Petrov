@@ -17,6 +17,7 @@ import bg.tues.tribuna.match.SeatStatus;
 import bg.tues.tribuna.order.Order;
 import bg.tues.tribuna.order.OrderRepository;
 import bg.tues.tribuna.order.OrderStatus;
+import bg.tues.tribuna.stadium.Block;
 import bg.tues.tribuna.stadium.Seat;
 import bg.tues.tribuna.stadium.Sector;
 import bg.tues.tribuna.stadium.Stadium;
@@ -29,6 +30,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Limit;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
@@ -85,11 +87,11 @@ class BookingServiceUnitTest {
                 fixedClock
         );
 
-        Club home = new Club("CSKA Sofia", "Sofia", null);
-        Club away = new Club("Levski Sofia", "Sofia", null);
-        Stadium stadium = new Stadium(home, "Balgarska Armia", "Sofia", 100, "{}");
-        Sector sector = new Sector(stadium, "A", "Sector A", new BigDecimal("25.00"));
-        Seat seat = new Seat(sector, "A1", 1, 1, false);
+        Club home = new Club("cska", "CSKA Sofia", "Sofia", 1, null);
+        Club away = new Club("levski", "Levski Sofia", "Sofia", 1, null);
+        Stadium stadium = new Stadium(home, "armia", "Balgarska Armia", "Sofia", 100, "{}");
+        Sector sector = new Sector(stadium, "A", "Sector A", new BigDecimal("25.00"), false, false);
+        Seat seat = new Seat(new Block(sector, "A1", null, false, false), 1, 1);
         ReflectionTestUtils.setField(seat, "id", 1000L);
 
         match = new Match(stadium, home, away, FIXED_NOW.plus(Duration.ofHours(2)), MatchStatus.ON_SALE);
@@ -176,7 +178,7 @@ class BookingServiceUnitTest {
 
         bookingService.releaseHold(10L, 100L, 1L);
 
-        verify(observer).onSeatStatusChanged(new SeatStatusEvent(10L, 100L, 1000L, SeatStatus.FREE, null));
+        verify(observer).onSeatStatusChanged(new SeatStatusEvent(10L, 100L, 1000L, "A1-R1-N1", SeatStatus.FREE, null));
     }
 
     @Test
@@ -245,7 +247,8 @@ class BookingServiceUnitTest {
 
     @Test
     void expireStaleHoldsReleasesExpiredSeatsAndPublishesFreeEvents() {
-        when(matchSeatRepository.lockExpiredHolds(FIXED_NOW)).thenReturn(List.of(matchSeat));
+        when(matchSeatRepository.lockExpiredHolds(FIXED_NOW, Limit.of(BookingConstants.QUERY_CHUNK_SIZE))).thenReturn(List.of(matchSeat));
+        when(matchSeatRepository.findWithSeatByIdIn(List.of(100L))).thenReturn(List.of(matchSeat));
         when(matchSeatRepository.releaseLockedHolds(List.of(100L))).thenReturn(1);
 
         int count = bookingService.expireStaleHolds();

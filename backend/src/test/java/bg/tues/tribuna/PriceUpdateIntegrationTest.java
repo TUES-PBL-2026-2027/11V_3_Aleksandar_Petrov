@@ -10,6 +10,8 @@ import bg.tues.tribuna.match.PriceZoneRepository;
 import bg.tues.tribuna.match.PriceZoneRequest;
 import bg.tues.tribuna.match.SeatStatus;
 import bg.tues.tribuna.match.pricing.PricingConstants;
+import bg.tues.tribuna.stadium.BlockSpec;
+import bg.tues.tribuna.stadium.SeatRun;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -30,7 +32,7 @@ class PriceUpdateIntegrationTest extends IntegrationTestSupport {
 
     @Test
     void priceUpdateKeepsSeatSoldWhileTheUpdateWasAlreadyRunning() {
-        Arena arena = newArena(block("A1", 1, 3), block("VIP1", 1, 1));
+        Arena arena = newArena(block("A1", 1, 3), new BlockSpec("VIP1", null, true, false, List.of(new SeatRun(1, 1, 1))));
         Long matchId = newMatch(arena, MatchStatus.ON_SALE);
         List<MatchSeatResponse> seats = matchService.getMatchSeats(matchId);
         List<Long> regular = seats.stream().filter(s -> s.blockCode().equals("A1")).map(MatchSeatResponse::id).toList();
@@ -103,6 +105,21 @@ class PriceUpdateIntegrationTest extends IntegrationTestSupport {
                 .isEqualByComparingTo(NEW_PRICE);
         assertThat(bookingService.checkout(new CheckoutRequest(matchId, List.of(bought)), fan.getId()).totalAmount())
                 .isEqualByComparingTo(BASE_PRICE);
+    }
+
+    @Test
+    void aZonePriceUpdateMovesBlocksWithTheirOwnPriceAlong() {
+        Arena arena = newArena(
+                new BlockSpec("A1", new BigDecimal("12.50"), false, false, List.of(new SeatRun(1, 1, 1))),
+                new BlockSpec("A2", new BigDecimal("18.00"), true, false, List.of(new SeatRun(1, 1, 1))));
+        Long matchId = newMatch(arena, MatchStatus.ON_SALE);
+        assertThat(matchService.getMatchSeats(matchId)).extracting(MatchSeatResponse::price)
+                .containsExactly(new BigDecimal("12.50"), new BigDecimal("18.00"));
+
+        setPrice(matchId, arena, NEW_PRICE, newAdminActor());
+
+        assertThat(matchService.getMatchSeats(matchId)).extracting(MatchSeatResponse::price)
+                .containsExactly(new BigDecimal("22.50"), new BigDecimal("28.00"));
     }
 
     private void setPrice(Long matchId, Arena arena, BigDecimal price, AuthenticatedUser admin) {

@@ -1,14 +1,22 @@
 package bg.tues.tribuna.stadium;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
+import bg.tues.tribuna.common.Money;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 public record BlockSpec(
         @NotBlank @Size(max = 32) String code,
-        @Min(1) @Max(StadiumLimits.MAX_BLOCK_ROWS) int rows,
-        @Min(1) @Max(StadiumLimits.MAX_SEATS_PER_ROW) int seatsPerRow,
-        boolean standing
+        @DecimalMin("0.00") @DecimalMax(Money.MAX_PRICE) @Digits(integer = 5, fraction = 2) BigDecimal price,
+        boolean vip,
+        boolean standing,
+        @NotNull List<@NotNull @Valid SeatRun> seats
 ) {
 }

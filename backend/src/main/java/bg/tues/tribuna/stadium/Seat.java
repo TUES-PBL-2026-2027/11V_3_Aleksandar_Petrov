@@ -24,11 +24,8 @@ public class Seat {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "sector_id", nullable = false)
-    private Sector sector;
-
-    @Column(name = "block_code", nullable = false, length = 32)
-    private String blockCode;
+    @JoinColumn(name = "block_id", nullable = false)
+    private Block block;
 
     @Column(name = "row_num", nullable = false)
     private int rowNum;
@@ -36,30 +33,21 @@ public class Seat {
     @Column(name = "seat_num", nullable = false)
     private int seatNum;
 
-    @Column(name = "is_standing", nullable = false)
-    private boolean standing;
-
     protected Seat() {
     }
 
-    public Seat(Sector sector, String blockCode, int rowNum, int seatNum, boolean standing) {
-        this.sector = sector;
-        this.blockCode = blockCode;
+    public Seat(Block block, int rowNum, int seatNum) {
+        this.block = block;
         this.rowNum = rowNum;
         this.seatNum = seatNum;
-        this.standing = standing;
     }
 
     public Long getId() {
         return id;
     }
 
-    public Sector getSector() {
-        return sector;
-    }
-
-    public String getBlockCode() {
-        return blockCode;
+    public Block getBlock() {
+        return block;
     }
 
     public int getRowNum() {
@@ -70,7 +58,8 @@ public class Seat {
         return seatNum;
     }
 
-    public boolean isStanding() {
-        return standing;
+    /** The id the site knows the seat by. */
+    public String code() {
+        return block.getCode() + "-R" + rowNum + "-N" + seatNum;
     }
 }

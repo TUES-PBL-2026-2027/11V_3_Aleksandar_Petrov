@@ -4,11 +4,14 @@ import bg.tues.tribuna.auth.AuthenticatedUser;
 import bg.tues.tribuna.auth.ClubAccessGuard;
 import bg.tues.tribuna.club.Club;
 import bg.tues.tribuna.club.ClubRepository;
+import bg.tues.tribuna.common.BookingConstants;
 import bg.tues.tribuna.common.ConflictException;
 import bg.tues.tribuna.common.DomainException;
 import bg.tues.tribuna.common.Money;
 import bg.tues.tribuna.common.ResourceNotFoundException;
 import bg.tues.tribuna.match.pricing.PricingStrategyResolver;
+import bg.tues.tribuna.stadium.Block;
+import bg.tues.tribuna.stadium.BlockRepository;
 import bg.tues.tribuna.stadium.Seat;
 import bg.tues.tribuna.stadium.SeatRepository;
 import bg.tues.tribuna.stadium.Sector;
@@ -16,14 +19,17 @@ import bg.tues.tribuna.stadium.SectorRepository;
 import bg.tues.tribuna.stadium.Stadium;
 import bg.tues.tribuna.stadium.StadiumRepository;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -32,14 +38,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class MatchService {
 
-    // PostgreSQL allows at most 65535 bind parameters per statement
-    private static final int SEAT_UPDATE_CHUNK_SIZE = 10_000;
-
     private final MatchRepository matchRepository;
     private final PriceZoneRepository priceZoneRepository;
     private final MatchSeatRepository matchSeatRepository;
     private final StadiumRepository stadiumRepository;
     private final SectorRepository sectorRepository;
+    private final BlockRepository blockRepository;
     private final SeatRepository seatRepository;
     private final ClubRepository clubRepository;
     private final PricingStrategyResolver pricingStrategyResolver;
@@ -52,6 +56,7 @@ public class MatchService {
             MatchSeatRepository matchSeatRepository,
             StadiumRepository stadiumRepository,
             SectorRepository sectorRepository,
+            BlockRepository blockRepository,
             SeatRepository seatRepository,
             ClubRepository clubRepository,
             PricingStrategyResolver pricingStrategyResolver,
@@ -63,6 +68,7 @@ public class MatchService {
         this.matchSeatRepository = matchSeatRepository;
         this.stadiumRepository = stadiumRepository;
         this.sectorRepository = sectorRepository;
+        this.blockRepository = blockRepository;
         this.seatRepository = seatRepository;
         this.clubRepository = clubRepository;
         this.pricingStrategyResolver = pricingStrategyResolver;
@@ -73,15 +79,24 @@ public class MatchService {
     @Transactional
     public MatchResponse createMatch(CreateMatchRequest request, AuthenticatedUser actor) {
         clubAccessGuard.requireClubAccess(actor, request.homeClubId());
+        // otherwise an organizer could put a match of theirs on another club's stadium page
+        clubAccessGuard.requireClubAccess(actor, findStadium(request.stadiumId()).getClub().getId());
+        return createMatch(request);
+    }
+
+    /** For the backend itself: there is no user whose club access could be checked. */
+    @Transactional
+    public MatchResponse createMatch(CreateMatchRequest request) {
         MatchStatus initialStatus = validateCreateRequest(request);
         Stadium stadium = findStadium(request.stadiumId());
         Club homeClub = findClub(request.homeClubId(), "Home club");
         Club awayClub = findClub(request.awayClubId(), "Away club");
-        List<Sector> sectors = sectorRepository.findByStadiumId(stadium.getId());
-        if (sectors.isEmpty()) {
-            throw new DomainException("Stadium has no sectors configured: " + stadium.getId());
-        }
+        List<Sector> sectors = sectorRepository.findByStadiumIdOrderById(stadium.getId());
         Map<Long, Sector> sectorsById = byId(sectors);
+        List<Sector> openSectors = sectors.stream().filter(sector -> !sector.isClosed()).toList();
+        if (openSectors.isEmpty()) {
+            throw new DomainException("Stadium has no open sectors: " + stadium.getId());
+        }
         Map<Long, BigDecimal> overridePrices =
                 parseAndValidateOverrides(request.priceZones(), sectorsById, stadium.getId());
 
@@ -89,7 +104,7 @@ public class MatchService {
             throw new ConflictException("The stadium already has a match at " + request.kickoffAt());
         }
         Match match = matchRepository.save(new Match(stadium, homeClub, awayClub, request.kickoffAt(), initialStatus));
-        createMatchSeats(match, sectorsById, createPriceZones(match, sectors, overridePrices));
+        createMatchSeats(match, createPriceZones(match, openSectors, overridePrices));
         return MatchResponse.from(match);
     }
 
@@ -107,14 +122,14 @@ public class MatchService {
             throw new ConflictException("Prices cannot change for a " + match.getStatus() + " match");
         }
         Long stadiumId = match.getStadium().getId();
-        Map<Long, Sector> sectorsById = byId(sectorRepository.findByStadiumId(stadiumId));
+        Map<Long, Sector> sectorsById = byId(sectorRepository.findByStadiumIdOrderById(stadiumId));
         Map<Long, BigDecimal> updatedPrices = parseAndValidateOverrides(requests, sectorsById, stadiumId);
 
         // built before the seat updates, which clear the persistence context
         List<PriceZoneResponse> response = upsertPriceZones(match, sectorsById, updatedPrices).stream()
                 .map(PriceZoneResponse::from)
                 .toList();
-        updateUnsoldSeatPrices(matchId, updatedPrices, sectorsById);
+        updateUnsoldSeatPrices(matchId, updatedPrices);
         return response;
     }
 
@@ -140,6 +155,44 @@ public class MatchService {
         Match match = matchRepository.findWithDetailsById(id)
                 .orElseThrow(() -> ResourceNotFoundException.matchNotFound(id));
         return MatchResponse.from(match);
+    }
+
+    /** The next match on sale at the stadium, with what it asks per block and which seats are gone. */
+    @Transactional(readOnly = true)
+    public CurrentMatchResponse getCurrent(String stadiumSlug) {
+        Instant now = clock.instant();
+        Match match = matchRepository
+                .findFirstByStadiumSlugAndStatusAndKickoffAtAfterOrderByKickoffAt(stadiumSlug, MatchStatus.ON_SALE, now)
+                .orElseThrow(() -> new ResourceNotFoundException("No match on sale at stadium: " + stadiumSlug));
+        return new CurrentMatchResponse(
+                new CurrentMatchResponse.Header(
+                        MatchResponse.from(match),
+                        match.getStadium().getSlug(),
+                        match.getHomeClub().getSlug(),
+                        match.getAwayClub().getSlug()),
+                blockPrices(match),
+                SeatRuns.of(matchSeatRepository.findTakenSeats(match.getId(), now)));
+    }
+
+    // the same rule that priced the match's seats; a closed sector has no zone, so its base price stands in
+    private List<CurrentMatchResponse.SectorPrices> blockPrices(Match match) {
+        Map<Long, BigDecimal> zonePrices = priceZoneRepository.findByMatchId(match.getId()).stream()
+                .collect(Collectors.toMap(zone -> zone.getSector().getId(), PriceZone::getPrice));
+        Map<Sector, List<Block>> blocksBySector = blockRepository.findByStadiumId(match.getStadium().getId()).stream()
+                .collect(Collectors.groupingBy(Block::getSector, LinkedHashMap::new, Collectors.toList()));
+        return blocksBySector.entrySet().stream().map(entry -> {
+            Sector sector = entry.getKey();
+            BigDecimal zonePrice = zonePrices.getOrDefault(sector.getId(), sector.getBasePrice());
+            return new CurrentMatchResponse.SectorPrices(
+                    sector.getCode(), sector.getName(), sector.isClosed(), sector.isGuests(),
+                    entry.getValue().stream()
+                            .map(block -> new CurrentMatchResponse.BlockPrice(
+                                    block.getCode(),
+                                    pricingStrategyResolver.resolvePrice(zonePrice, block),
+                                    block.isVip(),
+                                    block.isStanding()))
+                            .toList());
+        }).toList();
     }
 
     @Transactional(readOnly = true)
@@ -208,12 +261,13 @@ public class MatchService {
         return zonePrices;
     }
 
-    private void createMatchSeats(Match match, Map<Long, Sector> sectorsById, Map<Long, BigDecimal> zonePrices) {
-        List<Seat> seats = seatRepository.findBySectorIdIn(sectorsById.keySet());
+    // only sectors with a price zone get seats, so closed ones get none
+    private void createMatchSeats(Match match, Map<Long, BigDecimal> zonePrices) {
+        List<Seat> seats = seatRepository.findBySectorIdIn(zonePrices.keySet());
         List<MatchSeat> matchSeats = new ArrayList<>(seats.size());
         for (Seat seat : seats) {
-            Sector sector = sectorsById.get(seat.getSector().getId());
-            BigDecimal price = pricingStrategyResolver.resolvePrice(zonePrices.get(sector.getId()), seat, sector);
+            Block block = seat.getBlock();
+            BigDecimal price = pricingStrategyResolver.resolvePrice(zonePrices.get(block.getSector().getId()), block);
             matchSeats.add(new MatchSeat(match, seat, price));
         }
         matchSeatRepository.saveAll(matchSeats);
@@ -240,25 +294,23 @@ public class MatchService {
         return zones;
     }
 
-    private void updateUnsoldSeatPrices(
-            Long matchId,
-            Map<Long, BigDecimal> zonePrices,
-            Map<Long, Sector> sectorsById
-    ) {
+    private void updateUnsoldSeatPrices(Long matchId, Map<Long, BigDecimal> zonePrices) {
         Map<BigDecimal, List<Long>> seatIdsByPrice = new HashMap<>();
         for (Seat seat : seatRepository.findBySectorIdIn(zonePrices.keySet())) {
-            Long sectorId = seat.getSector().getId();
-            BigDecimal price = pricingStrategyResolver.resolvePrice(
-                    zonePrices.get(sectorId), seat, sectorsById.get(sectorId));
+            Block block = seat.getBlock();
+            BigDecimal price = pricingStrategyResolver.resolvePrice(zonePrices.get(block.getSector().getId()), block);
             seatIdsByPrice.computeIfAbsent(price, key -> new ArrayList<>()).add(seat.getId());
         }
         seatIdsByPrice.forEach((price, seatIds) -> {
             Collections.sort(seatIds);
-            for (int from = 0; from < seatIds.size(); from += SEAT_UPDATE_CHUNK_SIZE) {
-                int to = Math.min(from + SEAT_UPDATE_CHUNK_SIZE, seatIds.size());
-                matchSeatRepository.updateUnsoldSeatPrices(matchId, seatIds.subList(from, to), price);
-            }
+            forEachChunk(seatIds, chunk -> matchSeatRepository.updateUnsoldSeatPrices(matchId, chunk, price));
         });
+    }
+
+    private static void forEachChunk(List<Long> seatIds, Consumer<List<Long>> update) {
+        for (int from = 0; from < seatIds.size(); from += BookingConstants.QUERY_CHUNK_SIZE) {
+            update.accept(seatIds.subList(from, Math.min(from + BookingConstants.QUERY_CHUNK_SIZE, seatIds.size())));
+        }
     }
 
     private Map<Long, BigDecimal> parseAndValidateOverrides(
@@ -282,6 +334,9 @@ public class MatchService {
                 throw new DomainException(
                         "Sector " + request.sectorId() + " does not belong to stadium " + stadiumId
                 );
+            }
+            if (sectorsById.get(request.sectorId()).isClosed()) {
+                throw new DomainException("Sector " + request.sectorId() + " is closed and has no price zone");
             }
             if (request.price() == null || request.price().compareTo(BigDecimal.ZERO) < 0) {
                 throw new DomainException("Price zone price must be non-negative for sector: " + request.sectorId());

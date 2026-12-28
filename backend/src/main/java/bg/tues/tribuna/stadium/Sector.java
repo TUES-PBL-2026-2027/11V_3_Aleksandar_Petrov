@@ -32,10 +32,18 @@ public class Sector {
     @Column(name = "base_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal basePrice;
 
+    @Column(name = "is_closed", nullable = false)
+    private boolean closed;
+
+    @Column(name = "is_guests", nullable = false)
+    private boolean guests;
+
     protected Sector() {
     }
 
-    public Sector(Stadium stadium, String code, String name, BigDecimal basePrice) {
+    public Sector(Stadium stadium, String code, String name, BigDecimal basePrice, boolean closed, boolean guests) {
+        this.closed = closed;
+        this.guests = guests;
         this.stadium = stadium;
         this.code = code;
         this.name = name;
@@ -56,6 +64,14 @@ public class Sector {
 
     public String getName() {
         return name;
+    }
+
+    public boolean isClosed() {
+        return closed;
+    }
+
+    public boolean isGuests() {
+        return guests;
     }
 
     public BigDecimal getBasePrice() {

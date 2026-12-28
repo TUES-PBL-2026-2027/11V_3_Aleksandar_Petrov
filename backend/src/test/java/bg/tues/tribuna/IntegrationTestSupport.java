@@ -17,6 +17,7 @@ import bg.tues.tribuna.match.MatchSeatResponse;
 import bg.tues.tribuna.match.MatchService;
 import bg.tues.tribuna.match.MatchStatus;
 import bg.tues.tribuna.stadium.BlockSpec;
+import bg.tues.tribuna.stadium.SeatRun;
 import bg.tues.tribuna.stadium.SectorSpec;
 import bg.tues.tribuna.stadium.StadiumService;
 import bg.tues.tribuna.stadium.StadiumUploadRequest;
@@ -41,6 +42,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.IntConsumer;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -84,7 +86,7 @@ public abstract class IntegrationTestSupport {
     }
 
     protected Club newClub() {
-        return clubRepository.save(new Club("Club-" + unique(), "Sofia", null));
+        return clubRepository.save(new Club("club-" + unique(), "Club-" + unique(), "Sofia", 1, null));
     }
 
     protected User newUser(UserRole role, Club club) {
@@ -108,13 +110,22 @@ public abstract class IntegrationTestSupport {
     }
 
     protected static BlockSpec block(String code, int rows, int seatsPerRow) {
-        return new BlockSpec(code, rows, seatsPerRow, false);
+        return new BlockSpec(code, null, false, false,
+                IntStream.rangeClosed(1, rows).mapToObj(row -> new SeatRun(row, 1, seatsPerRow)).toList());
+    }
+
+    protected static SectorSpec sector(String code, boolean closed, BlockSpec... blocks) {
+        return new SectorSpec(code, "Sector " + code, BASE_PRICE, closed, false, Arrays.asList(blocks));
     }
 
     protected Arena newArena(BlockSpec... blocks) {
+        return newArenaOf(sector("A", false, blocks));
+    }
+
+    protected Arena newArenaOf(SectorSpec... sectors) {
         Club club = newClub();
-        Long stadiumId = stadiumService.upload(new StadiumUploadRequest(club.getId(), "Arena-" + unique(), "Sofia",
-                List.of(new SectorSpec("A", "Sector A", BASE_PRICE, Arrays.asList(blocks))))).id();
+        Long stadiumId = stadiumService.upload(new StadiumUploadRequest(club.getId(), "arena-" + unique(),
+                "Arena-" + unique(), "Sofia", Arrays.asList(sectors))).id();
         return new Arena(club, stadiumId, stadiumService.getSectors(stadiumId).get(0).id());
     }
 

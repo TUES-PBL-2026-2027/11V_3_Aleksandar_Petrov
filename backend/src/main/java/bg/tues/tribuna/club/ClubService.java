@@ -3,10 +3,13 @@ package bg.tues.tribuna.club;
 import bg.tues.tribuna.common.ConflictException;
 import bg.tues.tribuna.common.ResourceNotFoundException;
 import java.util.List;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 @Service
+@Validated
 public class ClubService {
 
     private final ClubRepository clubRepository;
@@ -16,15 +19,18 @@ public class ClubService {
     }
 
     @Transactional
-    public ClubResponse create(CreateClubRequest request) {
+    public ClubResponse create(@Valid CreateClubRequest request) {
         String trimmedName = request.name().trim();
         if (clubRepository.existsByNameIgnoreCase(trimmedName)) {
             throw new ConflictException("Club already exists: " + trimmedName);
         }
+        if (clubRepository.existsBySlug(request.slug())) {
+            throw new ConflictException("Club slug already taken: " + request.slug());
+        }
         String logoUrl = request.logoUrl() == null || request.logoUrl().isBlank()
                 ? null
                 : request.logoUrl().trim();
-        Club club = new Club(trimmedName, request.city().trim(), logoUrl);
+        Club club = new Club(request.slug(), trimmedName, request.city().trim(), request.league(), logoUrl);
         return ClubResponse.from(clubRepository.save(club));
     }
 

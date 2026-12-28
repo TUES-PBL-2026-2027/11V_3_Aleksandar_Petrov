@@ -21,6 +21,7 @@ import bg.tues.tribuna.ticket.QrCodeGenerator;
 import bg.tues.tribuna.ticket.Ticket;
 import bg.tues.tribuna.ticket.TicketRepository;
 import bg.tues.tribuna.ticket.TicketResponse;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -84,9 +85,8 @@ public class BookingService {
         }
 
         MatchSeat seat = findSeat(matchId, matchSeatId);
-        Long seatId = seat.getSeat().getId();
-        seatStatusPublisher.publish(new SeatStatusEvent(matchId, matchSeatId, seatId, SeatStatus.HELD, expiresAt));
-        return new HoldSeatResponse(matchSeatId, seatId, SeatStatus.HELD, expiresAt, seat.getHoldPrice());
+        seatStatusPublisher.publish(SeatStatusEvent.of(seat, SeatStatus.HELD, expiresAt));
+        return new HoldSeatResponse(matchSeatId, seat.getSeat().getId(), SeatStatus.HELD, expiresAt, seat.getHoldPrice());
     }
 
     @Transactional
@@ -105,8 +105,7 @@ public class BookingService {
             throw new ConflictException("Seat is not held by current user");
         }
 
-        Long seatId = findSeat(matchId, matchSeatId).getSeat().getId();
-        seatStatusPublisher.publish(new SeatStatusEvent(matchId, matchSeatId, seatId, SeatStatus.FREE, null));
+        seatStatusPublisher.publish(SeatStatusEvent.of(findSeat(matchId, matchSeatId), SeatStatus.FREE, null));
     }
 
     @Transactional
@@ -124,22 +123,26 @@ public class BookingService {
 
         Order order = savePaidOrder(user, match, soldSeats, now);
         List<TicketResponse> tickets = issueTickets(order, soldSeats);
-        publishSold(match.getId(), soldSeats);
+        publishSold(soldSeats);
         return OrderResponse.from(order, tickets);
     }
 
     @Transactional
     public int expireStaleHolds() {
-        List<MatchSeat> expired = matchSeatRepository.lockExpiredHolds(clock.instant());
+        // one batch per run; a backlog drains over the following runs
+        List<MatchSeat> expired = matchSeatRepository.lockExpiredHolds(
+                clock.instant(), Limit.of(BookingConstants.QUERY_CHUNK_SIZE));
         if (expired.isEmpty()) {
             return 0;
         }
 
-        List<SeatStatusEvent> events = expired.stream()
-                .map(ms -> new SeatStatusEvent(ms.getMatch().getId(), ms.getId(), ms.getSeat().getId(), SeatStatus.FREE, null))
+        List<Long> ids = expired.stream().map(MatchSeat::getId).toList();
+        // one query for the seat codes, built before the release clears the persistence context
+        List<SeatStatusEvent> events = matchSeatRepository.findWithSeatByIdIn(ids).stream()
+                .map(seat -> SeatStatusEvent.of(seat, SeatStatus.FREE, null))
                 .toList();
 
-        int released = matchSeatRepository.releaseLockedHolds(expired.stream().map(MatchSeat::getId).toList());
+        int released = matchSeatRepository.releaseLockedHolds(ids);
         events.forEach(seatStatusPublisher::publish);
         return released;
     }
@@ -237,10 +240,9 @@ public class BookingService {
                 .toList();
     }
 
-    private void publishSold(Long matchId, List<MatchSeat> soldSeats) {
+    private void publishSold(List<MatchSeat> soldSeats) {
         for (MatchSeat seat : soldSeats) {
-            seatStatusPublisher.publish(
-                    new SeatStatusEvent(matchId, seat.getId(), seat.getSeat().getId(), SeatStatus.SOLD, null));
+            seatStatusPublisher.publish(SeatStatusEvent.of(seat, SeatStatus.SOLD, null));
         }
     }
 }

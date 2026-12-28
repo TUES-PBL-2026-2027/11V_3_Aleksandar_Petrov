@@ -6,6 +6,7 @@ import jakarta.persistence.QueryHint;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
@@ -18,7 +19,8 @@ public interface MatchSeatRepository extends JpaRepository<MatchSeat, Long> {
     @Query("""
         SELECT ms FROM MatchSeat ms
         JOIN FETCH ms.seat s
-        JOIN FETCH s.sector
+        JOIN FETCH s.block b
+        JOIN FETCH b.sector
         WHERE ms.match.id = :matchId
         ORDER BY ms.id
         """)
@@ -29,11 +31,27 @@ public interface MatchSeatRepository extends JpaRepository<MatchSeat, Long> {
             sector.code, sector.name, ms.status, COUNT(ms), SUM(ms.price))
         FROM MatchSeat ms
         JOIN ms.seat s
-        JOIN s.sector sector
+        JOIN s.block b
+        JOIN b.sector sector
         WHERE ms.match.id = :matchId
         GROUP BY sector.code, sector.name, ms.status
         """)
     List<SectorStatusTotals> sumBySectorAndStatus(@Param("matchId") Long matchId);
+
+    @Query("""
+        SELECT new bg.tues.tribuna.match.TakenSeat(b.code, s.rowNum, s.seatNum)
+        FROM MatchSeat ms
+        JOIN ms.seat s
+        JOIN s.block b
+        WHERE ms.match.id = :matchId
+          AND (ms.status = bg.tues.tribuna.match.SeatStatus.SOLD
+               OR (ms.status = bg.tues.tribuna.match.SeatStatus.HELD AND ms.holdExpiresAt > :now))
+        ORDER BY b.id, s.rowNum, s.seatNum
+        """)
+    List<TakenSeat> findTakenSeats(@Param("matchId") Long matchId, @Param("now") Instant now);
+
+    @Query("SELECT ms FROM MatchSeat ms JOIN FETCH ms.seat s JOIN FETCH s.block WHERE ms.id IN :ids ORDER BY ms.id")
+    List<MatchSeat> findWithSeatByIdIn(@Param("ids") List<Long> ids);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""
@@ -65,7 +83,7 @@ public interface MatchSeatRepository extends JpaRepository<MatchSeat, Long> {
           AND ms.holdExpiresAt <= :now
         ORDER BY ms.id
         """)
-    List<MatchSeat> lockExpiredHolds(@Param("now") Instant now);
+    List<MatchSeat> lockExpiredHolds(@Param("now") Instant now, Limit limit);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("""

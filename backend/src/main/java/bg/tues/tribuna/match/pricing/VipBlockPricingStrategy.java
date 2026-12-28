@@ -1,32 +1,23 @@
 package bg.tues.tribuna.match.pricing;
 
 import bg.tues.tribuna.common.Money;
-import bg.tues.tribuna.stadium.Seat;
-import bg.tues.tribuna.stadium.Sector;
+import bg.tues.tribuna.stadium.Block;
 import org.springframework.core.annotation.Order;
-import java.math.BigDecimal;
-import java.util.Locale;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
+
 @Component
-@Order(1)
+@Order(2)
 public class VipBlockPricingStrategy implements PricingStrategy {
 
-    private static final String VIP_TOKEN = "VIP";
-
     @Override
-    public boolean supports(Seat seat, Sector sector) {
-        boolean vipBlock = seat != null
-                && seat.getBlockCode() != null
-                && seat.getBlockCode().toUpperCase(Locale.ROOT).contains(VIP_TOKEN);
-        boolean vipSector = sector != null
-                && sector.getCode() != null
-                && sector.getCode().equalsIgnoreCase(VIP_TOKEN);
-        return vipBlock || vipSector;
+    public boolean supports(Block block) {
+        return block.isVip();
     }
 
     @Override
-    public BigDecimal calculatePrice(BigDecimal zonePrice, Seat seat, Sector sector) {
+    public BigDecimal calculatePrice(BigDecimal zonePrice, Block block) {
         return Money.round(zonePrice.multiply(PricingConstants.VIP_PRICE_MULTIPLIER));
     }
 }

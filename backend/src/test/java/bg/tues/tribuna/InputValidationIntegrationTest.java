@@ -5,6 +5,11 @@ import bg.tues.tribuna.match.MatchStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.util.List;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
@@ -13,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class InputValidationIntegrationTest extends ApiTestSupport {
 
-    private static final String BLOCK = "{\"code\":\"A1\",\"rows\":1,\"seatsPerRow\":1}";
+    private static final String BLOCK = "{\"code\":\"A1\",\"seats\":[[1,1,1]]}";
 
     @Test
     void badNumbersAndNullsAreBadRequests() throws Exception {
@@ -45,11 +50,63 @@ class InputValidationIntegrationTest extends ApiTestSupport {
                 sector(code, "Sector A", "10", BLOCK),
                 sector("A", "Sector A", "10", BLOCK.replace("A1", "x".repeat(33))),
                 sector("A", "Sector A", "10000.01", BLOCK),
-                sector("A", "Sector A", "10", "{\"code\":\"A1\",\"rows\":1000,\"seatsPerRow\":101}"),
-                sector("A", "Sector A", "10", "{\"code\":\"A1\",\"rows\":1000000,\"seatsPerRow\":1000000}")}) {
+                sector("A", "Sector A", "10", BLOCK.replace("[1,1,1]", "[1,1,1001]")),
+                sector("A", "Sector A", "10", BLOCK.replace("[1,1,1]", "[1,2,1]")),
+                sector("A", "Sector A", "10", BLOCK.replace("[1,1,1]", "[1,1,5],[1,5,6]")),
+                sector("A", "Sector A", "10", BLOCK.replace("[1,1,1]", "[1,1]")),
+                sector("A", "Sector A", "10", BLOCK.replace("[1,1,1]", "[1,1,1,4]")),
+                sector("A", "Sector A", "10", BLOCK.replace("[1,1,1]", "")),
+                sector("A", "Sector A", "10", BLOCK.replace("[1,1,1]", "[1001,1,2000000000]"))}) {
             assertBadRequest(upload(clubId, "Arena", sectors), admin);
         }
         assertBadRequest(upload(clubId, "x".repeat(161), sector("A", "Sector A", "10", BLOCK)), admin);
+    }
+
+    @Test
+    void slugsAndLeaguesAreChecked() throws Exception {
+        String admin = bearer(newUser(UserRole.ADMIN, null));
+        String slug = "ok-" + unique();
+
+        for (String bad : new String[]{"\"slug\":\"a b\",\"league\":1", "\"league\":1",
+                "\"slug\":\"%s\"".formatted(slug), "\"slug\":\"%s\",\"league\":3".formatted(slug)}) {
+            assertBadRequest(club(bad), admin);
+        }
+        send(club("\"slug\":\"%s\",\"league\":2".formatted(slug)), admin).andExpect(status().isCreated());
+        send(club("\"slug\":\"%s\",\"league\":1".formatted(slug)), admin).andExpect(status().isConflict());
+        // slugs are exact, like the database constraint and the lookup by slug
+        send(club("\"slug\":\"%s\",\"league\":1".formatted(slug.toUpperCase())), admin).andExpect(status().isCreated());
+
+        Long clubId = newClub().getId();
+        String stadium = "{\"clubId\":%d,\"slug\":\"%s\",\"name\":\"Arena\",\"city\":\"Sofia\",\"sectors\":[%s]}"
+                .formatted(clubId, slug, sector("A", "Sector A", "10", BLOCK));
+        send(json(post("/api/stadiums"), stadium), admin).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.slug").value(slug))
+                .andExpect(jsonPath("$.clubSlug").isString());
+        send(json(post("/api/stadiums"), stadium), admin).andExpect(status().isConflict());
+        send(json(post("/api/stadiums"), stadium.replace(slug, slug.toUpperCase())), admin)
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void parallelCreationsOfOneSlugGiveOneConflict() throws Exception {
+        String admin = bearer(newUser(UserRole.ADMIN, null));
+        String slug = "race-" + unique();
+        Queue<Integer> statuses = new ConcurrentLinkedQueue<>();
+
+        List<Throwable> failures = race(2, thread -> {
+            try {
+                statuses.add(statusOf(club("\"slug\":\"%s\",\"league\":1".formatted(slug)), admin));
+            } catch (Exception ex) {
+                throw new IllegalStateException(ex);
+            }
+        });
+
+        assertThat(failures).containsOnlyNulls();
+        assertThat(statuses).containsExactlyInAnyOrder(201, 409);
+    }
+
+    private MockHttpServletRequestBuilder club(String slugAndLeague) {
+        return json(post("/api/clubs"), "{\"name\":\"C-%s\",\"city\":\"Sofia\",%s}".formatted(unique(), slugAndLeague));
     }
 
     @Test
@@ -77,7 +134,8 @@ class InputValidationIntegrationTest extends ApiTestSupport {
 
     private MockHttpServletRequestBuilder upload(Long clubId, String name, String sector) {
         return json(post("/api/stadiums"),
-                "{\"clubId\":%d,\"name\":\"%s\",\"city\":\"Sofia\",\"sectors\":[%s]}".formatted(clubId, name, sector));
+                "{\"clubId\":%d,\"slug\":\"s-%s\",\"name\":\"%s\",\"city\":\"Sofia\",\"sectors\":[%s]}"
+                        .formatted(clubId, unique(), name, sector));
     }
 
     private void assertBadRequest(MockHttpServletRequestBuilder request, String token) throws Exception {

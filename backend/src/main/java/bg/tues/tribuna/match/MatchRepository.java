@@ -23,6 +23,10 @@ public interface MatchRepository extends JpaRepository<Match, Long> {
     @Query("SELECT m FROM Match m WHERE m.id = :id")
     Optional<Match> findByIdForShare(@Param("id") Long id);
 
+    @EntityGraph(attributePaths = {"stadium", "homeClub", "awayClub"})
+    Optional<Match> findFirstByStadiumSlugAndStatusAndKickoffAtAfterOrderByKickoffAt(
+            String slug, MatchStatus status, Instant now);
+
     boolean existsByStadiumIdAndSlotKickoffAt(Long stadiumId, Instant slotKickoffAt);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

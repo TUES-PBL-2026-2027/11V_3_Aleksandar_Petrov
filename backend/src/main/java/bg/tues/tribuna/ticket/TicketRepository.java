@@ -20,7 +20,8 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
             JOIN FETCH t.matchSeat ms
             JOIN FETCH ms.match
             JOIN FETCH ms.seat s
-            JOIN FETCH s.sector
+            JOIN FETCH s.block b
+            JOIN FETCH b.sector
             """;
 
     @Query(SELECT_WITH_DETAILS + "WHERE t.qrCode = :qrCode")

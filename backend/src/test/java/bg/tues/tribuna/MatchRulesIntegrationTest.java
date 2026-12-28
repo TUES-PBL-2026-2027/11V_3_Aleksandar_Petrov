@@ -71,6 +71,13 @@ class MatchRulesIntegrationTest extends ApiTestSupport {
     }
 
     @Test
+    void aStadiumWithOnlyClosedSectorsGetsNoMatch() throws Exception {
+        Arena arena = newArenaOf(sector("A", true, block("A1", 1, 1)));
+
+        assertThat(createMatch(arena, tomorrow(), MatchStatus.ON_SALE)).isEqualTo(400);
+    }
+
+    @Test
     void newMatchCannotBeFinishedOrInThePast() throws Exception {
         Arena arena = newArena(block("A1", 1, 1));
 

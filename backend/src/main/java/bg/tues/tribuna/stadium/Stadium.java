@@ -1,6 +1,7 @@
 package bg.tues.tribuna.stadium;
 
 import bg.tues.tribuna.club.Club;
+import bg.tues.tribuna.common.Slug;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -24,6 +25,9 @@ public class Stadium {
     @JoinColumn(name = "club_id", nullable = false)
     private Club club;
 
+    @Column(nullable = false, unique = true, length = Slug.MAX_LENGTH)
+    private String slug;
+
     @Column(nullable = false, length = 160)
     private String name;
 
@@ -42,7 +46,8 @@ public class Stadium {
     protected Stadium() {
     }
 
-    public Stadium(Club club, String name, String city, int capacity, String layoutJson) {
+    public Stadium(Club club, String slug, String name, String city, int capacity, String layoutJson) {
+        this.slug = slug;
         this.club = club;
         this.name = name;
         this.city = city;
@@ -57,6 +62,10 @@ public class Stadium {
 
     public Club getClub() {
         return club;
+    }
+
+    public String getSlug() {
+        return slug;
     }
 
     public String getName() {

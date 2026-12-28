@@ -72,8 +72,8 @@ class ApiEndToEndIntegrationTest {
                         .header("Authorization", "Bearer " + fanToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name":"Blocked-%s","city":"Sofia"}
-                                """.formatted(suffix)))
+                                {"slug":"blocked-%s","name":"Blocked-%s","city":"Sofia","league":1}
+                                """.formatted(suffix, suffix)))
                 .andExpect(status().isForbidden());
 
         // 3. Admin creates home & away clubs
@@ -81,8 +81,8 @@ class ApiEndToEndIntegrationTest {
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name":"CSKA-%s","city":"Sofia"}
-                                """.formatted(suffix)))
+                                {"slug":"cska-%s","name":"CSKA-%s","city":"Sofia","league":1}
+                                """.formatted(suffix, suffix)))
                 .andExpect(status().isCreated())
                 .andReturn()).get("id").asLong();
 
@@ -90,8 +90,8 @@ class ApiEndToEndIntegrationTest {
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name":"Levski-%s","city":"Sofia"}
-                                """.formatted(suffix)))
+                                {"slug":"levski-%s","name":"Levski-%s","city":"Sofia","league":2}
+                                """.formatted(suffix, suffix)))
                 .andExpect(status().isCreated())
                 .andReturn()).get("id").asLong();
 
@@ -102,6 +102,7 @@ class ApiEndToEndIntegrationTest {
                         .content("""
                                 {
                                   "clubId": %d,
+                                  "slug": "armia-%s",
                                   "name": "Balgarska Armia %s",
                                   "city": "Sofia",
                                   "sectors": [
@@ -110,13 +111,13 @@ class ApiEndToEndIntegrationTest {
                                       "name": "Sector A",
                                       "basePrice": 20.00,
                                       "blocks": [
-                                        {"code": "A1", "rows": 1, "seatsPerRow": 1, "standing": false},
-                                        {"code": "VIP1", "rows": 1, "seatsPerRow": 1, "standing": false}
+                                        {"code": "A1", "seats": [[1, 1, 1]]},
+                                        {"code": "VIP1", "vip": true, "seats": [[1, 1, 1]]}
                                       ]
                                     }
                                   ]
                                 }
-                                """.formatted(homeClubId, suffix)))
+                                """.formatted(homeClubId, suffix, suffix)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.capacity").value(2))
                 .andReturn()).get("id").asLong();

@@ -1,5 +1,6 @@
 package bg.tues.tribuna.club;
 
+import bg.tues.tribuna.common.Slug;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -16,11 +17,17 @@ public class Club {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, unique = true, length = Slug.MAX_LENGTH)
+    private String slug;
+
     @Column(nullable = false, unique = true, length = 120)
     private String name;
 
     @Column(nullable = false, length = 80)
     private String city;
+
+    @Column(nullable = false)
+    private int league;
 
     @Column(name = "logo_url", length = 500)
     private String logoUrl;
@@ -31,7 +38,9 @@ public class Club {
     protected Club() {
     }
 
-    public Club(String name, String city, String logoUrl) {
+    public Club(String slug, String name, String city, int league, String logoUrl) {
+        this.slug = slug;
+        this.league = league;
         this.name = name;
         this.city = city;
         this.logoUrl = logoUrl;
@@ -40,6 +49,14 @@ public class Club {
 
     public Long getId() {
         return id;
+    }
+
+    public String getSlug() {
+        return slug;
+    }
+
+    public int getLeague() {
+        return league;
     }
 
     public String getName() {

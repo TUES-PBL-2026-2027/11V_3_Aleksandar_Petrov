@@ -1,14 +1,12 @@
 package bg.tues.tribuna.match;
 
-import bg.tues.tribuna.club.Club;
 import bg.tues.tribuna.common.DomainException;
 import bg.tues.tribuna.match.pricing.PricingStrategy;
 import bg.tues.tribuna.match.pricing.PricingStrategyResolver;
 import bg.tues.tribuna.match.pricing.StandardPricingStrategy;
+import bg.tues.tribuna.match.pricing.SurchargePricingStrategy;
 import bg.tues.tribuna.match.pricing.VipBlockPricingStrategy;
-import bg.tues.tribuna.stadium.Seat;
-import bg.tues.tribuna.stadium.Sector;
-import bg.tues.tribuna.stadium.Stadium;
+import bg.tues.tribuna.stadium.Block;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.annotation.AnnotationAwareOrderComparator;
@@ -22,62 +20,43 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class PricingStrategyTest {
 
-    private StandardPricingStrategy standardStrategy;
-    private VipBlockPricingStrategy vipStrategy;
+    private static final BigDecimal ZONE = new BigDecimal("20");
+
     private PricingStrategyResolver resolver;
-    private Sector regularSector;
-    private Sector vipSector;
-    private Seat regularSeat;
-    private Seat vipBlockSeat;
-    private Seat vipSectorSeat;
 
     @BeforeEach
     void setUp() {
-        standardStrategy = new StandardPricingStrategy();
-        vipStrategy = new VipBlockPricingStrategy();
-        List<PricingStrategy> strategies = new ArrayList<>(List.of(standardStrategy, vipStrategy));
+        List<PricingStrategy> strategies = new ArrayList<>(List.of(
+                new StandardPricingStrategy(), new VipBlockPricingStrategy(), new SurchargePricingStrategy()));
         AnnotationAwareOrderComparator.sort(strategies);
         resolver = new PricingStrategyResolver(strategies);
-
-        Club club = new Club("CSKA Sofia", "Sofia", null);
-        Stadium stadium = new Stadium(club, "Balgarska Armia", "Sofia", 100, "{}");
-        regularSector = new Sector(stadium, "A", "Sector A", new BigDecimal("20.00"));
-        vipSector = new Sector(stadium, "VIP", "VIP Lounge", new BigDecimal("50.00"));
-        regularSeat = new Seat(regularSector, "A1", 1, 1, false);
-        vipBlockSeat = new Seat(regularSector, "VIP2", 1, 1, false);
-        vipSectorSeat = new Seat(vipSector, "L1", 1, 1, false);
     }
 
     @Test
-    void standardStrategyReturnsScaledPrice() {
-        BigDecimal price = standardStrategy.calculatePrice(new BigDecimal("20"), regularSeat, regularSector);
-        assertThat(price).isEqualByComparingTo("20.00");
+    void anOwnPriceKeepsItsSurchargeEvenForAVipBlock() {
+        assertThat(resolver.resolvePrice(ZONE, block("7.50", true))).isEqualByComparingTo("27.50");
+        assertThat(resolver.resolvePrice(ZONE, block("0.00", true))).isEqualByComparingTo("20.00");
     }
 
     @Test
-    void vipStrategyAppliesOnePointFiveMultiplier() {
-        assertThat(vipStrategy.supports(vipBlockSeat, regularSector)).isTrue();
-        assertThat(vipStrategy.supports(vipSectorSeat, vipSector)).isTrue();
-        assertThat(vipStrategy.supports(regularSeat, regularSector)).isFalse();
-
-        BigDecimal vipPrice = vipStrategy.calculatePrice(new BigDecimal("20.00"), vipBlockSeat, regularSector);
-        assertThat(vipPrice).isEqualByComparingTo("30.00");
+    void aVipBlockWithoutAPriceCostsOnePointFiveTimesTheZone() {
+        assertThat(resolver.resolvePrice(ZONE, block(null, true))).isEqualByComparingTo("30.00");
     }
 
     @Test
-    void resolverSelectsVipOrStandardStrategy() {
-        BigDecimal standardPrice = resolver.resolvePrice(new BigDecimal("20.00"), regularSeat, regularSector);
-        BigDecimal vipPrice = resolver.resolvePrice(new BigDecimal("20.00"), vipBlockSeat, regularSector);
-
-        assertThat(standardPrice).isEqualByComparingTo("20.00");
-        assertThat(vipPrice).isEqualByComparingTo("30.00");
+    void everyOtherBlockCostsTheZonePrice() {
+        assertThat(resolver.resolvePrice(ZONE, block(null, false))).isEqualByComparingTo("20.00");
     }
 
     @Test
     void negativeOrMissingPriceIsRejectedFailFast() {
-        assertThatThrownBy(() -> resolver.resolvePrice(new BigDecimal("-0.01"), regularSeat, regularSector))
+        assertThatThrownBy(() -> resolver.resolvePrice(new BigDecimal("-0.01"), block(null, false)))
                 .isInstanceOf(DomainException.class);
-        assertThatThrownBy(() -> resolver.resolvePrice(null, vipBlockSeat, regularSector))
+        assertThatThrownBy(() -> resolver.resolvePrice(null, block(null, true)))
                 .isInstanceOf(DomainException.class);
+    }
+
+    private static Block block(String surcharge, boolean vip) {
+        return new Block(null, "A1", surcharge == null ? null : new BigDecimal(surcharge), vip, false);
     }
 }

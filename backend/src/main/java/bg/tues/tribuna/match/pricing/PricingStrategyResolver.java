@@ -1,8 +1,7 @@
 package bg.tues.tribuna.match.pricing;
 
 import bg.tues.tribuna.common.DomainException;
-import bg.tues.tribuna.stadium.Seat;
-import bg.tues.tribuna.stadium.Sector;
+import bg.tues.tribuna.stadium.Block;
 import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.stereotype.Component;
@@ -17,14 +16,14 @@ public class PricingStrategyResolver {
         this.strategies = strategies;
     }
 
-    public BigDecimal resolvePrice(BigDecimal zonePrice, Seat seat, Sector sector) {
+    public BigDecimal resolvePrice(BigDecimal zonePrice, Block block) {
         if (zonePrice == null || zonePrice.compareTo(BigDecimal.ZERO) < 0) {
             throw new DomainException("Zone price must be non-negative");
         }
         PricingStrategy selected = strategies.stream()
-                .filter(strategy -> strategy.supports(seat, sector))
+                .filter(strategy -> strategy.supports(block))
                 .findFirst()
                 .orElseThrow();
-        return selected.calculatePrice(zonePrice, seat, sector);
+        return selected.calculatePrice(zonePrice, block);
     }
 }

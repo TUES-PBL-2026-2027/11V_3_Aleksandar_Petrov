@@ -1,5 +1,6 @@
 package bg.tues.tribuna;
 
+import bg.tues.tribuna.club.Club;
 import bg.tues.tribuna.auth.User;
 import bg.tues.tribuna.auth.UserRole;
 import bg.tues.tribuna.booking.CheckoutRequest;
@@ -45,6 +46,16 @@ class ClubAccessIntegrationTest extends ApiTestSupport {
         updateStatus(outsider, matchId, MatchStatus.CANCELLED).andExpect(status().isForbidden());
         stats(outsider, matchId).andExpect(status().isForbidden());
         checkIn(outsider, qrCode).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void onlyAnAdminArrangesAMatchInAnotherClubsStadium() throws Exception {
+        Arena arena = newArena(block("A1", 1, 1));
+        Club visitor = newClub();
+        Arena foreign = new Arena(visitor, arena.stadiumId(), arena.sectorId());
+
+        createMatch(bearer(newUser(UserRole.ORGANIZER, visitor)), foreign).andExpect(status().isForbidden());
+        createMatch(bearer(newUser(UserRole.ADMIN, null)), foreign).andExpect(status().isCreated());
     }
 
     @Test

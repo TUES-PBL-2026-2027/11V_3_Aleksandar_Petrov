@@ -19,6 +19,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 class SeatEventIntegrationTest extends IntegrationTestSupport {
 
@@ -63,7 +64,8 @@ class SeatEventIntegrationTest extends IntegrationTestSupport {
             assertThat(eventsForThisMatch()).isEmpty();
         });
 
-        assertThat(eventsForThisMatch()).extracting(SeatStatusEvent::status).containsExactly(SeatStatus.HELD);
+        assertThat(eventsForThisMatch()).extracting(SeatStatusEvent::status, SeatStatusEvent::seatCode)
+                .containsExactly(tuple(SeatStatus.HELD, "A1-R1-N1"));
     }
 
     @Test

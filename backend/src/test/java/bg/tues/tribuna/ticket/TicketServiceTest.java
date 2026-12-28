@@ -14,6 +14,7 @@ import bg.tues.tribuna.match.MatchSeat;
 import bg.tues.tribuna.match.MatchStatus;
 import bg.tues.tribuna.order.Order;
 import bg.tues.tribuna.order.OrderStatus;
+import bg.tues.tribuna.stadium.Block;
 import bg.tues.tribuna.stadium.Seat;
 import bg.tues.tribuna.stadium.Sector;
 import bg.tues.tribuna.stadium.Stadium;
@@ -142,12 +143,12 @@ class TicketServiceTest {
     }
 
     private Ticket createTicket(String qrCode) {
-        Club home = new Club("CSKA Sofia", "Sofia", null);
+        Club home = new Club("cska", "CSKA Sofia", "Sofia", 1, null);
         ReflectionTestUtils.setField(home, "id", 5L);
-        Club away = new Club("Levski Sofia", "Sofia", null);
-        Stadium stadium = new Stadium(home, "Balgarska Armia", "Sofia", 100, "{}");
-        Sector sector = new Sector(stadium, "A", "Sector A", new BigDecimal("25.00"));
-        Seat seat = new Seat(sector, "A1", 1, 1, false);
+        Club away = new Club("levski", "Levski Sofia", "Sofia", 1, null);
+        Stadium stadium = new Stadium(home, "armia", "Balgarska Armia", "Sofia", 100, "{}");
+        Sector sector = new Sector(stadium, "A", "Sector A", new BigDecimal("25.00"), false, false);
+        Seat seat = new Seat(new Block(sector, "A1", null, false, false), 1, 1);
         Match match = new Match(stadium, home, away, FIXED_NOW.plusSeconds(7200), MatchStatus.ON_SALE);
         ReflectionTestUtils.setField(match, "id", 10L);
         MatchSeat matchSeat = new MatchSeat(match, seat, new BigDecimal("25.00"));

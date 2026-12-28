@@ -16,6 +16,8 @@ public record SectorSpec(
         @NotBlank @Size(max = 16) String code,
         @NotBlank @Size(max = 100) String name,
         @NotNull @DecimalMin("0.00") @DecimalMax(Money.MAX_PRICE) @Digits(integer = 5, fraction = 2) BigDecimal basePrice,
+        boolean closed,
+        boolean guests,
         @NotEmpty List<@NotNull @Valid BlockSpec> blocks
 ) {
 }
