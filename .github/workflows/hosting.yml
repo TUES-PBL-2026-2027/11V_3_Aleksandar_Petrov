@@ -1,4 +1,5 @@
-name: tribuna
+name: build and deploy
+run-name: ${{ github.event_name == 'push' && 'build and deploy' || 'check pull request' }}
 
 on:
   pull_request:
