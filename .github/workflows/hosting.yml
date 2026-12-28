@@ -1,0 +1,154 @@
+name: tribuna
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tribuna-${{ github.ref }}
+  # a push must not cancel a deploy halfway
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  verify-backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - run: chmod +x mvnw && ./mvnw test
+
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [verify, verify-backend]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      frontend_image: ${{ steps.tag.outputs.frontend_image }}
+      backend_image: ${{ steps.tag.outputs.backend_image }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - id: tag
+        run: |
+          echo "frontend_image=ghcr.io/${GITHUB_REPOSITORY,,}/frontend" >> "$GITHUB_OUTPUT"
+          echo "backend_image=ghcr.io/${GITHUB_REPOSITORY,,}/backend" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: frontend
+          push: true
+          tags: ${{ steps.tag.outputs.frontend_image }}:${{ github.sha }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: backend
+          push: true
+          tags: ${{ steps.tag.outputs.backend_image }}:${{ github.sha }}
+
+  deploy:
+    needs: publish
+    runs-on: [self-hosted, windows, tribuna]
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: k8s
+      - name: load the published images into kind
+        shell: powershell
+        env:
+          FRONTEND_IMAGE: ${{ needs.publish.outputs.frontend_image }}:${{ github.sha }}
+          BACKEND_IMAGE: ${{ needs.publish.outputs.backend_image }}:${{ github.sha }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $config = Join-Path $env:RUNNER_TEMP (New-Guid).ToString()
+          New-Item -ItemType Directory -Path $config | Out-Null
+          try {
+            $env:GHCR_TOKEN | docker --config $config login ghcr.io --username $env:GITHUB_ACTOR --password-stdin
+            if ($LASTEXITCODE) { throw 'registry login failed' }
+            foreach ($img in $env:FRONTEND_IMAGE, $env:BACKEND_IMAGE) {
+              docker --config $config pull $img
+              if ($LASTEXITCODE) { throw "image pull failed for $img" }
+            }
+          } finally {
+            $credentials = Join-Path $config 'config.json'
+            if (Test-Path -LiteralPath $credentials) { Remove-Item -LiteralPath $credentials -Force }
+            Remove-Item -LiteralPath $config
+          }
+          $kind = if ($env:KIND_EXE) { $env:KIND_EXE } else { 'kind' }
+          foreach ($img in $env:FRONTEND_IMAGE, $env:BACKEND_IMAGE) {
+            & $kind load docker-image $img --name tribuna
+            if ($LASTEXITCODE) { throw "kind import failed for $img" }
+          }
+      - name: roll out the tested revision
+        shell: powershell
+        env:
+          FRONTEND_IMAGE: ${{ needs.publish.outputs.frontend_image }}
+          BACKEND_IMAGE: ${{ needs.publish.outputs.backend_image }}
+        run: |
+          Add-Content -Path k8s/kustomization.yaml -Encoding UTF8 -Value @"
+
+          images:
+            - name: tribuna-frontend
+              newName: $env:FRONTEND_IMAGE
+              newTag: "$env:GITHUB_SHA"
+            - name: tribuna-backend
+              newName: $env:BACKEND_IMAGE
+              newTag: "$env:GITHUB_SHA"
+          "@
+          kubectl --context kind-tribuna apply -k k8s
+          if ($LASTEXITCODE) { throw 'manifest apply failed' }
+          foreach ($workload in 'statefulset/postgres', 'deployment/backend', 'deployment/frontend') {
+            kubectl --context kind-tribuna -n tribuna rollout status $workload --timeout=180s
+            if ($LASTEXITCODE) {
+              if ($workload -like 'deployment/*') {
+                kubectl --context kind-tribuna -n tribuna rollout undo $workload
+                if ($LASTEXITCODE) { Write-Warning "no earlier revision of $workload to return to" }
+                else { kubectl --context kind-tribuna -n tribuna rollout status $workload --timeout=180s }
+              }
+              throw "rollout failed for $workload"
+            }
+          }

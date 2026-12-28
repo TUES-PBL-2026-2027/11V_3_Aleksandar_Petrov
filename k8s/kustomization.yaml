@@ -1,0 +1,17 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: tribuna
+resources:
+  - frontend.yaml
+  - backend.yaml
+  - postgres.yaml
+configMapGenerator:
+  - name: postgres-config
+    literals:
+      - POSTGRES_USER=tribuna
+      - POSTGRES_DB=tribuna
+      - PGDATA=/var/lib/postgresql/data/pgdata
+  - name: backend-config
+    literals:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/tribuna
+      - SPRING_DATASOURCE_USERNAME=tribuna
