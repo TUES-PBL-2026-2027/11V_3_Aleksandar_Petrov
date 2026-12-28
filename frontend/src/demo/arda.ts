@@ -1,7 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // one ring of terraces round a black track, drawn after the club's own seat chart and the satellite, see memory/arda.md
 const RING = 55.6
@@ -93,36 +92,23 @@ const START: Partial<Record<SlotId, number>> = { SE: 0, SW: 90, NW: 180, NE: 270
 const turn = (slot: SlotId, edges: readonly number[], blocks: [stand: string, label: number][], rest: Partial<Deck> = {}): Deck => {
   const s = (deg: number) => (deg - START[slot]!) / 90
   return {
-    tier: 0, start: s(edges[0]), end: s(edges[edges.length - 1]), priceFactor: 1, vomitories: false,
+    tier: 0, start: s(edges[0]), end: s(edges[edges.length - 1]), vomitories: false,
     cuts: blocks.map(([stand, label], i): Cut => [stand, label, edges[i + 1] - edges[i]]), ...rest,
   }
 }
 const straight = (start: number, end: number, cuts: Cut[], rest: Partial<Deck> = {}): Deck =>
-  ({ tier: 0, start, end, cuts, priceFactor: 1, vomitories: false, ...rest })
+  ({ tier: 0, start, end, cuts, vomitories: false, ...rest })
 const onMain = (from: number, to: number, cuts: Cut[], rest: Partial<Deck>) => straight(north(from), north(to), cuts, { ends: [0, 0], ...rest })
 const { stairs, tunnel } = MAIN
 
 export const arda: StadiumSpec = {
   id: 'arda',
-  name: '„Арена Арда“',
-  city: 'Кърджали',
-  club: clubs.arda,
   seed: 1924,
   shape,
   roof: { inner: 4.8, outer: 21.6, hInner: ROOF.under[0], hOuter: ROOF.under[1] },
   tiers: [ring, east, main, box, lodge, benches],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 8 },
-    { id: 'L', within: 'A', price: 12 },
-    { id: 'VIP', within: 'A', price: 30 },
-    { id: 'B', name: 'Сектор Б', price: 5 },
-    { id: 'V', name: 'Сектор В', price: 5 },
-    { id: 'G', name: 'Сектор Г', price: 5 },
-    { id: 'GUESTS', within: 'G', price: 10, guests: ['G-1', 'G-2'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     N: [
       straight(north(-39.1), north(SIDE_STAIRS.south[0]), [['A', 8, 1]], { ends: [undefined, 0] }),
@@ -159,7 +145,6 @@ export const arda: StadiumSpec = {
       seats: { pad: '#e9edf0', back: '#cfd5da' }, shelter: { color: '#e8edf0', opacity: 0.6 },
     },
   },
-  soldOut: ['B-13', 'A-2'],
   omitSeat: ({ stand, blockId, row, along }) => {
     // the boxes take the upper corners beside the tunnel
     if (blockId === 'L-6') return row > 9 && along > BOXES[0][0] - 0.3

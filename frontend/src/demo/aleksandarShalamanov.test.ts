@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { pathPoint, slotLength, SLOTS } from '../stadium/geometry'
 import { aleksandarShalamanov, SLAVIA_MAIN } from './aleksandarShalamanov'
 
-const stadium = buildStadium(aleksandarShalamanov)
+const stadium = shopStadium(aleksandarShalamanov)
 const places = stadium.blocks.flatMap((block) => block.seats)
 const publishedCapacity = 15992
 
@@ -12,7 +12,7 @@ describe('„Александър Шаламанов“', () => {
     expect(stadium.stands.map((stand) => stand.name)).toEqual(['Сектор А', 'Сектор В', 'Сектор Б'])
     expect(stadium.stands.find((stand) => stand.guests)?.name).toBe('Сектор Б')
     expect(new Set(places.map((seat) => seat.id)).size).toBe(places.length)
-    expect(buildStadium(aleksandarShalamanov).blocks.flatMap((block) => block.seats.map((seat) => seat.id))).toEqual(places.map((seat) => seat.id))
+    expect(shopStadium(aleksandarShalamanov).blocks.flatMap((block) => block.seats.map((seat) => seat.id))).toEqual(places.map((seat) => seat.id))
     expect(stadium.blocks.every((block) => block.seats.length > 0)).toBe(true)
     expect(Math.abs(places.length - publishedCapacity) / publishedCapacity, `built ${places.length} places`).toBeLessThan(0.05)
   })

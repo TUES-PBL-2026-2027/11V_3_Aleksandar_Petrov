@@ -1,7 +1,6 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // one long stand of two tiers on the hillside, running out round both bends of a red track, after the satellite and photos up to 2026, see memory/yantra.md
 /** the first row on the straight stands at z = -RING; each bend turns round (x, r0 - RING) */
@@ -64,7 +63,7 @@ const TOP_ROW = 12
 const START: Partial<Record<SlotId, number>> = { NE: -90, NW: 180 }
 type Ends = [number | undefined, number | undefined]
 const deck = (tier: number, start: number, end: number, stand: string, label: number, ends?: Ends, rest: Partial<Deck> = {}): Deck =>
-  ({ tier, start, end, cuts: [[stand, label, 1]], ends, priceFactor: 1, vomitories: false, ...rest })
+  ({ tier, start, end, cuts: [[stand, label, 1]], ends, vomitories: false, ...rest })
 /** one block between two angles; it may run on over the end of its slot */
 const turn = (slot: 'NW' | 'NE', tier: number, from: number, to: number, stand: string, label: number, ends: Ends, rest: Partial<Deck> = {}) =>
   deck(tier, (from - START[slot]!) / 90, (to - START[slot]!) / 90, stand, label, ends, rest)
@@ -75,9 +74,6 @@ const { NW, NE } = CURVES
 
 export const yantra: StadiumSpec = {
   id: 'yantra',
-  name: '„Христо Ботев“',
-  city: 'Габрово',
-  club: clubs.yantra,
   seed: 1919,
   shape,
   // there is no roof: only the cameras read this one
@@ -85,15 +81,6 @@ export const yantra: StadiumSpec = {
   tiers: [low, high, middle, lowTen, lowSix, highBare],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 10 },
-    { id: 'B', name: 'Сектор Б', price: 4 },
-    { id: 'V', name: 'Сектор В', price: 4 },
-    { id: 'G', name: 'Сектор Г', price: 4 },
-    { id: 'D', name: 'Сектор Д', price: 4 },
-    { id: 'GUESTS', within: 'G', price: 4, guests: ['G-1', 'G-2', 'G-3', 'G-4'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     NW: [
       bench('NW', lowSix, 4, NW.bare[0], NW.bare[1], 'G', 1),
@@ -132,7 +119,6 @@ export const yantra: StadiumSpec = {
       seats: { pad: '#24443f', back: '#1b3531' }, shelter: { color: '#1f6a45', opacity: 1 },
     },
   },
-  soldOut: ['B-3', 'V-3'],
   paint: ({ blockId, stand, slot, row, along, rand }) => {
     if (slot === 'N' && ['B-2', 'A-1', 'V-1'].includes(blockId)) {
       const letter = LETTERS.some(([x, rows]) => rows[TOP_ROW - row]?.[Math.floor((along - x) / SEAT + rows[0].length / 2)] === '#')

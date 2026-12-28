@@ -15,7 +15,7 @@ export function Hud({ view, ready, go, open }: HudProps) {
   const { level, city, venue } = view
   const route: RouteStep[] = [{ key: 'country', label: COUNTRY, onClick: () => go({ ...view, level: 'country' }) }]
   if (city) route.push({ key: 'city', label: city.name, onClick: () => go({ ...view, level: 'city' }) })
-  if (venue && level === 'stadium') route.push({ key: 'stadium', label: venue.spec.name })
+  if (venue && level === 'stadium') route.push({ key: 'stadium', label: venue.name })
 
   return (
     <div className="overlay">
@@ -30,8 +30,8 @@ export function Hud({ view, ready, go, open }: HudProps) {
           {venue && <>
             <span className="home-card__crest">{crest(venue)}</span>
             <div className="home-card__text">
-              <h2>{venue.spec.name}</h2>
-              <p>{venue.spec.club.name}</p>
+              <h2>{venue.name}</h2>
+              <p>{venue.club.name}</p>
             </div>
             <button type="button" className="btn btn--primary" onClick={open}>Отвори 3D изглед</button>
           </>}

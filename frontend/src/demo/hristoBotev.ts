@@ -1,6 +1,5 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import type { TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // Stadion Hristo Botev ("Koleja", Plovdiv): rebuilt 2023-2026, numbers from memory/hristo-botev.md and OSM
 const MAIN: TierProfile = { d0: 0, h0: 1.7, rows: 24, rowDepth: 0.84, rise: 0.48, fascia: 1.7 }
@@ -69,51 +68,39 @@ function mosaic(shapes: Shape[], x: number, row: number) {
   return hit
 }
 
-const deck = (cuts: Cut[], vomitories: Deck['vomitories'], tier = 0, priceFactor = 1): Deck[] => [
-  { tier, priceFactor, cuts, vomitories },
+const deck = (cuts: Cut[], vomitories: Deck['vomitories'], tier = 0): Deck[] => [
+  { tier, cuts, vomitories },
 ]
 
 export const hristoBotev: StadiumSpec = {
   id: 'hristo-botev',
-  name: '„Христо Ботев“',
-  city: 'Пловдив',
   seed: 1912,
-  club: clubs.botevPlovdiv,
   // tight English-style closed bowl: 9.5 m behind goals, 8 m behind touchlines, 12 m corner radius
   shape: { a: 50, b: 30, r0: 12 },
   roof: { inner: -0.5, outer: 25.5, hInner: 18.8, hOuter: 21.8 },
   tiers: [MAIN, A_LOWER, A_VIP],
   seatWidth: 0.5,
-  stands: [
-    { id: 'A', name: 'Централна трибуна', price: 15 },
-    { id: 'VIP', within: 'A', price: 50 },
-    { id: 'V', name: 'Трибуна Изток', price: 12 },
-    { id: 'B', name: 'Трибуна Юг', price: 10 },
-    { id: 'G', name: 'Трибуна Север', price: 10 },
-    { id: 'GUESTS', within: 'G', price: 10, guests: ['G-7', 'G-8'] },
-  ],
   // N (-Z) = West/Central Stand (A), S (+Z) = East Stand (V), E (+X) = North Stand (G), W (-X) = South Stand (B)
   // SE (+X, +Z) = real NE corner = fenced Away Sector (G-7, G-8)
   ring: {
     N: [
-      { tier: 1, priceFactor: 1, vomitories: false, cuts: [
-        ['A', 1, 1], ['A', 2, 1], ['A', 3, 1, true], ['A', 4, 1, true], ['A', 5, 1, true], ['A', 6, 1], ['A', 7, 1],
+      { tier: 1, vomitories: false, cuts: [
+        ['A', 1, 1], ['A', 2, 1], ['A', 3, 1], ['A', 4, 1], ['A', 5, 1], ['A', 6, 1], ['A', 7, 1],
       ] },
-      { tier: 2, priceFactor: 1.5, vomitories: false, cuts: [
-        ['A', 8, 1], ['VIP', 1, 1.5, true], ['VIP', 2, 2, true], ['VIP', 3, 1.5, true], ['A', 9, 1],
+      { tier: 2, vomitories: false, cuts: [
+        ['A', 8, 1], ['VIP', 1, 1.5], ['VIP', 2, 2], ['VIP', 3, 1.5], ['A', 9, 1],
       ] },
     ],
     NE: deck([['G', 1, 0.45], ['G', 2, 0.55]], [1]),
-    E: deck([['G', 3, 1], ['G', 4, 1, true], ['G', 5, 1, true], ['G', 6, 1]], [1, 2, 3]),
+    E: deck([['G', 3, 1], ['G', 4, 1], ['G', 5, 1], ['G', 6, 1]], [1, 2, 3]),
     SE: deck([['G', 7, 0.55], ['G', 8, 0.45]], [1]),
     // entrances only between the letters: ours are wide enough to slice the Б and the 12
-    S: deck([['V', 1, 1], ['V', 2, 1], ['V', 3, 1, true], ['V', 4, 1, true], ['V', 5, 1], ['V', 6, 1]], [2, 3, 4]),
+    S: deck([['V', 1, 1], ['V', 2, 1], ['V', 3, 1], ['V', 4, 1], ['V', 5, 1], ['V', 6, 1]], [2, 3, 4]),
     SW: deck([['B', 1, 0.45], ['B', 2, 0.55]], [1]),
     // no entrance at the middle of the stand: the real ones pass either side of the crest's shield
-    W: deck([['B', 3, 1], ['B', 4, 1, true], ['B', 5, 1, true], ['B', 6, 1]], [1, 3]),
+    W: deck([['B', 3, 1], ['B', 4, 1], ['B', 5, 1], ['B', 6, 1]], [1, 3]),
     NW: deck([['B', 7, 0.55], ['B', 8, 0.45]], [1]),
   },
-  soldOut: ['A-1', 'B-8', 'G-5'],
   dressing: {
     awayFence: { kind: 'mesh', colour: '#b6bdc5', front: 2.2, sides: [2.4, 2.4] },
     signFaces: ['tall'],
@@ -126,13 +113,6 @@ export const hristoBotev: StadiumSpec = {
       { slot: 'W', s: 0.5 }, { slot: 'E', s: 0.5 },
     ],
     dugoutLength: 8,
-  },
-  ticketPrice: (stand, label, base) => {
-    if (stand === 'VIP' && label === 2) return 75
-    if (stand !== 'A') return base
-    if (label === 4 || label === 8 || label === 9) return 25
-    if (label === 3 || label === 5) return 20
-    return 15
   },
   paint: ({ slot, blockId, row, along, rand }) => {
     if (blockId === 'VIP-2') return BLACK

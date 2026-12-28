@@ -1,7 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // terraces round a running track under the longest canopy in Bulgaria, after the club's block plan, the satellite and photos, see memory/ivaylo.md
 export const RING = 51.7
@@ -104,12 +103,12 @@ const START: Partial<Record<SlotId, number>> = { NE: -90, SE: 0, SW: 90, NW: 180
 const turn = (slot: SlotId, tier: number, edges: readonly number[], blocks: [stand: string, label: number][], rest: Partial<Deck> = {}): Deck => {
   const s = (deg: number) => (deg - START[slot]!) / 90
   return {
-    tier, start: s(edges[0]), end: s(edges[edges.length - 1]), priceFactor: 1, vomitories: false,
+    tier, start: s(edges[0]), end: s(edges[edges.length - 1]), vomitories: false,
     cuts: blocks.map(([stand, label], i): Cut => [stand, label, edges[i + 1] - edges[i]]), ...rest,
   }
 }
 const straight = (tier: number, start: number, end: number, cuts: Cut[], rest: Partial<Deck> = {}): Deck =>
-  ({ tier, start, end, cuts, priceFactor: 1, vomitories: false, ...rest })
+  ({ tier, start, end, cuts, vomitories: false, ...rest })
 /** standing places on benches and bare steps: half a metre each */
 const places = (metres: number, { rows }: TierProfile) => Math.round(metres * rows / 0.5)
 const arc = (from: number, to: number, t: TierProfile) => places((to - from) * Math.PI / 180 * (RING + t.d0 + t.rows * t.rowDepth / 2), t)
@@ -120,9 +119,6 @@ const bench = (from: number, to: number, label: number) =>
 
 export const ivaylo: StadiumSpec = {
   id: 'ivaylo',
-  name: '„Ивайло“',
-  city: 'Велико Търново',
-  club: clubs.etar,
   seed: 1958,
   shape,
   // the canopy is the stadium's own scenery: only the cameras read this one
@@ -130,15 +126,6 @@ export const ivaylo: StadiumSpec = {
   tiers: [lower, castle, upper, vipFront, vip, far, west, southEast, northEast],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 8 },
-    { id: 'VIP', within: 'A', price: 25 },
-    { id: 'B', name: 'Сектор Б', price: 5 },
-    { id: 'V', name: 'Сектор В', price: 5 },
-    { id: 'G', name: 'Сектор Г', price: 5 },
-    { id: 'GUESTS', within: 'B', price: 5, guests: ['B-3', 'B-4'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     NW: [
       turn('NW', 0, [270 - MAIN_END, 270], [['A', 5]], { standingCapacity: arc(0, MAIN_END, lower), ends: [undefined, 0] }),
@@ -185,7 +172,6 @@ export const ivaylo: StadiumSpec = {
       seats: { pad: '#5b3fa8', back: '#4a3290' }, shelter: { color: '#d8d6e0', opacity: 0.55 },
     },
   },
-  soldOut: ['A-11', 'V-2'],
   omitSeat: ({ blockId, slot, row, along, depth }) => {
     const inUpper = Math.abs(along - (blockId === 'A-2' ? UPPER.stairs[0] : UPPER.stairs[1])) < UPPER.stairHalf + SEAT / 2
     if (blockId === 'A-2') return inUpper || (row > EXITS.overRows && along < EXITS.inner[0] + SEAT / 2)

@@ -1,7 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // one concrete oval on earth banks round a new red track, after the satellite and photos up to october 2026, see memory/hristo-botev-vratsa.md
 export const RING = 55
@@ -97,10 +96,10 @@ type Ends = [number | undefined, number | undefined]
 /** one block between two angles; it may run on over the end of its slot */
 const turn = (slot: SlotId, tier: number, from: number, to: number, stand: string, label: number, ends: Ends, rest: Partial<Deck> = {}): Deck => {
   const s = (deg: number) => (deg - START[slot]!) / 90
-  return { tier, start: s(from), end: s(to), cuts: [[stand, label, 1]], ends, priceFactor: 1, vomitories: false, ...rest }
+  return { tier, start: s(from), end: s(to), cuts: [[stand, label, 1]], ends, vomitories: false, ...rest }
 }
 const straight = (tier: number, start: number, end: number, stand: string, label: number, ends: Ends): Deck =>
-  ({ tier, start, end, cuts: [[stand, label, 1] satisfies Cut], ends, priceFactor: 1, vomitories: false })
+  ({ tier, start, end, cuts: [[stand, label, 1] satisfies Cut], ends, vomitories: false })
 /** places on the bare steps: half a metre each */
 const places = (from: number, to: number, t: TierProfile) =>
   ({ standingCapacity: Math.round((to - from) * Math.PI / 180 * (RING + t.rows * t.rowDepth / 2) * t.rows / 0.5) })
@@ -108,9 +107,6 @@ const { west: W, northWest: NW, gate: GATE, east: E, south: SOUTH } = CURVES
 
 export const hristoBotevVratsa: StadiumSpec = {
   id: 'hristo-botev-vratsa',
-  name: '„Христо Ботев“',
-  city: 'Враца',
-  club: clubs.botevVratsa,
   seed: 1921,
   shape,
   // the roof is the building's own: only the cameras read this one
@@ -118,16 +114,6 @@ export const hristoBotevVratsa: StadiumSpec = {
   tiers: [west, lodge, superLodge, east, bend, bare, bareNorth],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 8 },
-    { id: 'VIP', within: 'A', price: 20 },
-    { id: 'SVIP', within: 'A', price: 40 },
-    { id: 'B', name: 'Сектор Б', price: 6 },
-    { id: 'V', name: 'Сектор В', price: 6 },
-    { id: 'G', name: 'Сектор Г', price: 6 },
-    { id: 'GUESTS', within: 'B', price: 6, guests: ['B-1', 'B-2', 'B-3'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     NW: [turn('NW', 0, W[0], W[1], 'A', 1, [S, S]), turn('NW', 0, W[1], W[2], 'A', 2, [S, 0])],
     N: [
@@ -166,7 +152,6 @@ export const hristoBotevVratsa: StadiumSpec = {
       seats: { pad: '#1f7a45', back: '#17603a' }, shelter: { color: '#cfe3d6', opacity: 0.55 },
     },
   },
-  soldOut: ['A-5', 'B-2'],
   omitSeat: ({ stand, row }) => stand === 'G' && row <= BARE_STEPS,
   paint: ({ blockId, stand, slot, row, along, depth, rand }) => {
     const word = WORDS[blockId]

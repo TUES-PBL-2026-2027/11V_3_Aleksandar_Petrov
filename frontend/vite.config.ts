@@ -1,5 +1,24 @@
-import { defineConfig, type Plugin } from 'vite'
+/// <reference types="vitest/config" />
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+
+/** the app is imported once the catalog is in, so the page asks for its code alongside the catalog */
+function preloadApp(): Plugin {
+  return {
+    name: 'preload-app',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_, { bundle }) {
+        const chunks = Object.values(bundle!).flatMap((c) => c.type === 'chunk' ? [c] : [])
+        const app = chunks.find((c) => c.moduleIds.some((id) => id.endsWith('/src/App.tsx')))
+        if (!app) throw new Error('no chunk holds src/App.tsx')
+        return [app.fileName, ...app.imports.filter((name) => !chunks.find((c) => c.fileName === name)?.isEntry)]
+          .map((name) => ({ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${name}` }, injectTo: 'head' as const }))
+      },
+    },
+  }
+}
 
 /** lists what the viewer and each of its lazy chunks download, for src/preloadViewer.ts */
 function viewerManifest(): Plugin {
@@ -31,12 +50,20 @@ function viewerManifest(): Plugin {
       if (!viewer) this.error('no chunk holds src/Viewer.tsx')
       const files = collect(viewer.fileName)
       const lazy = Object.fromEntries([...lazyRoots].map((name) => [chunks.get(name)!.name, collect(name)]))
+      if (!lazy.HomeMap) this.error('no lazy chunk is named HomeMap')
       this.emitFile({ type: 'asset', fileName: 'viewer-manifest.json', source: JSON.stringify({ viewer: files, lazy }) })
     },
   }
 }
 
-export default defineConfig({
-  plugins: [react(), viewerManifest()],
-  server: { allowedHosts: ['.ts.net'] },
+export default defineConfig(({ mode }) => {
+  const backend = loadEnv(mode, '.', 'API_').API_URL ?? 'http://localhost:8082'
+  return {
+    plugins: [react(), preloadApp(), viewerManifest()],
+    server: {
+      allowedHosts: ['.ts.net'],
+      proxy: { '/api': backend, '/ws': { target: backend, ws: true } },
+    },
+    test: { setupFiles: './src/testCatalog.ts' },
+  }
 })

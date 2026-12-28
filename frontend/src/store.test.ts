@@ -2,8 +2,9 @@ import { beforeEach, expect, it } from 'vitest'
 import { MAX_SEATS, blockById, soldOutStands, standById, stadium, useStore } from './store'
 
 const state = useStore.getState
-const { goBlock, goStand, goOverview, step, back, selectSeat, viewFromSeat, addSelected, removeFromCart } = state()
+const { goBlock, goStand, goOverview, step, back, selectSeat, viewFromSeat, addSelected, removeFromCart, setSeats } = state()
 const seats = blockById.get('B-5')!.seats
+setSeats([[seats[0].id, 'held'], [seats[1].id, 'sold']])
 const free = seats.filter((s) => s.status === 'free').map((s) => s.id)
 const other = blockById.get('A-3')!.seats.find((s) => s.status === 'free')!.id
 
@@ -125,5 +126,33 @@ it('opens a sector with one block straight on that block, and goes back to the s
 it('marks a sector sold out only when every block in it is', () => {
   const [first, second] = stadium.stands
   const blocks = new Set([...first.blockIds, ...second.blockIds.slice(1)])
-  expect([...soldOutStands(stadium.stands, blocks)]).toEqual([first.id])
+  expect([...soldOutStands(stadium.blocks, blocks)]).toEqual([first.id])
+})
+
+it('drops a selected seat somebody else takes and keeps sold-out blocks and sectors current', () => {
+  goBlock('B-5')
+  selectSeat(free[0])
+  selectSeat(free[1])
+  useStore.getState().setHover({ kind: 'seat', id: free[1], x: 1, y: 1 })
+  setSeats([[free[1], 'held'], ['no-such-seat', 'sold']])
+  expect(state()).toMatchObject({ selected: [free[0]], seatId: free[0], hover: null, revisions: { 'B-5': expect.any(Number) } })
+
+  const blocks = standById.get('B')!.blockIds.map((id) => blockById.get(id)!)
+  const open = blocks.flatMap((b) => b.seats).filter((s) => s.status === 'free').map((s) => s.id)
+  setSeats(open.map((id) => [id, 'sold']))
+  expect(state().soldOut.has('B-5')).toBe(true)
+  expect(state().standSoldOut.has('B')).toBe(true)
+  expect(state()).toMatchObject({ selected: [], seatId: null })
+
+  setSeats(open.map((id) => [id, 'free']))
+  expect(state().soldOut.has('B-5')).toBe(false)
+  expect(state().standSoldOut.has('B')).toBe(false)
+})
+
+// last: it leaves a whole sector sold
+it('goes back to the stadium from a block whose whole sector sold out meanwhile', () => {
+  goBlock('B-5')
+  setSeats(standById.get('B')!.blockIds.flatMap((id) => blockById.get(id)!.seats.map((s): [string, 'sold'] => [s.id, 'sold'])))
+  step(-1)
+  expect(state()).toMatchObject({ level: 'overview', standId: null, blockId: null })
 })

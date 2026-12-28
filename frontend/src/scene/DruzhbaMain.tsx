@@ -1,6 +1,5 @@
 import { useEffect, useMemo } from 'react'
 import { DoubleSide } from 'three'
-import { druzhba } from '../demo/druzhba'
 import { useGrain } from './grain'
 import { MIRROR } from './evening'
 import { noRaycast } from './band'
@@ -36,7 +35,7 @@ export function DruzhbaMain() {
   const { geometry: g, masts } = useMemo(build, [])
   const { maps } = useConcrete()
   const score = useMemo(() => boardTexture(match), [])
-  const logo = useCrest(druzhba.club.logo)
+  const logo = useCrest()
   const crest = useMemo(() => logo && crestTexture(logo, C.green), [logo])
   const rearSign = useMemo(() => rearSignTexture(logo), [logo])
   useEffect(() => () => Object.values(g).forEach((geometry) => geometry.dispose()), [g])

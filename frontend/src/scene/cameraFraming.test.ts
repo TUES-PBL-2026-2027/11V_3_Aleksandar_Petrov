@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { PerspectiveCamera, Vector3 } from 'three'
 import { spartakVarna } from '../demo/spartakVarna'
 import { ticha } from '../demo/ticha'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { frameSector } from './cameraFraming'
 
 describe('sector framing', () => {
   for (const [spec, standId] of [[ticha, 'B'], [spartakVarna, 'A']] as const) {
     for (const aspect of [390 / 844, 1440 / 900]) {
       it(`frames ${spec.id}/${standId} at ${aspect} without stretching it`, () => {
-        const venue = buildStadium(spec)
+        const venue = shopStadium(spec)
         const blocks = venue.blocks.filter((block) => block.standId === standId)
         const { target, pos, fov } = frameSector(blocks, aspect, venue)
         const { x, z } = spec.dressing!.sectorCameraBounds!

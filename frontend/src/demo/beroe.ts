@@ -1,7 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // one ring round a running track, high under the main stand and sinking to a few rows opposite it, see memory/beroe.md
 const RING = 55.4
@@ -47,7 +46,7 @@ type Arc = [to: number, rows: number, stair: boolean]
 const arcs = (from: number, list: Arc[], stand: string, label: number, stair = true): Deck[] => list.map(([to, rows, end], i) => {
   const [start, open] = i ? [list[i - 1][0], list[i - 1][2]] : [from, stair]
   return {
-    tier: 0, start: start / 90, end: to / 90, profile: cut(rows), cuts: [[stand, label + i, 1]], priceFactor: 1, vomitories: false,
+    tier: 0, start: start / 90, end: to / 90, profile: cut(rows), cuts: [[stand, label + i, 1]], vomitories: false,
     ends: [open ? undefined : 0.05, end ? undefined : 0.05],
   }
 })
@@ -112,19 +111,16 @@ const toStair = (slot: SlotId, along: number, depth: number) => {
 }
 
 const run = (tier: number, edges: number[], label: number, rest: Partial<Deck> = {}): Deck => ({
-  tier, start: north(edges[0]), end: north(edges[edges.length - 1]), priceFactor: 1, vomitories: false,
+  tier, start: north(edges[0]), end: north(edges[edges.length - 1]), vomitories: false,
   cuts: edges.slice(1).map((x, i): Cut => ['A', label + i, x - edges[i]]), ...rest,
 })
 const S = MAIN_STAIRS
 const [firstNE, secondNE, thirdNE, sprint, ...restNE] = arcs(0, CURVES.NE, 'B', 1)
 const standing = (start: number, end: number, label: number, places: number): Deck =>
-  ({ tier: 4, start: start / 90, end: end / 90, cuts: [['G', label, 1]], priceFactor: 1, vomitories: false, standingCapacity: places })
+  ({ tier: 4, start: start / 90, end: end / 90, cuts: [['G', label, 1]], vomitories: false, standingCapacity: places })
 
 export const beroe: StadiumSpec = {
   id: 'beroe',
-  name: '„Берое“',
-  city: 'Стара Загора',
-  club: clubs.beroe,
   seed: 1959,
   shape,
   // the main stand has a roof of its own: only the cameras read this one
@@ -132,14 +128,6 @@ export const beroe: StadiumSpec = {
   tiers: [ring, upper, middle, vip, bare],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 10 },
-    { id: 'B', name: 'Сектор Б', price: 8 },
-    { id: 'V', name: 'Сектор В', price: 5 },
-    { id: 'G', name: 'Сектор Г', price: 5 },
-    { id: 'GUESTS', within: 'G', price: 10, guests: ['G-11', 'G-12'] },
-  ],
-  ticketPrice: (stand, label, base) => (stand === 'A' && label >= 21 ? 25 : base),
   ring: {
     N: [
       run(0, S.slice(0, 3), 1),
@@ -155,8 +143,8 @@ export const beroe: StadiumSpec = {
     NE: [firstNE, secondNE, thirdNE, { ...sprint, profile: without(SPRINT_ROWS, 18) }, ...restNE],
     SE: arcs(GATE.south, CURVES.SE, 'V', 1),
     S: [
-      { tier: 0, start: 0, end: south(FAR_ENDS[1]), profile: cut(6), cuts: [['V', 8, 1]], priceFactor: 1, vomitories: false, ends: [0.05, 0.5] },
-      { tier: 0, start: south(FAR_ENDS[0]), end: 1, profile: cut(5), cuts: [['V', 9, 1]], priceFactor: 1, vomitories: false, ends: [0.5, 0.05] },
+      { tier: 0, start: 0, end: south(FAR_ENDS[1]), profile: cut(6), cuts: [['V', 8, 1]], vomitories: false, ends: [0.05, 0.5] },
+      { tier: 0, start: south(FAR_ENDS[0]), end: 1, profile: cut(5), cuts: [['V', 9, 1]], vomitories: false, ends: [0.5, 0.05] },
     ],
     SW: [...arcs(0, CURVES.SW.slice(0, 4), 'V', 10, false), ...arcs(60.5, CURVES.SW.slice(4), 'G', 1), standing(BARE.south, 90 - BARE.gap, 11, 480)],
     NW: [...arcs(0, CURVES.NW, 'G', 3), standing(BARE.gap, BARE.north, 12, 480)],
@@ -173,7 +161,6 @@ export const beroe: StadiumSpec = {
       seats: { pad: '#2b9a62', back: '#12804a' }, shelter: { color: '#1a9b74', opacity: 0.8 },
     },
   },
-  soldOut: ['A-13', 'G-7'],
   // nobody sits over the players' tunnel
   omitSeat: ({ blockId, row, along }) => blockId === 'A-4' && row <= TUNNEL.rows && Math.abs(along - TUNNEL.x) < TUNNEL.half + SEAT / 2,
   paint: ({ stand, blockId, slot, row: own, along, depth, rand }) => {

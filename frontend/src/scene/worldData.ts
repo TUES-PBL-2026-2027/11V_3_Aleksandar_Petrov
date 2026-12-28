@@ -1,6 +1,7 @@
 import { useLoader } from '@react-three/fiber'
 import { FileLoader } from 'three'
-import { currentVenue, worldUrl } from '../venues'
+import { worldUrl } from '../preloadViewer'
+import { currentVenue } from '../venues'
 
 export const BUILDING_KINDS = ['house', 'panel', 'flats', 'office', 'hall', 'shed', 'church'] as const
 export type BuildingKind = (typeof BUILDING_KINDS)[number]

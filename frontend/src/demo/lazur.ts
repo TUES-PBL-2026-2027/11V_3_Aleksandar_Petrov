@@ -1,7 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // two covered stands along the pitch and two bare curves on circles of their own, measured on satellite and drone pictures, see memory/lazur.md
 /** both curves turn round points on the pitch's long axis; the stands along the pitch stand well inside that ring, so their `d0` is negative */
@@ -61,19 +60,16 @@ const worn = (colour: number, rand: () => number) => {
 }
 
 const run = (tier: number, at: (x: number) => number, edges: number[], stand: string, label: number, rest: Partial<Deck> = {}): Deck => ({
-  tier, start: at(edges[0]), end: at(edges[edges.length - 1]), priceFactor: 1, vomitories: false,
+  tier, start: at(edges[0]), end: at(edges[edges.length - 1]), vomitories: false,
   cuts: edges.slice(1).map((x, i): Cut => [stand, label + i, Math.abs(x - edges[i])]), ...rest,
 })
 const turn = (tier: number, from: number, to: number, stand: string, label: number, rest: Partial<Deck> = {}): Deck =>
-  ({ tier, start: from / 90, end: to / 90, cuts: [[stand, label, 1]], priceFactor: 1, vomitories: false, ...rest })
+  ({ tier, start: from / 90, end: to / 90, cuts: [[stand, label, 1]], vomitories: false, ...rest })
 const back = (degrees: number) => 90 - degrees
 const N = NORTH_X
 
 export const lazur: StadiumSpec = {
   id: 'lazur',
-  name: '„Лазур“',
-  city: 'Бургас',
-  club: clubs.chernomorets,
   seed: 1997,
   shape,
   // the two stands have roofs of their own: only the cameras read this one
@@ -81,14 +77,6 @@ export const lazur: StadiumSpec = {
   tiers: [main, middle, overTunnel, far, west, east],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Северна трибуна', price: 10 },
-    { id: 'B', name: 'Южна трибуна', price: 8 },
-    { id: 'V', name: 'Западна трибуна', price: 5 },
-    { id: 'G', name: 'Източна трибуна', price: 5 },
-    { id: 'GUESTS', within: 'G', price: 5, guests: ['G-3', 'G-4'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     N: [
       run(0, north, N.slice(0, 3), 'A', 1, { ends: [1.7, 0.3] }),
@@ -120,7 +108,6 @@ export const lazur: StadiumSpec = {
       seats: { pad: '#8fc4e6', back: '#1b4f9c' }, shelter: { color: '#2f7fc4', opacity: 1 },
     },
   },
-  soldOut: ['A-5', 'V-3'],
   paint: ({ stand, blockId, row, blockPosition, rand }) => {
     if (stand === 'B') return worn(SOUTH_PAINT[Number(blockId.slice(2)) - 1], rand)
     const plain = PAINT[blockId]

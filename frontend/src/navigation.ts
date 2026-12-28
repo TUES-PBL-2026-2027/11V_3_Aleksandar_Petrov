@@ -4,7 +4,7 @@ export const COUNTRY = 'България'
 export type MapTarget = { level: 'country' } | { level: 'city'; city: string }
 export type AppRoute = { screen: 'viewer'; stadium: string } | { screen: 'map'; target: MapTarget }
 
-const cityNames = new Set(venues.map((v) => v.spec.city))
+const cityNames = new Set(venues.map((v) => v.city))
 
 export function parseRoute(search: string): AppRoute {
   const params = new URLSearchParams(search)

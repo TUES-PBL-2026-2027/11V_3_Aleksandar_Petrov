@@ -70,6 +70,21 @@ canvas { display: block; touch-action: none; }
 }
 
 .opening { padding: var(--gutter); }
+.load-error {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: var(--gutter);
+  text-align: center;
+}
+.load-error h1 { margin: 18px 0 0; padding-top: 18px; border-top: 2px solid var(--rose-hi); font-size: 22px; }
+.load-error p { margin: 0 0 8px; max-width: 34ch; color: var(--ash); line-height: 1.45; }
+.load-error h1 { animation-delay: 60ms; }
+.load-error p { animation-delay: 120ms; }
+.load-error .btn { animation-delay: 180ms; }
 .identity { display: grid; gap: 5px; color: inherit; text-decoration: none; }
 .identity:hover .venue, .identity:focus-visible .venue { color: var(--rose-hi); }
 .wordmark {

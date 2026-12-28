@@ -1,7 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt, tierBack } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 export const OFFSET = { main: -4.1, falcon: -2.85, guest: 2.85, far: 4.1 }
 
@@ -71,30 +70,19 @@ const TOP_ROW = 10
 const SEAT = 0.5
 
 const deck = (from: number, to: number, cuts: Cut[], profile: TierProfile, ends?: Deck['ends'], standingCapacity?: number): Deck =>
-  ({ tier: 0, profile, priceFactor: 1, start: from, end: to, cuts, ends, standingCapacity })
+  ({ tier: 0, profile, start: from, end: to, cuts, ends, standingCapacity })
 const north = (x: number) => slotAt(shape, 'N', x)
 const south = (x: number) => slotAt(shape, 'S', -x)
 const falcon = bareTerrace(OFFSET.falcon)
 
 export const spartakVarna: StadiumSpec = {
   id: 'spartak-varna',
-  name: '„Спартак“',
-  city: 'Варна',
-  club: clubs.spartakVarna,
   seed: 1918,
   shape,
   roof: { inner: 5, outer: 19, hInner: 32, hOuter: 32 },
   tiers: [mainWing],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 12 },
-    { id: 'VIP', within: 'A', price: 30 },
-    { id: 'S', name: 'Трибуна „Соколъ“', price: 12 },
-    { id: 'V', name: 'Сектор В', price: 12 },
-    { id: 'GUESTS', within: 'A', price: 12, guests: ['A-1', 'A-2'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     NW: [
       deck(0, at('NW', BENDS.guestTo), [['A', 2, 1]], bareTerrace(OFFSET.main), [0, 2], 640),
@@ -135,7 +123,6 @@ export const spartakVarna: StadiumSpec = {
       shelter: { color: '#c9dcea', opacity: 0.18, clear: true, frame: '#1d4e9e' },
     },
   },
-  soldOut: ['A-5', 'V-4'],
   // the lowest step of the wings and the officials' terrace is a walkway, on Сектор В the lowest two
   omitSeat: ({ stand, row }) => (stand === 'V' ? row <= 2 : (stand === 'A' || stand === 'VIP') && row === 1),
   paint: ({ stand, row, along, blockId, blockPosition, rand }) => {

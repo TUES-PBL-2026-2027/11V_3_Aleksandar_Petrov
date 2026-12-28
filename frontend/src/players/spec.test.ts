@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { clubs } from '../demo/clubs'
+import { catalog, clubOf } from '../catalog'
+import { kits } from '../demo/clubs'
 import { drawMatch } from '../match'
 import { rng } from '../rng'
 import type { Club } from '../stadium/types'
 import { MIN_KIT_SEPARATION, kitDistance, matchKits } from './spec'
 
 const crests = Object.keys(import.meta.glob('/public/assets/logos/*'))
-const all = Object.values<Club>(clubs)
+const all = Object.keys(catalog.clubs).map(clubOf)
 const rivals = (home: Club) => all.filter((club) => club.league === home.league && club !== home)
 
 describe('clubs', () => {
@@ -26,26 +27,26 @@ describe('clubs', () => {
   })
 
   it('visitors keep their home kit unless it looks like the hosts\'', () => {
-    expect(matchKits(clubs.levski.kits, clubs.cskaSofia.kits).away.outfield).toMatchObject(clubs.cskaSofia.kits[0])
-    const derby = matchKits(clubs.cska1948.kits, clubs.cskaSofia.kits)
-    expect(derby.home.outfield).toMatchObject(clubs.cska1948.kits[0])
-    expect(derby.away.outfield).toMatchObject(clubs.cskaSofia.kits[1])
+    expect(matchKits(kits.levski, kits.cskaSofia).away.outfield).toMatchObject(kits.cskaSofia[0])
+    const derby = matchKits(kits.cska1948, kits.cskaSofia)
+    expect(derby.home.outfield).toMatchObject(kits.cska1948[0])
+    expect(derby.away.outfield).toMatchObject(kits.cskaSofia[1])
     // both of Рилски's kits are blue, so here the hosts change
-    expect(matchKits(clubs.montana.kits, clubs.rilski.kits).home.outfield).toMatchObject(clubs.montana.kits[1])
+    expect(matchKits(kits.montana, kits.rilski).home.outfield).toMatchObject(kits.montana[1])
   })
 })
 
 describe('the match of a visit', () => {
-  it('has a rival from the same league, a clock within the match and a score to go with it', () => {
+  it('is against the given rival, with a clock within the match and a score to go with it', () => {
     const rand = rng(1)
     for (let i = 0; i < 500; i++) {
-      const home = all[i % all.length]
-      const { opponent, seconds, time, score } = drawMatch(home, rand)
-      expect(rivals(home)).toContain(opponent)
+      const rival = all[i % all.length]
+      const { opponent, seconds, time, score } = drawMatch(rival, rand)
+      expect(opponent).toBe(rival)
       expect(time).toMatch(/^([0-8]\d:[0-5]\d|90:00)$/)
       expect(seconds).toBeLessThanOrEqual(5400)
       for (const goals of score) expect(goals).toBeLessThanOrEqual(4)
     }
-    expect(drawMatch(clubs.levski, () => 0).score).toEqual([0, 0])
+    expect(drawMatch(all[0], () => 0).score).toEqual([0, 0])
   })
 })

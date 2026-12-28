@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { dunav } from './dunav'
 
-const stadium = buildStadium(dunav)
+const stadium = shopStadium(dunav)
 const seats = (id: string) => stadium.blocks.find((b) => b.id === id)!.seats
 const isWhite = (color: number) => (color >> 16 & 255) > 200
 

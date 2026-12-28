@@ -1,7 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // +x the nnw parking end, -x the sse hall, -z Сектор А, +z the ene booth; see memory/bistritsa.md, step 2
 /** the front walls, metres from the pitch centre */
@@ -114,30 +113,19 @@ const south = (x: number) => slotAt(shape, 'S', -x)
 const turn = (degrees: number) => (degrees + 90) / 90
 
 const main: Deck[] = MAIN_STAIRS.slice(1).map((x, i) => ({
-  tier: 0, priceFactor: 1, start: north(MAIN_STAIRS[i]), end: north(x), cuts: [[i === 3 ? 'VIP' : 'A', i + 1, 1] as Cut],
+  tier: 0, start: north(MAIN_STAIRS[i]), end: north(x), cuts: [[i === 3 ? 'VIP' : 'A', i + 1, 1] as Cut],
 }))
 const curve = (start: number, end: number, label: number, ends?: Deck['ends']): Deck =>
-  ({ tier: 1, priceFactor: 1, start, end, cuts: [['G', label, 1]], ends })
+  ({ tier: 1, start, end, cuts: [['G', label, 1]], ends })
 
 export const bistritsa: StadiumSpec = {
   id: 'bistritsa',
-  name: '„Бистрица“',
-  city: 'София',
-  club: clubs.cska1948,
   seed: 1948,
   shape,
   roof: { inner: 5, outer: 19, hInner: MAST_HEIGHT, hOuter: MAST_HEIGHT },
   tiers: [mainTier, curveTier, terraceTier],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 15 },
-    { id: 'VIP', within: 'A', price: 50 },
-    { id: 'G', name: 'Сектор Г', price: 12 },
-    { id: 'V', name: 'Сектор В', price: 12 },
-    { id: 'GUESTS', within: 'V', price: 20, guests: ['V-1'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     // no stair where Г-2 runs on into the bend as Г-3
     N: [
@@ -150,7 +138,7 @@ export const bistritsa: StadiumSpec = {
       curve(turn(CURVE.turns[0]), turn(CURVE.turns[1]), 4),
       curve(turn(CURVE.turns[1]), 1, 5),
     ],
-    S: [{ tier: 2, priceFactor: 1, start: south(TERRACE.to), end: south(TERRACE.from), standingCapacity: 300, ends: [0, 0], cuts: [['V', 1, 1]] }],
+    S: [{ tier: 2, start: south(TERRACE.to), end: south(TERRACE.from), standingCapacity: 300, ends: [0, 0], cuts: [['V', 1, 1]] }],
   },
   dressing: {
     awayFence: { kind: 'mesh', colour: '#1f5138', front: 3, sides: [2.6, 2.6], back: 2.6, top: true, gateAt: 0.95 },
@@ -170,7 +158,6 @@ export const bistritsa: StadiumSpec = {
       shelter: { color: '#26342c', opacity: 1 },
     },
   },
-  soldOut: ['A-2', 'G-3'],
   omitSeat: ({ blockId, row, along }) => {
     if (blockId === 'A-1') {
       const col = column(along, 1, PIT.cols)

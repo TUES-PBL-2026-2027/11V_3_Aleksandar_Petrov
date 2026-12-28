@@ -1,7 +1,6 @@
 import type { Cut, StadiumSpec } from '../stadium/build'
 import { AISLE_HALF, tierBack } from '../stadium/geometry'
 import type { TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // the old oval, fitted to the drone photo: straights ±21 m, then bends of 61.5 m to the front row. the main stand stands apart, 8.5 m from the touchline
 const shape = { a: 21, b: 0, r0: 61.5, northHalfLength: 61 }
@@ -50,49 +49,32 @@ export const AMBULANCE_PASSAGE = { width: 5.2, height: 3.45, front: 6, rear: 32,
 
 export const georgiAsparuhov: StadiumSpec = {
   id: 'georgi-asparuhov',
-  name: '„Георги Аспарухов“',
-  city: 'София',
-  club: clubs.levski,
   seed: 20160423,
   shape,
   roof: { inner: 0, outer: 28, hInner: 50, hOuter: 50 },
   tiers: [lower, upper],
   seatWidth: 0.5,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 15 },
-    { id: 'B', name: 'Сектор Б', price: 9 },
-    { id: 'V', name: 'Сектор В', price: 13 },
-    { id: 'G', name: 'Сектор Г', price: 10 },
-    { id: 'GUESTS', within: 'G', price: 10, guests: ['G-43', 'G-44', 'G-45'] },
-  ],
   ring: {
     N: [
-      { tier: 0, priceFactor: 1, vomitories: false, endInset: Array.from({ length: MAIN_STAND_CUT.rows }, (_, r) => mainStandInset(r + 1)), cuts: cuts('A', [7, 5, 3, 1, 1914, 2, 4, 6, 8]) },
-      { tier: 1, priceFactor: 1, entryClearance: { rows: 2, width: 1.1 }, cuts: cuts('A', [101, 102, 103, 104, 105, 106, 107, 108, 109]) },
+      { tier: 0, vomitories: false, endInset: Array.from({ length: MAIN_STAND_CUT.rows }, (_, r) => mainStandInset(r + 1)), cuts: cuts('A', [7, 5, 3, 1, 1914, 2, 4, 6, 8]) },
+      { tier: 1, entryClearance: { rows: 2, width: 1.1 }, cuts: cuts('A', [101, 102, 103, 104, 105, 106, 107, 108, 109]) },
     ],
     NE: ([[43, 51, 61, [0.25, undefined]], [44, 61, 71, [undefined, 0], 'end'], [45, 71, 81, [0, undefined], 'start']] as const).map(([label, from, to, ends, seatJoin]) => ({
-      tier: 1, profile: cornerStand, vomitories: false, start: turn(from), end: turn(to), priceFactor: 1, ends: [...ends], seatJoin, cuts: cuts('G', [label]),
+      tier: 1, profile: cornerStand, vomitories: false, start: turn(from), end: turn(to), ends: [...ends], seatJoin, cuts: cuts('G', [label]),
     })),
-    SE: [{ tier: 1, profile: oldStand, start: 1 - V_END, priceFactor: 1, cuts: cuts('V', [22, 14]) }],
-    S: [{ tier: 1, profile: oldStand, vomitories: false, notch: PLAYER_NOTCH, priceFactor: 1, cuts: cuts('V', [17]) }],
+    SE: [{ tier: 1, profile: oldStand, start: 1 - V_END, cuts: cuts('V', [22, 14]) }],
+    S: [{ tier: 1, profile: oldStand, vomitories: false, notch: PLAYER_NOTCH, cuts: cuts('V', [17]) }],
     SW: [
-      { tier: 1, profile: oldStand, end: V_END, priceFactor: 1, cuts: cuts('V', [21, 23]) },
-      { tier: 1, profile: oldStand, start: B.seats, end: B.standing, priceFactor: 1, cuts: cuts('B', [5]) },
-      { tier: 1, profile: oldStand, start: B.standing, end: B.last, standingCapacity: standingPlaces, priceFactor: 1, cuts: cuts('B', [4, 3, 2]) },
-      { tier: 1, profile: oldStand, start: B.last, end: B.last + B_SEATS, priceFactor: 1, cuts: cuts('B', [1]) },
+      { tier: 1, profile: oldStand, end: V_END, cuts: cuts('V', [21, 23]) },
+      { tier: 1, profile: oldStand, start: B.seats, end: B.standing, cuts: cuts('B', [5]) },
+      { tier: 1, profile: oldStand, start: B.standing, end: B.last, standingCapacity: standingPlaces, cuts: cuts('B', [4, 3, 2]) },
+      { tier: 1, profile: oldStand, start: B.last, end: B.last + B_SEATS, cuts: cuts('B', [1]) },
     ],
   },
   dressing: {
     awayFence: { kind: 'mesh', colour: '#b6bdc5', front: 2.4, sides: [2, 2.2] },
     openAir: true, signFaces: ['plain'], boxStand: 'A', tunnelSlot: 'S', videoCorners: [], ribbonSlots: [],
     gates: [{ slot: 'N', s: 0.15 }, { slot: 'N', s: 0.85 }], frontRecesses: [{ slot: 'N', s: 0.5, width: 2 * MAIN_PORTALS[0].half - 0.5 }], dugoutLength: 10.5, dugoutFrom: 4.2, dugoutSetback: 12,
-  },
-  soldOut: ['A-7', 'V-21'],
-  ticketPrice: (stand, label, base) => {
-    if (stand !== 'A') return base
-    if (label === 1914) return 25
-    if (label >= 101) return label === 105 ? 62 : 29
-    return label <= 2 ? 21 : label <= 4 ? 17 : base
   },
   omitSeat: ({ slot, row, along, depth }) => (slot === 'S' && row <= PLAYER_BANNERS.rows)
     || (slot === 'N' && depth < tierBack(lower) && (Math.abs(along) > shape.northHalfLength - mainStandInset(row) - 2 * AISLE_HALF

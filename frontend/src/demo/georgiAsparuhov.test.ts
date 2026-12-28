@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { pathPoint, slotLength, tierBack } from '../stadium/geometry'
 import { PLAYER_BANNERS, PLAYER_NOTCH, crestBanners, georgiAsparuhov, mainStandInset } from './georgiAsparuhov'
 
 describe('georgi asparuhov', () => {
-  const stadium = buildStadium(georgiAsparuhov)
+  const stadium = shopStadium(georgiAsparuhov)
   const blocks = (id: string) => stadium.blocks.filter((b) => b.standId === id)
   const block = (id: string) => stadium.blocks.find((b) => b.id === id)!
   const places = (id: string) => blocks(id).flatMap((b) => b.seats)

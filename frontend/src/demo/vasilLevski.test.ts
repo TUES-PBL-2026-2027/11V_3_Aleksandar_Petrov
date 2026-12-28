@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { EYE_HEIGHT, PITCH, VOMITORY, pathPoint, slotLength, vomitoryBehind, vomitoryRow } from '../stadium/geometry'
 import { vasilLevski } from './vasilLevski'
 
-const stadium = buildStadium(vasilLevski)
+const stadium = shopStadium(vasilLevski)
 const seats = stadium.blocks.flatMap(block => block.seats)
 const block = (id: string) => stadium.blocks.find(block => block.id === id)!
 
@@ -14,7 +14,7 @@ describe('vasil levski stadium', () => {
     expect(block('A-8')).toBeDefined()
     expect(block('VIP-2').vip).toBe(true)
     expect(new Set(seats.map(seat => seat.id)).size).toBe(seats.length)
-    expect(buildStadium(vasilLevski).blocks.flatMap(block => block.seats.map(seat => seat.id))).toEqual(seats.map(seat => seat.id))
+    expect(shopStadium(vasilLevski).blocks.flatMap(block => block.seats.map(seat => seat.id))).toEqual(seats.map(seat => seat.id))
     expect(block('B-22').seats.every(seat => seat.status === 'sold')).toBe(true)
   })
 

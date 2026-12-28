@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { minyor } from './minyor'
 
-const stadium = buildStadium(minyor)
+const stadium = shopStadium(minyor)
 const block = (id: string) => stadium.blocks.find((b) => b.id === id)!
 const places = (standing: boolean) => stadium.blocks.filter((b) => !!b.standing === standing).flatMap((b) => b.seats)
 // yellow paint has a high red channel, black a low one

@@ -1,7 +1,6 @@
 import type { Cut, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // a horseshoe of low terraces round the lawn, open towards the sports hall; measured on satellite and drone photos, see memory/ticha.md.
 // -z is the main stand (Сектор А), +x the curve with the visitors' terrace
@@ -75,37 +74,28 @@ const LAWN: [number, number][] = [
 ]
 
 const far = (from: number, to: number, label: number) => ({
-  tier: 1, priceFactor: 1, start: slotAt(shape, 'S', -from), end: slotAt(shape, 'S', -to), cuts: [['B', label, 1]] as Cut[],
+  tier: 1, start: slotAt(shape, 'S', -from), end: slotAt(shape, 'S', -to), cuts: [['B', label, 1]] as Cut[],
 })
 
 export const ticha: StadiumSpec = {
   id: 'ticha',
-  name: '„Тича“',
-  city: 'Варна',
-  club: clubs.chernoMore,
   seed: 1913,
   shape,
   roof: { inner: 5, outer: 19, hInner: 31, hOuter: 31 },
   tiers: [mainTerrace, farTerrace, guestTerrace],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 8 },
-    { id: 'B', name: 'Сектор Б', price: 8 },
-    { id: 'GUESTS', within: 'B', price: 8, guests: ['B-1', 'B-2'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
-    NW: [{ tier: 0, priceFactor: 1, start: BENDS.mainLeft, cuts: [['A', 1, 1]] }],
-    N: [{ tier: 0, priceFactor: 1, cuts: MAIN_STAIRS.slice(1).map((x, i): Cut => ['A', i + 2, x - MAIN_STAIRS[i]]) }],
-    NE: [{ tier: 0, priceFactor: 1, end: BENDS.mainRight, cuts: [['A', 7, 1]] }],
+    NW: [{ tier: 0, start: BENDS.mainLeft, cuts: [['A', 1, 1]] }],
+    N: [{ tier: 0, cuts: MAIN_STAIRS.slice(1).map((x, i): Cut => ['A', i + 2, x - MAIN_STAIRS[i]]) }],
+    NE: [{ tier: 0, end: BENDS.mainRight, cuts: [['A', 7, 1]] }],
     SE: [
-      { tier: 2, profile: guestShallow, priceFactor: 1, start: BENDS.guestFrom, end: BENDS.guestDeep, standingCapacity: 250, cuts: [['B', 1, 1]] },
-      { tier: 2, priceFactor: 1, start: BENDS.guestDeep, end: BENDS.guestTo, standingCapacity: 1150, cuts: [['B', 2, 1]] },
-      { tier: 1, priceFactor: 1, start: BENDS.guestTo, cuts: [['B', 3, 1]] },
+      { tier: 2, profile: guestShallow, start: BENDS.guestFrom, end: BENDS.guestDeep, standingCapacity: 250, cuts: [['B', 1, 1]] },
+      { tier: 2, start: BENDS.guestDeep, end: BENDS.guestTo, standingCapacity: 1150, cuts: [['B', 2, 1]] },
+      { tier: 1, start: BENDS.guestTo, cuts: [['B', 3, 1]] },
     ],
     S: [far(FAR_STAIRS[0], FAR_STAIRS[1], 4), far(FAR_STAIRS[1], FAR_STAIRS[2], 5), far(FAR_STAIRS[2], FAR_STAIRS[3], 6)],
-    SW: [{ tier: 1, priceFactor: 1, end: BENDS.farLeft, cuts: [['B', 7, 1]] }],
+    SW: [{ tier: 1, end: BENDS.farLeft, cuts: [['B', 7, 1]] }],
   },
   dressing: {
     awayFence: { kind: 'mesh', colour: '#3b4048', sides: [0, 2.4] },
@@ -121,7 +111,6 @@ export const ticha: StadiumSpec = {
       shelter: { color: '#eceeed', opacity: 1 },
     },
   },
-  soldOut: ['A-6', 'B-5'],
   omitSeat: ({ slot, row, along, blockPosition }) => {
     if (slot === 'S' || slot === 'SE' || slot === 'SW') return false
     if (row === 1) return true

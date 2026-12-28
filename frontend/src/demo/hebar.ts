@@ -1,7 +1,6 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // a small new main stand, the long lettered stand opposite and bare steps round the south bend, after the satellite and photos of 2023 to 2026, see memory/hebar.md
 /** the kerbs of both straight stands lie at z = ±RING; the bend turns round (BEND, 0) */
@@ -79,16 +78,16 @@ const INNER = ['WWWGGGWWWWGGGG', 'WWWGGGWWWGGGWW']
 const WING = ['WWGGGWWWWGGGWW', 'WWGGGWWWWGGGWW', 'WWGWGWWWWGWGWW', 'WWGGWWWWWWGGWW', 'WWGGWWWWWWGGWW', 'WWGWGWWWWGWGWW', 'WWGGGWWWWGGGWW', 'WWGWWWWWWWWGWW']
 
 const blockA = (tier: number, label: number, from: number, to: number, ends: Deck['ends']): Deck => (
-  { tier, start: north(from), end: north(to), cuts: [['A', label, 1]], priceFactor: 1, vomitories: false, ends }
+  { tier, start: north(from), end: north(to), cuts: [['A', label, 1]], vomitories: false, ends }
 )
 const bounds = [FAR.ends[0], ...FAR.stairs, FAR.ends[1]]
 const blockB = (i: number, rest: Partial<Deck> = {}): Deck => ({
-  tier: 2, start: south(bounds[i]), end: south(bounds[i + 1]), cuts: [['B', i + 1, 1]], priceFactor: 1, vomitories: false,
+  tier: 2, start: south(bounds[i]), end: south(bounds[i + 1]), cuts: [['B', i + 1, 1]], vomitories: false,
   ends: [i ? undefined : 0.02, i < 3 ? undefined : 0.02], ...rest,
 })
 /** bare steps: half a metre a place */
 const blockV = (label: number, from: number, to: number): Deck => ({
-  tier: 3, start: from < 0 ? (from + 90) / 90 : from / 90, end: from < 0 ? (to + 90) / 90 : to / 90, cuts: [['V', label, 1]], priceFactor: 1, vomitories: false,
+  tier: 3, start: from < 0 ? (from + 90) / 90 : from / 90, end: from < 0 ? (to + 90) / 90 : to / 90, cuts: [['V', label, 1]], vomitories: false,
   standingCapacity: Math.round((to - from) * Math.PI / 180 * (RING + steps.d0 + steps.rows * steps.rowDepth / 2) * steps.rows / 0.5),
 })
 const [leftWing, rightWing] = MAIN.wings
@@ -123,21 +122,11 @@ const farWhite = (id: string, row: number, along: number) => {
 
 export const hebar: StadiumSpec = {
   id: 'hebar',
-  name: '„Георги Бенковски“',
-  city: 'Пазарджик',
-  club: clubs.hebar,
   seed: 1918,
   shape,
   roof: { inner: 43.3, outer: 52.3, hInner: 7.6, hOuter: 6.6 },
   tiers: [main, screen, far, steps],
   seatWidth: SEAT,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 8 },
-    { id: 'B', name: 'Сектор Б', price: 5 },
-    { id: 'V', name: 'Сектор В', price: 5 },
-    { id: 'GUESTS', within: 'B', price: 10, guests: ['B-1'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     N: [
       blockA(0, 1, leftWing[0], s1, [0.15, undefined]),
@@ -163,7 +152,6 @@ export const hebar: StadiumSpec = {
       seats: { pad: '#0c8a52', back: '#0a6d41' }, shelter: { color: '#dfe6e4', opacity: 0.35, clear: true, frame: '#5f6568' },
     },
   },
-  soldOut: ['B-4'],
   omitSeat: ({ blockId, row, along }) => {
     const cut = SLANT[row - 1 - (far.rows - SLANT.length)] ?? 0
     return blockId === 'B-1' ? along < -FAR.ends[0] + cut : blockId === 'B-4' && along > -FAR.ends[1] - cut

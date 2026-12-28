@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { balgarskaArmia } from './balgarskaArmia'
 
 const SECTOR_SEATS = { A: 2841, B: 5340, V: 4742, G: 5617 }
 
 describe('balgarska armia', () => {
-  const st = buildStadium(balgarskaArmia)
+  const st = shopStadium(balgarskaArmia)
   const seats = st.blocks.flatMap((b) => b.seats)
   const inStand = (id: string) => st.blocks.filter((b) => b.id.startsWith(`${id}-`)).flatMap((b) => b.seats)
 
@@ -79,12 +79,8 @@ describe('balgarska armia', () => {
     }
   })
 
-  it('keeps a few blocks sold out for the demo', () => {
-    const closed = st.blocks.filter((b) => b.seats.every((s) => s.status === 'sold'))
-    expect(closed.map((b) => b.id).sort()).toEqual([...balgarskaArmia.soldOut].sort())
-  })
 
   it('is the same on every build', () => {
-    expect(buildStadium(balgarskaArmia).blocks[5].seats[40]).toEqual(st.blocks[5].seats[40])
+    expect(shopStadium(balgarskaArmia).blocks[5].seats[40]).toEqual(st.blocks[5].seats[40])
   })
 })

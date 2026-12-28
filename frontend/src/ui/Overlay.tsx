@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type MouseEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ButtonHTMLAttributes, type MouseEvent } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { COLORS } from '../colors'
 import { formatPrice } from '../format'
 import { COUNTRY, routeUrl, type MapTarget } from '../navigation'
 import type { Stand } from '../stadium/types'
-import { MAX_SEATS, blockById, freePlaces, seatById, soldOut, stadium, onlyBlock, standById, useStore } from '../store'
-import { currentVenue, venues } from '../venues'
+import { MAX_SEATS, blockById, freePlaces, onSale, seatById, stadium, onlyBlock, standById, useStore } from '../store'
 import { Labels } from './Labels'
 import { RouteNav, type RouteStep } from './RouteNav'
 import { blockLabel } from './blockLabel'
@@ -27,13 +26,10 @@ const totalPrice = (ids: string[]) => ids.reduce((sum, id) => sum + seatById.get
 const { back, step, goOverview, goStand, goBlock, selectSeat, setCartOpen, addSelected, removeFromCart, viewFromSeat, setHover } = useStore.getState()
 const clearHover = () => setHover(null)
 
-const standMaps = new Map(stadium.stands.map((stand) => [stand.id, buildStandMap(stadium, stand.id)] as const))
 function ticketName(id: string) {
   const { seat, block } = seatById.get(id)!
   return block.standing ? `Правостоящ · №${seat.number}` : `Ред ${seat.row - (block.rowOffset ?? 0)} · Място ${seat.number}`
 }
-
-const venueCity = (currentVenue ?? venues[0]).spec.city
 
 export function Overlay({ onMap }: { onMap?: (target: MapTarget) => void }) {
   useEffect(() => {
@@ -67,6 +63,7 @@ export function Overlay({ onMap }: { onMap?: (target: MapTarget) => void }) {
       <CartButton />
       <div className="labels"><Labels /></div>
       <div className="dock">
+        {!onSale && <p className="legend fade">Все още няма мач в продажба</p>}
         <BlockStrip />
         <SeatLegend />
         <SeatCard />
@@ -105,7 +102,7 @@ function Location({ onMap }: { onMap?: (target: MapTarget) => void }) {
   }
   const parts: RouteStep[] = [
     { key: 'country', label: COUNTRY, onClick: () => goMap({ level: 'country' }) },
-    { key: 'city', label: venueCity, onClick: () => goMap({ level: 'city', city: venueCity }) },
+    { key: 'city', label: stadium.city, onClick: () => goMap({ level: 'city', city: stadium.city }) },
     { key: 'stadium', label: stadium.name, onClick: level === 'overview' ? undefined : goOverview },
   ]
   if (standId) parts.push({ key: standId, label: <StandName stand={standById.get(standId)!} />, onClick: () => goStand(standId) })
@@ -129,8 +126,10 @@ function CartButton() {
 function BlockStrip() {
   const standId = useStore((s) => (s.level === 'stand' && s.labelsReady ? s.standId : null))
   const hoveredId = useStore((s) => (s.hover?.kind === 'block' ? s.hover.id : null))
-  if (!standId) return null
-  const map = standMaps.get(standId)!
+  const soldOut = useStore((s) => s.soldOut)
+  // a sold-out block needs more room for its text
+  const map = useMemo(() => standId && soldOut ? buildStandMap(stadium, standId) : null, [standId, soldOut])
+  if (!standId || !map) return null
   const stand = standById.get(standId)!
   const gridTemplateColumns = map.tracks.map((w) => `${w.toFixed(3)}fr`).join(' ')
   return (
@@ -173,6 +172,8 @@ function SeatLegend() {
   const block = useStore((s) => s.level === 'block' && s.blockId ? blockById.get(s.blockId) : null)
   const selected = useStore((s) => s.selected)
   const cart = useStore((s) => s.cart)
+  // redraws the free count when others take or free a place
+  useStore((s) => block && s.revisions[block.id])
   if (!block) return null
   if (block.standing) return (
     <div className="legend standing fade" aria-live="polite">
@@ -334,6 +335,7 @@ function Tooltip() {
     const h = s.hover
     return h?.kind === 'block' && h.x >= 0 ? h.id : null
   })
+  const closed = useStore((s) => !!id && s.soldOut.has(id))
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!id) return
@@ -349,7 +351,6 @@ function Tooltip() {
   }, [id])
   if (!id) return null
   const block = blockById.get(id)!
-  const closed = soldOut.has(id)
   return (
     <div className={`tip${closed ? ' tip--closed' : ''}`} ref={ref}>
       <strong>{blockLabel(block)}</strong>

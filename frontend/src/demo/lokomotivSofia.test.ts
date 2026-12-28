@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { pathPoint } from '../stadium/geometry'
 import { A_LETTERS, lokomotivSofia, uOf, V_LETTERS, V_PROFILE } from './lokomotivSofia'
 
-const stadium = buildStadium(lokomotivSofia)
+const stadium = shopStadium(lokomotivSofia)
 const of = (...stands: string[]) => stadium.blocks.filter((b) => stands.includes(b.standId)).flatMap((b) => b.seats)
 
 describe('„Локомотив“ (София)', () => {
@@ -14,17 +14,16 @@ describe('„Локомотив“ (София)', () => {
     expect(of('V').length).toBeLessThan(8000)
   })
 
-  it('keeps Сектор В closed and one demo block sold out', () => {
+  it('keeps Сектор В closed', () => {
     expect(stadium.stands.filter((s) => s.closed).map((s) => s.id)).toEqual(['V'])
     expect(of('V').every((s) => s.status === 'sold')).toBe(true)
     expect(stadium.blocks.filter((b) => b.standId === 'V')).toHaveLength(10)
-    expect(lokomotivSofia.soldOut).toContain('A-6')
   })
 
   it('is deterministic with unique seat ids', () => {
     const ids = stadium.blocks.flatMap((b) => b.seats.map((s) => s.id))
     expect(new Set(ids).size).toBe(ids.length)
-    expect(buildStadium(lokomotivSofia)).toEqual(stadium)
+    expect(shopStadium(lokomotivSofia)).toEqual(stadium)
   })
 
   it('spells both stands in dark chairs', () => {

@@ -14,9 +14,9 @@ const METERS_PER_DEG_LAT = 111_320
 export function buildCities(list: Venue[]): CityCluster[] {
   const byCity = new Map<string, Venue[]>()
   for (const v of list) {
-    const arr = byCity.get(v.spec.city)
+    const arr = byCity.get(v.city)
     if (arr) arr.push(v)
-    else byCity.set(v.spec.city, [v])
+    else byCity.set(v.city, [v])
   }
   return [...byCity.entries()].map(([name, group]) => {
     let minLng = Infinity
@@ -64,7 +64,7 @@ export function stadiumFootprintGeoJSON(venue: Venue, segments = 48) {
     const ring = first[0] === last[0] && first[1] === last[1] ? venue.outline : [...venue.outline, first]
     return {
       type: 'Feature' as const,
-      properties: { id: venue.spec.id, name: venue.spec.name, club: venue.spec.club.name },
+      properties: { id: venue.spec.id, name: venue.name, club: venue.club.name },
       geometry: {
         type: 'Polygon' as const,
         coordinates: [ring],
@@ -96,7 +96,7 @@ export function stadiumFootprintGeoJSON(venue: Venue, segments = 48) {
   ring.push(ring[0])
   return {
     type: 'Feature' as const,
-    properties: { id: venue.spec.id, name: venue.spec.name, club: venue.spec.club.name },
+    properties: { id: venue.spec.id, name: venue.name, club: venue.club.name },
     geometry: {
       type: 'Polygon' as const,
       coordinates: [ring],

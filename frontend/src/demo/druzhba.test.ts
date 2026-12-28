@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { druzhba, SEAT_COLOURS } from './druzhba'
 
-const stadium = buildStadium(druzhba)
+const stadium = shopStadium(druzhba)
 const seats = stadium.blocks.flatMap((block) => block.seats)
 
 describe('„Дружба“', () => {

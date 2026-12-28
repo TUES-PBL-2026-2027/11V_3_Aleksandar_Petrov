@@ -3,7 +3,7 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { BufferGeometry, Color, InstancedMesh, Mesh, MeshStandardMaterial, Object3D } from 'three'
 import { COLORS } from '../colors'
-import { MAX_SEATS, pickStanding, seatById, soldOut, stadium, standSoldOut, useStore } from '../store'
+import { MAX_SEATS, pickStanding, seatById, stadium, useStore } from '../store'
 import { ownsPortal, rowDepth, rowHeight, slotLength } from '../stadium/geometry'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import type { Block, Cutout, TierProfile } from '../stadium/types'
@@ -163,7 +163,9 @@ function BlockMesh({ block, chairs, concrete }: { block: Block; chairs: Chairs; 
   const seatId = useStore((s) => s.level === 'seat' ? s.seatId : null)
   const cart = useStore((s) => s.level === 'block' && s.blockId === block.id ? s.cart : null)
   const selected = useStore((s) => s.level === 'block' && s.blockId === block.id ? s.selected : null)
-  const closed = soldOut.has(block.id)
+  const closed = useStore((s) => s.soldOut.has(block.id))
+  // the seats' statuses live outside the store, this says when to paint them again
+  const revision = useStore((s) => s.revisions[block.id])
   // a whole-sector hover tints sold-out blocks too; only the block hover inside a sector skips them
   const hovered = useStore(({ hover: h }) => !!h && ((h.kind === 'stand' && h.id === block.standId) || (!closed && h.kind === 'block' && h.id === block.id)))
   // per-block selectors, so moving over seats re-renders only the block under the pointer
@@ -215,7 +217,7 @@ function BlockMesh({ block, chairs, concrete }: { block: Block; chairs: Chairs; 
       m.setColorAt(i, c)
     })
     m.instanceColor!.needsUpdate = true
-  }, [block, chair, cart, selected, seatHover, hovered, greyed, lift, pool])
+  }, [block, chair, cart, selected, seatHover, hovered, greyed, lift, pool, revision])
 
   useLayoutEffect(() => {
     if (seatsRef.current) seatsRef.current.raycast = picking || inStand ? InstancedMesh.prototype.raycast : noRaycast
@@ -228,7 +230,7 @@ function BlockMesh({ block, chairs, concrete }: { block: Block; chairs: Chairs; 
     const { level, standId } = store()
     if (level === 'block' && focusBlock === block.id) return store().setHover(null)
     const kind = level === 'overview' || (level === 'stand' && standId !== block.standId) ? 'stand' : 'block'
-    if (kind === 'stand' && standSoldOut.has(block.standId)) return store().setHover(null)
+    if (kind === 'stand' && store().standSoldOut.has(block.standId)) return store().setHover(null)
     store().setHover({ kind, id: kind === 'stand' ? block.standId : block.id, x: e.clientX, y: e.clientY })
   }
   const onConcreteClick = (e: ThreeEvent<MouseEvent>) => {

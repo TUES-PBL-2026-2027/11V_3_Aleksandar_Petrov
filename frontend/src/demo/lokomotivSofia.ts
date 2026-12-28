@@ -3,7 +3,6 @@ import { slotLength } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
 import { inLettering, type Lettering } from './lokomotivLetters'
 import { A_STAIRS, A_TUNNEL, DUGOUTS, V_ENDS, V_PORTALS } from './lokomotivSofiaSite'
-import { clubs } from './clubs'
 
 export * from './lokomotivSofiaSite'
 
@@ -60,7 +59,7 @@ const paint = ({ stand, slot, along, depth }: SeatContext) => {
 
 /** a run of Сектор А between two x positions */
 const a = (x: number[], labels: number[], profile = aTerrace, stand = 'A') => ({
-  tier: 0, profile, priceFactor: 1, vomitories: false as const,
+  tier: 0, profile, vomitories: false as const,
   start: (x[0] + 53) / 106, end: (x[x.length - 1] + 53) / 106,
   cuts: labels.map((label, i): Cut => [stand, label, x[i + 1] - x[i]]),
 })
@@ -73,23 +72,11 @@ const [p7, swTo] = [degrees('P7'), V_ENDS.SW.from]
 
 export const lokomotivSofia: StadiumSpec = {
   id: 'lokomotiv-sofia',
-  name: '„Локомотив“',
-  city: 'София',
-  club: clubs.lokomotivSofia,
   seed: 1929,
   shape,
   roof: { inner: 5, outer: 19, hInner: 30, hOuter: 30 },
   tiers: [aTerrace, V_PROFILE],
   seatWidth: 0.52,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 10 },
-    { id: 'L', within: 'A', price: 20 },
-    { id: 'VIP', within: 'A', price: 40 },
-    { id: 'V', name: 'Сектор В', price: 10, closed: true },
-    { id: 'G', name: 'Сектор Г', price: 20 },
-    { id: 'GUESTS', within: 'G', price: 20, guests: ['G-1'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     N: [
       { ...a([s0 - half, s1, s2], [1, 2]), ends: [2 * half, undefined] },
@@ -99,11 +86,11 @@ export const lokomotivSofia: StadiumSpec = {
       a([A_TUNNEL.x, s5], [2], aUpper, 'VIP'),
     ],
     SE: [
-      { tier: 1, priceFactor: 1, start: V_ENDS.SE.from / 90, end: seFrom / 90, standingCapacity: 1300, cuts: [['G', 1, 1]], vomitories: false, ends: [0, 0] },
-      { tier: 1, priceFactor: 1, start: seFrom / 90, cuts: v([1, 2], [p3 - seFrom, 90 - p3]), vomitories: [1] },
+      { tier: 1, start: V_ENDS.SE.from / 90, end: seFrom / 90, standingCapacity: 1300, cuts: [['G', 1, 1]], vomitories: false, ends: [0, 0] },
+      { tier: 1, start: seFrom / 90, cuts: v([1, 2], [p3 - seFrom, 90 - p3]), vomitories: [1] },
     ],
-    S: [{ tier: 1, priceFactor: 1, cuts: v([3, 4, 5, 6, 7, 8], [15.3, 16, 16, 16, 16, 15.8]), vomitories: [0, 3] }],
-    SW: [{ tier: 1, priceFactor: 1, end: (swTo - 90) / 90, cuts: v([9, 10], [p7 - 90, swTo - p7]), vomitories: [0, 1] }],
+    S: [{ tier: 1, cuts: v([3, 4, 5, 6, 7, 8], [15.3, 16, 16, 16, 16, 15.8]), vomitories: [0, 3] }],
+    SW: [{ tier: 1, end: (swTo - 90) / 90, cuts: v([9, 10], [p7 - 90, swTo - p7]), vomitories: [0, 1] }],
   },
   dressing: {
     sectorCameraBounds: { x: [-85, 85], z: [-60, 40] },
@@ -119,7 +106,6 @@ export const lokomotivSofia: StadiumSpec = {
       shelter: { color: '#c4202a', opacity: 0.45, clear: true, frame: '#9d1a22' },
     },
   },
-  soldOut: ['A-6'],
   // the central stairs and the tunnel mouth stay clear of chairs
   omitSeat: ({ stand, along, depth }) => {
     if (stand !== 'A' || depth >= aUpper.d0) return false

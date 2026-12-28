@@ -57,7 +57,8 @@ export default function HomeMap({ target = DEFAULT_TARGET, onOpenStadium }: { ta
     if (level === 'city' && city!.venues.length <= AHEAD) {
       for (const next of city!.venues) prefetchView(map, { level: 'stadium', city, venue: next })
     }
-    preloadViewer(level === 'stadium' ? venue!.spec.id : undefined)
+    if (level === 'stadium') preloadViewer(venue!.spec.id, venue!.club.logo)
+    else preloadViewer()
   }, [map, level, city, venue, ready])
 
   // chrome builds the picked stadium behind the map, so opening it only has to show it
@@ -76,7 +77,7 @@ export default function HomeMap({ target = DEFAULT_TARGET, onOpenStadium }: { ta
   }
   const aim = (next: View) => {
     if (map) prefetchView(map, next)
-    if (next.venue) preloadViewer(next.venue.spec.id)
+    if (next.venue) preloadViewer(next.venue.spec.id, next.venue.club.logo)
   }
 
   return (

@@ -1,7 +1,6 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // an oval of old concrete round a red track, a white main stand and nine seated blocks opposite that say МАРЕК, after the satellite and photos up to 2026, see memory/bonchuk.md
 /** every bend's own circle: it turns round (x, z) and its low front wall is r away from that */
@@ -77,7 +76,7 @@ const SEATED: Record<string, [from: number, to: number]> = {
 const START: Partial<Record<SlotId, number>> = { NE: -90, SE: 0, SW: 90, NW: 180 }
 type Ends = Deck['ends']
 const deck = (tier: number, start: number, end: number, stand: string, label: number, ends?: Ends, rest: Partial<Deck> = {}): Deck =>
-  ({ tier, start, end, cuts: [[stand, label, 1]], ends, priceFactor: 1, vomitories: false, ...rest })
+  ({ tier, start, end, cuts: [[stand, label, 1]], ends, vomitories: false, ...rest })
 /** one block between two angles; it may run on over the end of its slot */
 const turn = (slot: keyof typeof BENDS, tier: number, from: number, to: number, stand: string, label: number, ends?: Ends, rest: Partial<Deck> = {}) =>
   deck(tier, (from - START[slot]!) / 90, (to - START[slot]!) / 90, stand, label, ends, rest)
@@ -89,9 +88,6 @@ const inMain = (from: number, to: number, label: number, ends?: Ends) => deck(0,
 
 export const bonchuk: StadiumSpec = {
   id: 'bonchuk',
-  name: '„Бончук“',
-  city: 'Дупница',
-  club: clubs.marek,
   seed: 1915,
   shape,
   // the cameras read the roofs of the main stand here
@@ -99,14 +95,6 @@ export const bonchuk: StadiumSpec = {
   tiers: Object.values(TIERS),
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 7 },
-    { id: 'B', name: '„Слънчев бряг“', price: 7 },
-    { id: 'V', name: 'Сектор В', price: 7 },
-    { id: 'G', name: 'Сектор Г', price: 7 },
-    { id: 'GUESTS', within: 'G', price: 7, guests: ['G-1', 'G-2'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     NW: NW.slice(1).map((to, i) => turn('NW', 1, NW[i], to, 'V', i + 2, [i ? undefined : 0.2, i < 4 ? undefined : 0.35])),
     N: [
@@ -137,7 +125,6 @@ export const bonchuk: StadiumSpec = {
       seats: { pad: '#1f3a9c', back: '#1a2f7d' }, shelter: { color: '#20307f', opacity: 1 },
     },
   },
-  soldOut: ['B-9', 'V-4'],
   omitSeat: ({ blockId, row }) => blockId in SEATED && (row < SEATED[blockId][0] || row > SEATED[blockId][1]),
   paint: ({ stand: id, blockId, row, blockPosition, rand }) => {
     if (id !== 'B' || SIDES[blockId]) return worn(SIDES[blockId] ?? BLUE, rand)

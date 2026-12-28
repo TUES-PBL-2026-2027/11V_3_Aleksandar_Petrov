@@ -1,6 +1,5 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import type { SlotId, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // four separate stands of one system with open corners, measured on drone photos from 2026, see memory/lauta.md
 const shape = { a: 61.05, b: 42.2, r0: 0 }
@@ -50,7 +49,7 @@ const run = (slot: SlotId, at: number[], names: [stand: string, label: number][]
   return { start: s(at[0]), end: s(at[at.length - 1]), cuts: names.map(([id, label], i): Cut => [id, label, at[i + 1] - at[i]]) }
 }
 const named = (id: string, labels: number[]) => labels.map((label): [string, number] => [id, label])
-const wing = (at: number[], entrance: number, label: number): Deck => ({ tier: 3, priceFactor: 1, vomitories: [entrance], ...run('N', at, named('C', [label])) })
+const wing = (at: number[], entrance: number, label: number): Deck => ({ tier: 3, vomitories: [entrance], ...run('N', at, named('C', [label])) })
 
 const SEAT = 0.54
 // „1926“ as in the real seats, top row first
@@ -86,37 +85,26 @@ const striped = (edge: number, along: number) => (along < -edge ? BLACK : along 
 
 export const lauta: StadiumSpec = {
   id: 'hristo-bonev',
-  name: '„Христо Бонев“',
-  city: 'Пловдив',
-  club: clubs.lokomotivPlovdiv,
   seed: 1926,
   shape,
   roof: { inner: ROOF.front, outer: ROOF.back, hInner: ROOF.top, hOuter: ROOF.top },
   tiers: [stand, southStand, mainStand, mainWing],
   seatWidth: SEAT,
-  stands: [
-    { id: 'C', name: 'Централна трибуна', price: 15 },
-    { id: 'S', name: 'Спортклуб', price: 12 },
-    { id: 'B', name: 'Бесика', price: 10 },
-    { id: 'Y', name: 'Южна трибуна', price: 10 },
-    { id: 'GUESTS', within: 'Y', price: 10, guests: ['Y-4', 'Y-5'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     N: [
       {
-        tier: 2, priceFactor: 1, vomitories: [1, 2, 3, 4, 5], notch: { front: stand.portal!.half, back: stand.portal!.half, rows: TUNNEL_ROWS },
+        tier: 2, vomitories: [1, 2, 3, 4, 5], notch: { front: stand.portal!.half, back: stand.portal!.half, rows: TUNNEL_ROWS },
         ...run('N', [-LONG_HALF, ...LONG_ENTRANCES, LONG_HALF], named('C', [1, 2, 3, 4, 5, 6])),
       },
       wing([-LONG_HALF, LONG_ENTRANCES[0]], 1, 7),
       wing([LONG_ENTRANCES[4], LONG_HALF], 0, 8),
     ],
-    E: [{ tier: 0, priceFactor: 1, vomitories: [1, 2, 3], ...run('E', [-END_HALF, ...END_ENTRANCES, END_HALF], named('B', [1, 2, 3, 4])) }],
-    S: [{ tier: 0, priceFactor: 1, vomitories: [1, 2, 3, 4, 5], ...run('S', [-LONG_HALF, ...LONG_ENTRANCES, LONG_HALF], named('S', [1, 2, 3, 4, 5, 6])) }],
+    E: [{ tier: 0, vomitories: [1, 2, 3], ...run('E', [-END_HALF, ...END_ENTRANCES, END_HALF], named('B', [1, 2, 3, 4])) }],
+    S: [{ tier: 0, vomitories: [1, 2, 3, 4, 5], ...run('S', [-LONG_HALF, ...LONG_ENTRANCES, LONG_HALF], named('S', [1, 2, 3, 4, 5, 6])) }],
     // the visitors' end starts between two stairs, where the net hangs
     W: [
-      { tier: 1, priceFactor: 1, vomitories: [1, 2], ends: [undefined, 0], seatJoin: 'end', ...run('W', [-END_HALF, END_ENTRANCES[0], END_ENTRANCES[1], GUESTS_FROM], named('Y', [1, 2, 3])) },
-      { tier: 1, priceFactor: 1, vomitories: [1], ends: [0, undefined], seatJoin: 'start', ...run('W', [GUESTS_FROM, END_ENTRANCES[2], END_HALF], named('Y', [4, 5])) },
+      { tier: 1, vomitories: [1, 2], ends: [undefined, 0], seatJoin: 'end', ...run('W', [-END_HALF, END_ENTRANCES[0], END_ENTRANCES[1], GUESTS_FROM], named('Y', [1, 2, 3])) },
+      { tier: 1, vomitories: [1], ends: [0, undefined], seatJoin: 'start', ...run('W', [GUESTS_FROM, END_ENTRANCES[2], END_HALF], named('Y', [4, 5])) },
     ],
   },
   dressing: {
@@ -133,7 +121,6 @@ export const lauta: StadiumSpec = {
       shelter: { color: '#d9dcdc', opacity: 1 },
     },
   },
-  soldOut: ['S-5', 'Y-1'],
   omitSeat: ({ slot, row, along, depth }) => {
     const { half, stair, row: first } = (slot === 'N' ? mainStand : stand).portal!
     const upper = slot === 'N' && depth > mainWing.d0

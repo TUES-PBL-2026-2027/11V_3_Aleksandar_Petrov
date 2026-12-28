@@ -6,9 +6,9 @@ import { buildPlayerGeometry } from './Player'
 import { POSE_NAMES } from './poses'
 import { buildScenario, pickScenario } from './scenarios'
 import { matchKits } from './spec'
-import { clubs } from '../demo/clubs'
+import { kits as shirts } from '../demo/clubs'
 
-const kits = matchKits(clubs.levski.kits, clubs.cskaSofia.kits)
+const kits = matchKits(shirts.levski, shirts.cskaSofia)
 
 let model
 const seat = { x: 0, y: 7, z: 43 }

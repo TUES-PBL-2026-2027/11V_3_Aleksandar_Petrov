@@ -1,7 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { inVomitory, slotLength } from '../stadium/geometry'
 import type { SlotId } from '../stadium/types'
-import { clubs } from './clubs'
 
 const open = { d0: 0, h0: 0.75, rows: 42, rowDepth: 0.84, rise: 0.36, fascia: 0.75 }
 const lower = { ...open, rows: 19 }
@@ -10,7 +9,7 @@ const vipStart = 0.2
 const centreStart = 0.4
 const centreEnd = 1 - centreStart
 const vipEnd = 1 - vipStart
-const terrace = (cuts: Cut[], vomitories: number[]): Deck[] => [{ tier: 0, priceFactor: 1, cuts, vomitories }]
+const terrace = (cuts: Cut[], vomitories: number[]): Deck[] => [{ tier: 0, cuts, vomitories }]
 
 // traced seat by seat from gh-14, one column per seat, row 37 first; orthophoto crops establish each panel's facing.
 const lion = [
@@ -67,31 +66,20 @@ function besideAisle(slot: SlotId, blockId: string, position: number, row: numbe
 
 export const vasilLevski: StadiumSpec = {
   id: 'vasil-levski',
-  name: '„Васил Левски“',
-  city: 'София',
   seed: 1953,
   shape: { a: 38, b: 0, r0: 54 },
   roof: { inner: 15.3, outer: 39.9, hInner: 20.5, hOuter: 23.5 },
   tiers: [open, lower, upper],
   seatWidth: 0.497,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 15 },
-    { id: 'VIP', within: 'A', price: 15 },
-    { id: 'B', name: 'Сектор Б', price: 10 },
-    { id: 'V', name: 'Сектор В', price: 15 },
-    { id: 'G', name: 'Сектор Г', price: 10 },
-    { id: 'GUESTS', within: 'A', price: 15, guests: ['A-10', 'A-14', 'A-13', 'A-12', 'A-11', 'A-8', 'A-9', 'A-15'] },
-  ],
   // what septemvri charged against levski on 2026-11-29: sector a 15, the vip lodge 50
-  ticketPrice: (stand, label, base) => stand === 'VIP' && label === 2 ? 50 : base,
   ring: {
     N: [
-      { tier: 1, priceFactor: 1, vomitories: [2], cuts: [['A', 14, vipStart], ['A', 13, 0.5 - vipStart], ['A', 12, 0.5 - vipStart], ['A', 11, vipStart]] },
-      { tier: 2, end: vipStart, priceFactor: 1, cuts: [['A', 8, 1]] },
-      { tier: 2, start: vipStart, end: centreStart, priceFactor: 1, vomitories: false, cuts: [['VIP', 3, 1, true]] },
-      { tier: 2, start: centreStart, end: centreEnd, priceFactor: 1, vomitories: false, cuts: [['VIP', 2, 1, true]] },
-      { tier: 2, start: centreEnd, end: vipEnd, priceFactor: 1, vomitories: false, cuts: [['VIP', 1, 1, true]] },
-      { tier: 2, start: vipEnd, priceFactor: 1, cuts: [['A', 9, 1]] },
+      { tier: 1, vomitories: [2], cuts: [['A', 14, vipStart], ['A', 13, 0.5 - vipStart], ['A', 12, 0.5 - vipStart], ['A', 11, vipStart]] },
+      { tier: 2, end: vipStart, cuts: [['A', 8, 1]] },
+      { tier: 2, start: vipStart, end: centreStart, vomitories: false, cuts: [['VIP', 3, 1]] },
+      { tier: 2, start: centreStart, end: centreEnd, vomitories: false, cuts: [['VIP', 2, 1]] },
+      { tier: 2, start: centreEnd, end: vipEnd, vomitories: false, cuts: [['VIP', 1, 1]] },
+      { tier: 2, start: vipEnd, cuts: [['A', 9, 1]] },
     ],
     NE: terrace([['A', 10, 1], ['G', 44, 1], ['G', 42, 1], ['G', 40, 1]], [1, 2, 3]),
     SE: terrace([['G', 38, 1], ['G', 36, 1], ['G', 35, 1], ['V', 32, 1]], [1, 2, 3]),
@@ -99,8 +87,6 @@ export const vasilLevski: StadiumSpec = {
     SW: terrace([['V', 29, 1], ['B', 26, 1], ['B', 24, 1], ['B', 22, 1]], [0, 1, 2, 3]),
     NW: terrace([['B', 20, 1], ['B', 18, 1], ['B', 17, 1], ['A', 15, 1]], [1, 2, 3]),
   },
-  soldOut: ['B-22', 'G-40'],
-  club: clubs.septemvri,
   dressing: {
     openAir: true,
     signFaces: ['round', 'serif'],

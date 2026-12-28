@@ -8,10 +8,10 @@ import { lauta } from '../demo/lauta'
 import { spartakVarna } from '../demo/spartakVarna'
 import { ticha } from '../demo/ticha'
 import { vasilLevski } from '../demo/vasilLevski'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { buildStandMap } from './blockMap'
 
-const stadiums = [balgarskaArmia, georgiAsparuhov, vasilLevski, hristoBotev, huvepharmaArena, lauta, ticha, spartakVarna, dunav].map(buildStadium)
+const stadiums = [balgarskaArmia, georgiAsparuhov, vasilLevski, hristoBotev, huvepharmaArena, lauta, ticha, spartakVarna, dunav].map(shopStadium)
 
 describe('stand block map', () => {
   it('includes every block of every stand across all stadiums with valid grid bounds', () => {

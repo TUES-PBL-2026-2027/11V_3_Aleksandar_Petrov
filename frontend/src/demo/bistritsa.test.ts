@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { bistritsa, PIT, VIP } from './bistritsa'
 
-const stadium = buildStadium(bistritsa)
+const stadium = shopStadium(bistritsa)
 const block = (id: string) => stadium.blocks.find((b) => b.id === id)!
 const places = (standing: boolean) => stadium.blocks.filter((b) => !!b.standing === standing).flatMap((b) => b.seats)
 const inRow = (id: string, row: number) => block(id).seats.filter((s) => s.row === row)

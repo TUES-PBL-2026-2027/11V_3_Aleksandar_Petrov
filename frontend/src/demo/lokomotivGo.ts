@@ -1,7 +1,6 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // a wide old oval round a clay track, dug into the slope: black and white blocks beside a red roofed stand, wooden benches all round the rest, after the satellite and photos up to 2026, see memory/lokomotiv-go.md
 /** every bend's own circle: it turns round (x, z) and its low front wall is r away from that */
@@ -55,7 +54,7 @@ const WHITES = ['A-1', 'B-1', 'V-1', 'V-3']
 
 const START: Partial<Record<SlotId, number>> = { NE: -90, SE: 0, SW: 90, NW: 180 }
 const deck = (tier: keyof typeof TIERS, start: number, end: number, stand: string, label: number, ends?: Deck['ends'], rest: Partial<Deck> = {}): Deck =>
-  ({ tier: at(tier), start, end, cuts: [[stand, label, 1]], ends, priceFactor: 1, vomitories: false, ...rest })
+  ({ tier: at(tier), start, end, cuts: [[stand, label, 1]], ends, vomitories: false, ...rest })
 /** one block between two angles; it may run on over the end of its slot */
 const turn = (slot: keyof typeof BENDS, tier: keyof typeof TIERS, from: number, to: number, stand: string, label: number, ends?: Deck['ends'], rest: Partial<Deck> = {}) =>
   deck(tier, (from - START[slot]!) / 90, (to - START[slot]!) / 90, stand, label, ends, rest)
@@ -68,23 +67,12 @@ const { NW, NE, SE, SW } = CURVES
 
 export const lokomotivGo: StadiumSpec = {
   id: 'lokomotiv-go',
-  name: '„Локомотив“',
-  city: 'Горна Оряховица',
-  club: clubs.lokomotivGo,
   seed: 1932,
   shape,
   roof: { inner: 59.5, outer: 73, hInner: 11.6, hOuter: 9.4 },
   tiers: Object.values(TIERS),
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 10 },
-    { id: 'B', name: 'Сектор Б', price: 6 },
-    { id: 'V', name: 'Сектор В', price: 6 },
-    { id: 'G', name: 'Сектор Г', price: 6 },
-    { id: 'GUESTS', within: 'G', price: 6, guests: ['G-1', 'G-2', 'G-3'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     NW: [
       bench('NW', 't8', NW[0], NW[1], 9, [0.2, 0.7]),
@@ -117,7 +105,6 @@ export const lokomotivGo: StadiumSpec = {
       seats: { pad: '#2b2c30', back: '#1f2023' }, shelter: { color: '#e6e2d3', opacity: 1, frame: '#e9ebec' },
     },
   },
-  soldOut: ['V-2', 'B-1'],
   // the highest rows stop short where the terraces step down towards the gates
   omitSeat: ({ blockId, row, blockPosition }) => {
     const cut = CUTS[blockId]

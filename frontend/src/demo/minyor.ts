@@ -1,7 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt, slotLength } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // +x the clubhouse end, -x the bare curve, -z Сектор А cut into the hill, +z Сектор Б; see memory/minyor.md
 const shape: BowlShape = { a: 45, b: 8, r0: 42.5, centerZ: -2.7, bends: { NW: { x: -43, r0: 44.5 }, NE: { x: 39.2, r0: 43 } } }
@@ -68,7 +67,7 @@ const CRESTS: Record<string, { from: number; yellow: (col: number, cols: number)
 const north = (x: number) => slotAt(shape, 'N', x)
 const south = (x: number) => slotAt(shape, 'S', -x)
 const deck = (tier: number, start: number, end: number, cut: Cut, rest: Partial<Deck> = {}): Deck =>
-  ({ tier, start, end, cuts: [cut], priceFactor: 1, vomitories: false, ...rest })
+  ({ tier, start, end, cuts: [cut], vomitories: false, ...rest })
 const main = MAIN_STAIRS.slice(1).map((x, i) => deck(0, north(MAIN_STAIRS[i]), north(x), ['A', i + 3, 1]))
 const opposite = FAR_STAIRS.slice(1).map((x, i) => deck(2, south(FAR_STAIRS[i]), south(x), ['B', i + 3, 1]))
 /** how much of its slot each block with a picture takes up */
@@ -83,9 +82,6 @@ const column = (blockId: string, slot: SlotId, position: number, depth: number) 
 
 export const minyor: StadiumSpec = {
   id: 'minyor',
-  name: '„Миньор“',
-  city: 'Перник',
-  club: clubs.minyor,
   seed: 1919,
   shape,
   // open all round: only the cameras read it
@@ -93,13 +89,6 @@ export const minyor: StadiumSpec = {
   tiers: [terrace, upper, far, curve],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 10 },
-    { id: 'B', name: 'Сектор Б', price: 8 },
-    { id: 'V', name: 'Сектор В', price: 5 },
-    { id: 'GUESTS', within: 'V', price: 5, guests: ['V-2', 'V-3'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     N: [...main, deck(1, north(UPPER.from), north(UPPER.to), ['A', 9, 1], { ends: [0, 0] })],
     NE: [deck(0, 0, TURNS.neStair, ['A', 7, 1]), deck(0, TURNS.neStair, TURNS.neEnd, ['A', 8, 1])],
@@ -131,7 +120,6 @@ export const minyor: StadiumSpec = {
       shelter: { color: '#1d1d20', opacity: 1 },
     },
   },
-  soldOut: ['A-8', 'B-2'],
   paint: ({ stand, blockId, slot, row, blockPosition, depth, along, rand }) => {
     const pick = (yellow: boolean) => (yellow ? YELLOW : BLACK)[Math.floor(rand() * 3)]
     // pairs of yellow and black: stripes in Сектор Б, a chequer on the small terrace

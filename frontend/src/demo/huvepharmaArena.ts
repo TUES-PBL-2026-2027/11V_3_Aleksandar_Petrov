@@ -1,6 +1,5 @@
 import type { Cut, StadiumSpec } from '../stadium/build'
 import type { SlotId, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // four separate stands with open corners, measured on the satellite and drone photos, see memory/huvepharma-arena.md
 const shape = { a: 61.6, b: 40.3, r0: 0 }
@@ -101,31 +100,21 @@ export const CENTRE = [3, 4, 5]
 
 export const huvepharmaArena: StadiumSpec = {
   id: 'huvepharma-arena',
-  name: '„Хювефарма Арена“',
-  city: 'Разград',
-  club: clubs.ludogorets,
   seed: 1945,
   shape,
   roof: { inner: ROOF.front, outer: ROOF.back, hInner: ROOF.top, hOuter: ROOF.top },
   tiers: [newStand, motiStand, oldStand, centreLower, centreUpper],
   seatWidth: SEAT,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 8 },
-    { id: 'B', name: 'Сектор Б „Моци“', price: 5 },
-    { id: 'V', name: 'Сектор В', price: 6 },
-    { id: 'G', name: 'Сектор Г', price: 5 },
-    { id: 'GUESTS', within: 'G', price: 5, guests: ['G-1', 'G-2', 'G-3', 'G-4'] },
-  ],
   ring: {
     N: [
-      { tier: 2, priceFactor: 1, vomitories: false, ...run('N', MAIN_CUTS.slice(0, 3), named('A', [1, 2])) },
-      { tier: 3, priceFactor: 1, vomitories: false, notch: { front: TUNNEL_BOX.half, back: TUNNEL_BOX.half, rows: TUNNEL_BOX.rows }, ...run('N', [MAIN_CUTS[2], 0, MAIN_CUTS[3]], named('A', CENTRE.slice(0, 2))) },
-      { tier: 4, priceFactor: 1, vomitories: false, ...run('N', MAIN_CUTS.slice(2, 4), named('A', CENTRE.slice(2))) },
-      { tier: 2, priceFactor: 1, vomitories: false, ...run('N', MAIN_CUTS.slice(3), named('A', [6, 7, 8])) },
+      { tier: 2, vomitories: false, ...run('N', MAIN_CUTS.slice(0, 3), named('A', [1, 2])) },
+      { tier: 3, vomitories: false, notch: { front: TUNNEL_BOX.half, back: TUNNEL_BOX.half, rows: TUNNEL_BOX.rows }, ...run('N', [MAIN_CUTS[2], 0, MAIN_CUTS[3]], named('A', CENTRE.slice(0, 2))) },
+      { tier: 4, vomitories: false, ...run('N', MAIN_CUTS.slice(2, 4), named('A', CENTRE.slice(2))) },
+      { tier: 2, vomitories: false, ...run('N', MAIN_CUTS.slice(3), named('A', [6, 7, 8])) },
     ],
-    E: [{ tier: 0, priceFactor: 1, vomitories: [1, 2, 3], ...run('E', [-END_HALF, ...END_ENTRANCES, END_HALF], named('G', [1, 2, 3, 4])) }],
-    S: [{ tier: 0, priceFactor: 1, vomitories: [1, 2, 3, 4, 5], ...run('S', [-LONG_HALF, ...V_ENTRANCES, LONG_HALF], named('V', [1, 2, 3, 4, 5, 6])) }],
-    W: [{ tier: 1, priceFactor: 1, vomitories: [1, 2, 3], ...run('W', [-END_HALF, ...END_ENTRANCES, END_HALF], named('B', [1, 2, 3, 4])) }],
+    E: [{ tier: 0, vomitories: [1, 2, 3], ...run('E', [-END_HALF, ...END_ENTRANCES, END_HALF], named('G', [1, 2, 3, 4])) }],
+    S: [{ tier: 0, vomitories: [1, 2, 3, 4, 5], ...run('S', [-LONG_HALF, ...V_ENTRANCES, LONG_HALF], named('V', [1, 2, 3, 4, 5, 6])) }],
+    W: [{ tier: 1, vomitories: [1, 2, 3], ...run('W', [-END_HALF, ...END_ENTRANCES, END_HALF], named('B', [1, 2, 3, 4])) }],
   },
   dressing: {
     signFaces: ['plain', 'block'],
@@ -139,8 +128,6 @@ export const huvepharmaArena: StadiumSpec = {
       shelter: { color: '#c4d4d6', opacity: 0.16, clear: true },
     },
   },
-  soldOut: ['G-2', 'A-1'],
-  ticketPrice: (stand, label, base) => (stand === 'V' && (label === 3 || label === 4) ? 10 : stand === 'A' && CENTRE.includes(label) ? 15 : base),
   omitSeat: ({ slot, along, depth }) => slot === 'N' && depth < centreUpper.d0 && Math.abs(along) < TUNNEL_BOX.half + TUNNEL_BOX.stair,
   paint: ({ stand, blockId, slot, row, along, rand, depth }) => {
     const shades = slot === 'N' ? OLD_GREEN : GREEN

@@ -1,7 +1,6 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // metres from the pitch centre, with the clubhouse at negative z
 const SOUTH = -40.5
@@ -44,7 +43,7 @@ const tierIndex = { bare: 0, seated: 1, covered: 2 }
 type Profile = keyof typeof tierIndex
 const deck = (start: number, end: number, stand: string, label: number, profile: Profile): Deck => ({
   start, end, tier: tierIndex[profile], cuts: [[stand, label, 1]],
-  priceFactor: 1, vomitories: false,
+  vomitories: false,
   ...(profile === 'bare' ? { standingCapacity: 0 } : {}),
 })
 const straight = (slot: 'N' | 'S', from: number, to: number, stand: string, label: number, profile: Profile) => {
@@ -54,30 +53,17 @@ const straight = (slot: 'N' | 'S', from: number, to: number, stand: string, labe
 const arc = (slot: keyof typeof CURVES, i: number, stand: string, label: number, profile: Profile) =>
   deck(CURVES[slot][i] / 90, CURVES[slot][i + 1] / 90, stand, label, profile)
 const joined = (part: Deck, ends: Deck['ends']): Deck => ({ ...part, ends })
-const STANDARD = 10
 const YELLOW_BLOCKS = ['A-1', 'A-2', 'A-3', 'A-4', 'V-1', 'V-2', 'V-4']
 const COVERED_BLOCKS = ['A-3', 'A-4', 'A-5', 'A-6']
 
 export const druzhba: StadiumSpec = {
   id: 'druzhba',
-  name: '„Дружба“',
-  city: 'Добрич',
-  club: clubs.dobrudzha,
   seed: 1919,
   shape: SHAPE,
   roof: { inner: 0, outer: 0, hInner: ROOF.under, hOuter: ROOF.crest },
   tiers: [bare, seated, covered],
   seatWidth: 0.5,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: STANDARD },
-    { id: 'VIP', within: 'A', price: 20 },
-    { id: 'V', name: 'Сектор В', price: STANDARD },
-    { id: 'C', name: 'Южна Дъга', price: STANDARD, closed: true },
-    { id: 'D', name: 'Северна Дъга', price: STANDARD, closed: true },
-    { id: 'GUESTS', within: 'V', price: 10, guests: ['V-6'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     NW: [
       arc('NW', 0, 'C', 3, 'bare'),
@@ -115,7 +101,6 @@ export const druzhba: StadiumSpec = {
       arc('SW', 2, 'C', 2, 'bare'),
     ],
   },
-  soldOut: ['A-2', 'V-4'],
   omitSeat: ({ stand, row, blockId }) => stand !== 'VIP' && row <= (COVERED_BLOCKS.includes(blockId) ? 2 : 5),
   paint: ({ stand, blockId }) => stand === 'VIP' ? SEAT_COLOURS.vip : YELLOW_BLOCKS.includes(blockId)
     ? SEAT_COLOURS.yellow : SEAT_COLOURS.green,

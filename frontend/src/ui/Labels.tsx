@@ -2,13 +2,12 @@ import { useFrame } from '@react-three/fiber'
 import { memo, useCallback, useLayoutEffect, useRef } from 'react'
 import { Matrix4, Vector3 } from 'three'
 import { formatPrice } from '../format'
-import { minPrice, stadium, standSoldOut, useStore, type Hover } from '../store'
+import { minPrice, onSale, stadium, useStore, type Hover } from '../store'
 import { standCentre } from './blockMap'
 
 type Label = {
   id: string
   name: string
-  price: string
   closed?: boolean
   guests?: boolean
   position: Vector3
@@ -120,8 +119,7 @@ export function LabelProjector() {
 }
 
 const sectors: Label[] = stadium.stands.map(({ id, name, closed, guests }) => ({
-  id, name, closed: standSoldOut.has(id), guests, position: new Vector3(...standCentre(stadium, id)),
-  price: closed ? 'Затворено' : standSoldOut.has(id) ? 'Разпродадено' : `От ${formatPrice(minPrice(id))}`,
+  id, name, closed, guests, position: new Vector3(...standCentre(stadium, id)),
 }))
 
 export function Labels() {
@@ -146,6 +144,8 @@ export function Labels() {
 
 const MapLabel = memo(function MapLabel({ label, index }: { label: Label; index: number }) {
   const hot = useStore((s) => s.hover?.kind === 'stand' && s.hover.id === label.id)
+  const soldOut = useStore((s) => s.standSoldOut.has(label.id))
+  const price = label.closed ? 'Затворено' : !onSale ? 'Не е в продажба' : soldOut ? 'Разпродадено' : `От ${formatPrice(minPrice(label.id))}`
   const leader = useRef<HTMLSpanElement>(null)
   const attach = useCallback((element: HTMLDivElement | null) => {
     if (!element) return
@@ -168,17 +168,17 @@ const MapLabel = memo(function MapLabel({ label, index }: { label: Label; index:
         type="button"
         className={`tag fade tag--sector${label.guests ? ' tag--guests' : ''}${hot ? ' is-hot' : ''}`}
         style={{ animationDelay: `${Math.min(index, 6) * 12}ms` }}
-        disabled={label.closed}
-        aria-label={`${label.guests ? `Гости, ${label.name}` : label.name}, ${label.price}`}
+        disabled={soldOut}
+        aria-label={`${label.guests ? `Гости, ${label.name}` : label.name}, ${price}`}
         onClick={() => goStand(label.id)}
-        onPointerEnter={() => !label.closed && setHover(hover)}
+        onPointerEnter={() => !soldOut && setHover(hover)}
         onPointerLeave={() => setHover(null)}
-        onFocus={() => !label.closed && setHover(hover)}
+        onFocus={() => !soldOut && setHover(hover)}
         onBlur={() => setHover(null)}
       >
         {label.guests && <span className="tag__eyebrow">Гости</span>}
         <span className="tag__name">{label.name}</span>
-        <span className="tag__price">{label.price}</span>
+        <span className="tag__price">{price}</span>
       </button>
     </div>
   )

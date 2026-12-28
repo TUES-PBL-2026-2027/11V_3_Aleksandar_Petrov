@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { lovech } from './lovech'
 
-const stadium = buildStadium(lovech)
+const stadium = shopStadium(lovech)
 const seats = (id: string) => stadium.blocks.find((b) => b.id === id)!.seats
 /** a block's seats as text, highest row first */
 const drawn = (id: string) => {

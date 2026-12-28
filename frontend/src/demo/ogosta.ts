@@ -1,7 +1,6 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // separate stands round a red track by the river, after the satellite and club photos up to 2026, see memory/ogosta.md
 export const RING = 50.6
@@ -71,10 +70,10 @@ type Ends = [number | undefined, number | undefined]
 /** one block between two angles; it may run on over the end of its slot */
 const turn = (slot: SlotId, tier: number, from: number, to: number, stand: string, label: number, ends: Ends, rest: Partial<Deck> = {}): Deck => {
   const s = (deg: number) => (deg - START[slot]!) / 90
-  return { tier, start: s(from), end: s(to), cuts: [[stand, label, 1]], ends, priceFactor: 1, vomitories: false, ...rest }
+  return { tier, start: s(from), end: s(to), cuts: [[stand, label, 1]], ends, vomitories: false, ...rest }
 }
 const straight = (tier: number, start: number, end: number, stand: string, label: number, ends?: Ends): Deck =>
-  ({ tier, start, end, cuts: [[stand, label, 1]], ends, priceFactor: 1, vomitories: false })
+  ({ tier, start, end, cuts: [[stand, label, 1]], ends, vomitories: false })
 /** places on the bare steps: half a metre each */
 const places = (from: number, to: number, t: TierProfile) =>
   ({ standingCapacity: Math.round((to - from) * Math.PI / 180 * (RING + t.d0 + t.rows * t.rowDepth / 2) * t.rows / 0.5) })
@@ -88,9 +87,6 @@ const inBend = (along: number, depth: number) => along / (RING + depth) * 180 / 
 
 export const ogosta: StadiumSpec = {
   id: 'ogosta',
-  name: '„Огоста“',
-  city: 'Монтана',
-  club: clubs.montana,
   seed: 1921,
   shape,
   // the box is the stadium's own scenery: only the cameras read this one
@@ -98,16 +94,6 @@ export const ogosta: StadiumSpec = {
   tiers: [main, middle, bend, steel, far],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 5 },
-    { id: 'VIPS', within: 'A', price: 10 },
-    { id: 'VIPN', within: 'A', price: 10 },
-    { id: 'B', name: 'Сектор Б', price: 5 },
-    { id: 'V', name: 'Сектор В', price: 5 },
-    { id: 'G', name: 'Сектор Г', price: 5 },
-    { id: 'GUESTS', within: 'G', price: 5, guests: ['G-1', 'G-2', 'G-3'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     NW: [
       turn('NW', 3, SOUTH[0], SOUTH[1], 'G', 1, [0.2, 0.5], places(SOUTH[0], SOUTH[1], steel)),
@@ -139,7 +125,6 @@ export const ogosta: StadiumSpec = {
       seats: { pad: '#2456b8', back: '#1a4391' }, shelter: { color: '#2b57a6', opacity: 1 },
     },
   },
-  soldOut: ['A-3', 'B-3'],
   omitSeat: ({ blockId, row, along, depth }) => {
     if (blockId === 'VIPS-1') return row >= BOX.row && along > BOX.x[0] - SEAT / 2
     if (blockId === 'VIPN-2') return row <= PLATFORM_ROWS || (row >= BOX.row && along < BOX.x[1] + SEAT / 2)

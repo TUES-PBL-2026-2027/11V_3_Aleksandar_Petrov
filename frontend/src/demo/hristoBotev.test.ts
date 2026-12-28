@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { EYE_HEIGHT, PITCH } from '../stadium/geometry'
 import { hristoBotev } from './hristoBotev'
 
-const stadium = buildStadium(hristoBotev)
+const stadium = shopStadium(hristoBotev)
 const seats = stadium.blocks.flatMap((b) => b.seats)
 const block = (id: string) => stadium.blocks.find((b) => b.id === id)!
 
@@ -12,7 +12,7 @@ describe('stadion hristo botev (koleja)', () => {
     expect(seats.length).toBeGreaterThanOrEqual(Math.round(18_777 * 0.95))
     expect(seats.length).toBeLessThanOrEqual(Math.round(18_777 * 1.05))
     expect(new Set(seats.map((s) => s.id)).size).toBe(seats.length)
-    expect(buildStadium(hristoBotev).blocks.flatMap((b) => b.seats.map((s) => s.id))).toEqual(seats.map((s) => s.id))
+    expect(shopStadium(hristoBotev).blocks.flatMap((b) => b.seats.map((s) => s.id))).toEqual(seats.map((s) => s.id))
   })
 
   it('builds Central Stand blocks 1-7, upper 8/9 and three VIP lodges aligned with the lower deck', () => {

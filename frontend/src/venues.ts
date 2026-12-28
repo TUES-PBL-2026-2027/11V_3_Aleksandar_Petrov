@@ -1,4 +1,6 @@
+import { clubOf, stadiumRow } from './catalog'
 import type { StadiumSpec } from './stadium/build'
+import type { Club } from './stadium/types'
 import type { horizons } from './demo/horizons'
 import { aleksandarShalamanov } from './demo/aleksandarShalamanov'
 import { balgarskaArmia } from './demo/balgarskaArmia'
@@ -28,7 +30,8 @@ import { ticha } from './demo/ticha'
 import { vasilLevski } from './demo/vasilLevski'
 import { STADIUM_OUTLINES } from './map/outlines'
 
-export interface Venue {
+/** where a stadium stands and what it looks like */
+interface Site {
   spec: StadiumSpec
   coords: [number, number]
   /** compass direction of the scene's +x */
@@ -41,7 +44,14 @@ export interface Venue {
   satellite?: 'esri'
 }
 
-export const venues: Venue[] = [
+/** a site with what the catalog says about it */
+export interface Venue extends Site {
+  readonly name: string
+  readonly city: string
+  readonly club: Club
+}
+
+const sites: Site[] = [
   { spec: balgarskaArmia, coords: [23.33977, 42.68417], bearing: 44.3, horizon: 'sofia', footprint: [182, 154], outline: STADIUM_OUTLINES['balgarska-armia'], satellite: 'esri' },
   { spec: georgiAsparuhov, coords: [23.36326, 42.70537], bearing: 337, horizon: 'sofia', footprint: [212, 168], outline: STADIUM_OUTLINES['georgi-asparuhov'] },
   { spec: vasilLevski, coords: [23.33525, 42.68756], bearing: 49.1, horizon: 'sofia', footprint: [258, 188], outline: STADIUM_OUTLINES['vasil-levski'] },
@@ -70,8 +80,13 @@ export const venues: Venue[] = [
   { spec: lokomotivGo, coords: [25.6804779, 43.1235813], bearing: 359.2, horizon: 'gornaOryahovitsa', footprint: [212, 152], outline: STADIUM_OUTLINES['lokomotiv-go'] },
 ]
 
-/** what stands round a stadium, written by scripts/world.py */
-export const worldUrl = (id: string) => `/assets/world/${id}.json`
+// read on use, so the catalog script can load the specs with no data
+export const venues: Venue[] = sites.map((site) => ({
+  ...site,
+  get name() { return stadiumRow(site.spec.id).name },
+  get city() { return stadiumRow(site.spec.id).city },
+  get club() { return clubOf(stadiumRow(site.spec.id).clubSlug) },
+}))
 
 const id = new URLSearchParams(globalThis.location?.search).get('stadium')
 export const currentVenue = venues.find(({ spec }) => spec.id === id)

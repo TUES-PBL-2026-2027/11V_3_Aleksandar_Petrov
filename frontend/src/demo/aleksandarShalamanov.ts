@@ -1,7 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { pathPoint, slotAt, slotLength, SLOTS } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 const centerZ = -4.5
 const shape: BowlShape = { a: 40, b: 0, r0: 50, centerZ }
@@ -27,7 +26,7 @@ export const SLAVIA_MAST_HEIGHT = 28
 export const SLAVIA_REAR = { walkRise: 0.28, walkWidth: 3.2, bankRun: 10.5, footY: -0.25 } as const
 
 const deck = (start: number, end: number, cuts: Cut[], profile: TierProfile, ends: Deck['ends'] = [0, 0], standingCapacity?: number, tier = 0): Deck =>
-  ({ tier, start, end, cuts, profile, ends, standingCapacity, priceFactor: 1, vomitories: false })
+  ({ tier, start, end, cuts, profile, ends, standingCapacity, vomitories: false })
 const n = (x: number) => slotAt(shape, 'N', x)
 const endOffset = (z: number) => Math.asin((z - centerZ) / shape.r0) / (Math.PI / 2)
 const eastNorthEnd = 1 + endOffset(-SLAVIA_END.gap.east / 2)
@@ -65,21 +64,12 @@ const lawn = SLOTS.filter((slot) => slotLength(shape, slot, 0) > 0).flatMap((slo
 
 export const aleksandarShalamanov: StadiumSpec = {
   id: 'aleksandar-shalamanov',
-  name: '„Александър Шаламанов“',
-  city: 'София',
-  club: clubs.slavia,
   seed: 1913,
   shape,
   roof: { inner: 27.5, outer: 48, hInner: SLAVIA_MAIN.canopyY[1], hOuter: SLAVIA_MAIN.canopyY[0] },
   tiers: [terrace, upper],
   seatWidth,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 15 },
-    { id: 'B', name: 'Сектор Б', price: 15 },
-    { id: 'V', name: 'Сектор В', price: 15 },
-    { id: 'GUESTS', within: 'B', price: 15, guests: ['B-1', 'B-2', 'B-3', 'B-4'] },
-  ],
   ring: {
     N: [
       deck(0, n(tunnelLeft), [['A', 4, 1]], main, [0, 0]),
@@ -120,7 +110,6 @@ export const aleksandarShalamanov: StadiumSpec = {
       shelter: { color: '#e4e6e3', opacity: 0.22, clear: true, frame: '#deded8' },
     },
   },
-  soldOut: ['A-7', 'V-6'],
   paint: ({ blockId, blockPosition, row, rand }) => {
     const bank = banks[blockId]
     let white = blockId === 'A-10'

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildStadium } from '../stadium/build'
+import { shopStadium } from '../testCatalog'
 import { lauta } from './lauta'
 
-const stadium = buildStadium(lauta)
+const stadium = shopStadium(lauta)
 const seats = stadium.blocks.flatMap((b) => b.seats)
 const count = (...stands: string[]) => stadium.blocks.filter((b) => stands.includes(b.id[0])).reduce((n, b) => n + b.seats.length, 0)
 
@@ -20,13 +20,10 @@ describe('„Христо Бонев“', () => {
 
   it('has unique stable seat ids and no empty block', () => {
     expect(new Set(seats.map((s) => s.id)).size).toBe(seats.length)
-    expect(buildStadium(lauta).blocks.flatMap((b) => b.seats.map((s) => s.id))).toEqual(seats.map((s) => s.id))
+    expect(shopStadium(lauta).blocks.flatMap((b) => b.seats.map((s) => s.id))).toEqual(seats.map((s) => s.id))
     expect(Math.min(...stadium.blocks.map((b) => b.seats.length))).toBeGreaterThan(50)
   })
 
-  it('sells every block at the price of its stand', () => {
-    for (const { id, standId, price } of stadium.blocks) expect(price, id).toBe(lauta.stands.find((s) => s.id === standId)!.price)
-  })
 
   it('leaves no two seats of a row on top of each other', () => {
     for (const block of stadium.blocks) for (const [i, s] of block.seats.entries()) {

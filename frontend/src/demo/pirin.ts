@@ -1,7 +1,6 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // one long seated stand on the hillside and two parts of bare steps round the bend beside it, after the satellite and photos of 2022 to 2026, see memory/pirin.md
 /** the first row on the straight stands at z = -RING; the bend turns round (BEND.x, BEND.r0 - RING) */
@@ -80,20 +79,17 @@ const BLOCK_START: Record<string, number> = Object.fromEntries([0, 1, 2, 3, 4].m
 BLOCK_START['A-6'] = BLOCK_START['A-3']
 
 const block = (tier: number, i: number, label: number, rest: Partial<Deck> = {}): Deck => ({
-  tier, start: north(STAIRS.x[i]), end: north(STAIRS.x[i + 1]), cuts: [['A', label, 1]], priceFactor: 1, vomitories: false,
+  tier, start: north(STAIRS.x[i]), end: north(STAIRS.x[i + 1]), cuts: [['A', label, 1]], vomitories: false,
   ends: [i ? undefined : STAIRS.first, i < 4 ? undefined : STAIRS.last], ...rest,
 })
 /** bare steps: half a metre a place */
 const bench = (t: TierProfile, tier: number, from: number, to: number, label: number, ends: Deck['ends']): Deck => ({
-  tier, start: (from + 90) / 90, end: (to + 90) / 90, cuts: [['B', label, 1]], priceFactor: 1, vomitories: false, ends,
+  tier, start: (from + 90) / 90, end: (to + 90) / 90, cuts: [['B', label, 1]], vomitories: false, ends,
   standingCapacity: Math.round((to - from) * Math.PI / 180 * (BEND.r0 + t.d0 + t.rows * t.rowDepth / 2) * t.rows / 0.5),
 })
 
 export const pirin: StadiumSpec = {
   id: 'pirin',
-  name: '„Христо Ботев“',
-  city: 'Благоевград',
-  club: clubs.pirin,
   seed: 1922,
   shape,
   // there is no roof: only the cameras read this one
@@ -101,12 +97,6 @@ export const pirin: StadiumSpec = {
   tiers: [main, low, high, steps, far],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 5 },
-    { id: 'B', name: 'Сектор Б', price: 5 },
-    { id: 'GUESTS', within: 'B', price: 8, guests: ['B-1', 'B-2'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     N: [
       block(0, 0, 1, { topInset: CORNER }),
@@ -131,7 +121,6 @@ export const pirin: StadiumSpec = {
       seats: { pad: '#0f5a3c', back: '#0c4630' }, shelter: { color: '#1f6a45', opacity: 1 },
     },
   },
-  soldOut: ['A-6'],
   omitSeat: ({ blockId, row, along }) => blockId === 'A-1' && cornerRow(row) > 0 && along < STAIRS.x[0] + CORNER[cornerRow(row) - 1],
   paint: ({ blockId, row, along, rand }) => {
     const col = Math.floor((along - BLOCK_START[blockId]) / SEAT)

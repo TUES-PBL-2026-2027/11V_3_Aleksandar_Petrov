@@ -1,7 +1,6 @@
 import type { Cut, Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // one ring of terraces round an eight-lane track, sunk into the ground except on the east, see memory/dunav.md
 const RING = 54.9
@@ -58,34 +57,21 @@ const SEAT = 0.6
 
 /** a stretch of a bend between two of its stairs */
 const arc = (slot: keyof typeof CURVES, i: number, cut: Cut, rest: Partial<Deck> = {}): Deck => ({
-  tier: 0, start: CURVES[slot][i] / 90, end: CURVES[slot][i + 1] / 90, cuts: [cut], priceFactor: 1, vomitories: false, ...rest,
+  tier: 0, start: CURVES[slot][i] / 90, end: CURVES[slot][i + 1] / 90, cuts: [cut], vomitories: false, ...rest,
 })
 const straight = (start: number, end: number, cut: Cut, rest: Partial<Deck> = {}): Deck =>
-  ({ tier: 0, start, end, cuts: [cut], priceFactor: 1, vomitories: false, ...rest })
+  ({ tier: 0, start, end, cuts: [cut], vomitories: false, ...rest })
 const closed = { tier: 2, standingCapacity: 700 }
 const BEND = Math.PI / 180
 
 export const dunav: StadiumSpec = {
   id: 'dunav',
-  name: '„Дунав“',
-  city: 'Русе',
-  club: clubs.dunav,
   seed: 1949,
   shape,
   roof: { inner: 1.6, outer: 16.6, hInner: 9, hOuter: 7.6 },
   tiers: [ring, covered, bare],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 12 },
-    { id: 'VIP', within: 'A', price: 15 },
-    { id: 'B', name: 'Сектор Б', price: 12 },
-    { id: 'V', name: 'Сектор В', price: 12 },
-    { id: 'G', name: 'Сектор Г', price: 12 },
-    { id: 'GUESTS', within: 'G', price: 12, guests: ['G-12', 'G-13', 'G-14'] },
-    { id: 'D', name: 'Стари пейки', price: 12, closed: true },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     NW: [arc('NW', 0, ['D', 17, 1], closed), arc('NW', 1, ['A', 1, 1]), arc('NW', 2, ['A', 2, 1])],
     N: [
@@ -95,7 +81,7 @@ export const dunav: StadiumSpec = {
     ],
     NE: [
       {
-        tier: 0, start: CURVES.NE[0] / 90, end: CURVES.NE[2] / 90, priceFactor: 1, vomitories: false, notch: SPRINT,
+        tier: 0, start: CURVES.NE[0] / 90, end: CURVES.NE[2] / 90, vomitories: false, notch: SPRINT,
         cuts: [['A', 5, CURVES.NE[1] - CURVES.NE[0]], ['B', 6, CURVES.NE[2] - CURVES.NE[1]]],
       },
       arc('NE', 2, ['B', 7, 1]),
@@ -119,7 +105,6 @@ export const dunav: StadiumSpec = {
       seats: { pad: '#22314f', back: '#1b2740' }, shelter: { color: '#2a63b8', opacity: 0.85 },
     },
   },
-  soldOut: ['V-9', 'A-1'],
   // the sprint pocket, and the foot of the mast beside its stair
   omitSeat: ({ blockId, slot, row, along, depth }) => {
     if (slot !== 'NE') return false

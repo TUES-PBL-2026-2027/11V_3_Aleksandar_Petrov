@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { parseRoute, routeUrl, type AppRoute, type MapTarget } from './navigation'
 import { loadScenery } from './scene/scenery'
-import { currentVenue, worldUrl, type Venue } from './venues'
+import { worldUrl } from './preloadViewer'
+import { currentVenue, type Venue } from './venues'
 
 const Viewer = lazy(async () => {
   const id = currentVenue!.spec.id

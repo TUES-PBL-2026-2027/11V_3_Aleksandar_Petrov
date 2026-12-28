@@ -1,7 +1,6 @@
 import type { Deck, StadiumSpec } from '../stadium/build'
 import { slotAt } from '../stadium/geometry'
 import type { BowlShape, SlotId, TierProfile } from '../stadium/types'
-import { clubs } from './clubs'
 
 // four stands close to the pitch, three of them under one roof, after the satellite, the club's seating plan and photos up to 2025, see memory/lovech.md
 export const CENTER_Z = -2.85
@@ -63,16 +62,13 @@ const LETTERS = { top: 12, columns: 38 }
 const START: Partial<Record<SlotId, number>> = { NE: -90, SE: 0, SW: 90, NW: 180 }
 type Ends = [number | undefined, number | undefined]
 const deck = (tier: number, start: number, stop: number, stand: string, label: number, ends?: Ends): Deck =>
-  ({ tier, start, end: stop, cuts: [[stand, label, 1]], ends, priceFactor: 1, vomitories: false })
+  ({ tier, start, end: stop, cuts: [[stand, label, 1]], ends, vomitories: false })
 /** one block between two angles, clockwise from +x */
 const turn = (slot: SlotId, tier: number, from: number, to: number, stand: string, label: number, ends?: Ends) =>
   deck(tier, (from - START[slot]!) / 90, (to - START[slot]!) / 90, stand, label, ends)
 
 export const lovech: StadiumSpec = {
   id: 'lovech',
-  name: '„Градски стадион“',
-  city: 'Ловеч',
-  club: clubs.lovech,
   seed: 1921,
   shape,
   // the roofs are the stadium's own scenery: only the cameras read this one
@@ -80,16 +76,6 @@ export const lovech: StadiumSpec = {
   tiers: [main, box, side, gallery, long, end],
   seatWidth: SEAT,
   numberFromFirstSeat: true,
-  stands: [
-    { id: 'A', name: 'Сектор А', price: 5 },
-    { id: 'L', within: 'A', price: 10 },
-    { id: 'VIP', within: 'A', price: 10 },
-    { id: 'B', name: 'Сектор Б', price: 5 },
-    { id: 'V', name: 'Сектор В', price: 5 },
-    { id: 'G', name: 'Сектор Г', price: 5 },
-    { id: 'GUESTS', within: 'G', price: 5, guests: ['G-1', 'G-2'] },
-  ],
-  ticketPrice: (_stand, _label, base) => base,
   ring: {
     NW: [turn('NW', 2, 235.6, 268, 'A', 3, [0.3, 0.2])],
     N: [
@@ -121,7 +107,6 @@ export const lovech: StadiumSpec = {
       seats: { pad: '#0f8268', back: '#0b6450' }, shelter: { color: '#2f7d52', opacity: 1 },
     },
   },
-  soldOut: ['V-3', 'G-2'],
   // a mast stands in the middle of this one
   omitSeat: ({ blockId, along, depth }) => {
     if (blockId !== 'A-4') return false
