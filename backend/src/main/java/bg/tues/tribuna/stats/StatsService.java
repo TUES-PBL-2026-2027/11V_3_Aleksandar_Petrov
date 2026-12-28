@@ -12,6 +12,7 @@ import bg.tues.tribuna.match.SectorStatusTotals;
 import bg.tues.tribuna.order.OrderRepository;
 import bg.tues.tribuna.order.OrderStatus;
 import bg.tues.tribuna.stadium.StadiumRepository;
+import bg.tues.tribuna.ticket.SectorRevenue;
 import bg.tues.tribuna.ticket.TicketRepository;
 import java.util.function.ToLongFunction;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 @Service
 // every query of one report must see the same snapshot, or counts and revenue disagree
@@ -89,9 +91,12 @@ public class StatsService {
     }
 
     private List<SectorStats> collectSectorStats(Long matchId) {
+        Map<String, BigDecimal> revenue = ticketRepository.sumBySector(matchId, OrderStatus.PAID).stream()
+                .collect(Collectors.toMap(SectorRevenue::sectorCode, SectorRevenue::revenue));
         Map<String, SectorAccumulator> bySector = new TreeMap<>();
         for (SectorStatusTotals totals : matchSeatRepository.sumBySectorAndStatus(matchId)) {
-            bySector.computeIfAbsent(totals.sectorCode(), code -> new SectorAccumulator(code, totals.sectorName()))
+            bySector.computeIfAbsent(totals.sectorCode(), code -> new SectorAccumulator(
+                    code, totals.sectorName(), revenue.getOrDefault(code, BigDecimal.ZERO)))
                     .add(totals);
         }
         return bySector.values().stream().map(SectorAccumulator::toSectorStats).toList();
@@ -108,11 +113,12 @@ public class StatsService {
         private long sold;
         private long held;
         private long free;
-        private BigDecimal revenue = BigDecimal.ZERO;
+        private final BigDecimal revenue;
 
-        private SectorAccumulator(String code, String name) {
+        private SectorAccumulator(String code, String name, BigDecimal revenue) {
             this.code = code;
             this.name = name;
+            this.revenue = revenue;
         }
 
         private void add(SectorStatusTotals totals) {
@@ -120,10 +126,7 @@ public class StatsService {
             switch (totals.status()) {
                 case FREE -> free += totals.count();
                 case HELD -> held += totals.count();
-                case SOLD -> {
-                    sold += totals.count();
-                    revenue = revenue.add(totals.price());
-                }
+                case SOLD -> sold += totals.count();
             }
         }
 

@@ -2,6 +2,7 @@ package bg.tues.tribuna.match;
 
 import bg.tues.tribuna.auth.AuthenticatedUser;
 import bg.tues.tribuna.auth.ClubAccessGuard;
+import bg.tues.tribuna.auth.User;
 import bg.tues.tribuna.club.Club;
 import bg.tues.tribuna.club.ClubRepository;
 import bg.tues.tribuna.common.BookingConstants;
@@ -106,6 +107,18 @@ public class MatchService {
         Match match = matchRepository.save(new Match(stadium, homeClub, awayClub, request.kickoffAt(), initialStatus));
         createMatchSeats(match, createPriceZones(match, openSectors, overridePrices));
         return MatchResponse.from(match);
+    }
+
+    /** For the backend itself: marks free seats of a match as sold without holds or orders, as demo data. */
+    @Transactional
+    public void sellSeats(Long matchId, List<Long> seatIds, User buyer) {
+        forEachChunk(seatIds, chunk -> {
+            int sold = matchSeatRepository.markSold(matchId, chunk, buyer);
+            if (sold != chunk.size()) {
+                throw new IllegalStateException(
+                        "Only " + sold + " of " + chunk.size() + " seats of match " + matchId + " were free to sell");
+            }
+        });
     }
 
     @Transactional

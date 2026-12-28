@@ -51,4 +51,17 @@ public interface TicketRepository extends JpaRepository<Ticket, Long> {
     long countByMatchSeatMatchIdAndCheckedInTrue(Long matchId);
 
     long countByOrderStatus(OrderStatus status);
+
+    // a seat sold without a ticket is demo data and earned nothing
+    @Query("""
+            SELECT new bg.tues.tribuna.ticket.SectorRevenue(sector.code, SUM(ms.price))
+            FROM Ticket t
+            JOIN t.matchSeat ms
+            JOIN ms.seat s
+            JOIN s.block b
+            JOIN b.sector sector
+            WHERE ms.match.id = :matchId AND t.order.status = :status
+            GROUP BY sector.code
+            """)
+    List<SectorRevenue> sumBySector(@Param("matchId") Long matchId, @Param("status") OrderStatus status);
 }

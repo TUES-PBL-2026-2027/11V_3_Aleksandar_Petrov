@@ -11,5 +11,7 @@ spring:
   flyway:
     enabled: true
 tribuna:
+  catalog:
+    load: false
   jwt:
     secret: test-only-jwt-secret-key-at-least-32-chars-long

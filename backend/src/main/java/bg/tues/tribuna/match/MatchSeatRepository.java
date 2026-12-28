@@ -28,7 +28,7 @@ public interface MatchSeatRepository extends JpaRepository<MatchSeat, Long> {
 
     @Query("""
         SELECT new bg.tues.tribuna.match.SectorStatusTotals(
-            sector.code, sector.name, ms.status, COUNT(ms), SUM(ms.price))
+            sector.code, sector.name, ms.status, COUNT(ms))
         FROM MatchSeat ms
         JOIN ms.seat s
         JOIN s.block b
@@ -66,6 +66,17 @@ public interface MatchSeatRepository extends JpaRepository<MatchSeat, Long> {
             @Param("seatIds") List<Long> seatIds,
             @Param("price") BigDecimal price
     );
+
+    @Modifying(flushAutomatically = true)
+    @Query("""
+        UPDATE MatchSeat ms
+        SET ms.status = bg.tues.tribuna.match.SeatStatus.SOLD,
+            ms.heldByUser = :user
+        WHERE ms.match.id = :matchId
+          AND ms.seat.id IN (:seatIds)
+          AND ms.status = bg.tues.tribuna.match.SeatStatus.FREE
+        """)
+    int markSold(@Param("matchId") Long matchId, @Param("seatIds") List<Long> seatIds, @Param("user") User user);
 
     long countByMatchIdAndHeldByUserIdAndStatusAndHoldExpiresAtAfter(
             Long matchId,
