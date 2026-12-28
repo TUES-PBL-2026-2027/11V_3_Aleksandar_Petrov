@@ -1,4 +1,4 @@
-"""the real place round each stadium -> public/assets/world/<id>.json, from the raw files that shots/world/fetch.py, osmapi.py, wsf.py, far.py and mask.mjs leave in <raw>/<id>/
+"""the real place round each stadium -> public/assets/world/<id>.json, from the raw files that shots/world/fetch.py, osmapi.py, wsf.py, far.py, country.py and mask.mjs leave in <raw>/<id>/
 buildings and streets: openstreetmap, gaps filled from microsoft's footprints. unknown heights: dlr's settlement heights and the floors of the neighbours. trees: meta's 1 m canopy heights. hills: the open terrain tiles on aws.
 all positions are scene metres from the middle of the pitch, stored in decimetres
 usage: python scripts/world.py <raw> [ids]   (needs numpy scipy shapely pillow)"""
@@ -434,6 +434,19 @@ def cover(place):
     i, j = ((e + 3000) / 6000 * n).astype(int), ((3000 - nn) / 6000 * n).astype(int); ok = (i >= 0) & (j >= 0) & (i < n) & (j < n)
     out = np.zeros((256, 256), np.uint8); out[ok] = np.vectorize(lambda v: COVER.get(int(v), 2))(C[j[ok], i[ok]]); return out
 
+COUNTRY = 17000
+def country(place, base):
+    """the land past the modelled square, out to COUNTRY metres each way: heights in dm on 129 x 129 points as they look from the stadium, kinds of land on 256 x 256 cells"""
+    d = np.load(f'{place.dir}/country.npz'); C, D = d['cover'], np.maximum(d['dem'], 0); n = C.shape[0]; R = 24200
+    def at(a, v):
+        X, Z = np.meshgrid(v, v); e, nn = X * place.s + Z * place.c, X * place.c - Z * place.s
+        return ndimage.map_coordinates(a, [(R - nn) / (2 * R) * n - .5, (e + R) / (2 * R) * n - .5], order=0 if a is C else 1, mode='nearest')
+    v = np.linspace(-COUNTRY, COUNTRY, 129); X, Z = np.meshgrid(v, v)
+    # the earth curves away, a little less for light than for a ruler
+    H = at(ndimage.gaussian_filter(D.astype(float), .8), v) - base - (X * X + Z * Z) / (2 * 6371000 * 7 / 6)
+    kinds = at(C, (np.arange(256) + .5) / 256 * 2 * COUNTRY - COUNTRY)
+    return dict(land=b64(np.round(H * 10), '<i2'), cover=b64(np.vectorize(lambda k: COVER.get(int(k), 6))(kinds), 'u1'))  # no map at all is open sea
+
 def distant(place, local_height, have):
     """buildings past the modelled ones as plain boxes: x, z, long, short (dm), degrees, height (dm)"""
     out = []
@@ -483,7 +496,7 @@ def make(id):
         trees=b64([[round(x * 10), round(z * 10), round(h * 10) * 2 + k] for x, z, h, k in sorted(T, key=lambda t: math.hypot(t[0], t[1]))], '<i2'),
         roads=[[r['k'], round(r['w'], 1), int(r['big']), [v for q in r['p'] for v in q]] for r in sorted(roads, key=lambda r: ((4, 2, 1, 0, 3).index(r['k']), r['w']))],
         areas=[[k, [round(v * 10) for q in g.exterior.coords[:-1] for v in q]] for k, g in A],
-        cover=b64(cover(place), 'u1'), soil=soil(place, sat, blocked), far=b64(distant(place, local_height, have), '<i2'),
+        cover=b64(cover(place), 'u1'), country=country(place, base), soil=soil(place, sat, blocked), far=b64(distant(place, local_height, have), '<i2'),
         cars=b64([[round(x * 10), round(z * 10), round(t) % 360, y] for x, z, t, y in C], '<i2'), lamps=b64([[round(x * 10), round(z * 10)] for x, z in lamps], '<i2'), masts=masts, landmarks=landmarks(place, base),
         own=[[round(v * 10) for q in g.exterior.coords[:-1] for v in q] for g in getattr(own, 'geoms', [own]) if g.area > 60])
     os.makedirs(OUT, exist_ok=True)

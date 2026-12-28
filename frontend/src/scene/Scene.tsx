@@ -6,6 +6,7 @@ import { BlendFunction, Effect, Pass, ToneMappingMode, type EffectComposer as Co
 import { COLORS } from '../colors'
 import { Material, Mesh, PlaneGeometry, Scene as ThreeScene, WebGLRenderTarget } from 'three'
 import { stadium } from '../store'
+import './air'
 import './coplanar'
 import './soundPixels'
 import { AwayFence } from './AwayFence'
@@ -150,19 +151,18 @@ export function Scene({ scenery: Scenery }: { scenery?: ComponentType }) {
       frameloop={compiled ? 'demand' : 'never'}
       dpr={[1, 1.5]}
       resize={{ polyfill: SizeObserver }}
-      camera={{ fov: FOV, near: SEAT_NEAR, far: 4500, position: [0, 700, 300] }}
+      camera={{ fov: FOV, near: SEAT_NEAR, far: 26000, position: [0, 700, 300] }}
       gl={{ antialias: false, toneMapping: 0, toneMappingExposure: 0.85 }}
       // reading every program's log back makes the page wait for the driver
       onCreated={({ gl }) => { gl.debug.checkShaderErrors = import.meta.env.DEV }}
     >
       <color attach="background" args={[COLORS.sky]} />
-      <fog attach="fog" args={[COLORS.land, 200, 3200]} />
+      {/* only switches the fog on: air.ts says how it looks */}
+      <fog attach="fog" args={[COLORS.haze]} />
       <Sky />
       {/* drawn before the mountains, which cover the low ones */}
       <group renderOrder={-2}><Stars radius={1500} depth={100} count={350} factor={2.2} saturation={0} fade speed={0} /></group>
-      <Suspense fallback={null}>
-        <Mountains />
-      </Suspense>
+      <Mountains />
       <hemisphereLight args={['#98a2c2', '#5b5049', 0.62]} />
       <Sun />
       {/* the lit pitch and crowd throw light back up, so the roof underside and its steel read instead of going black */}

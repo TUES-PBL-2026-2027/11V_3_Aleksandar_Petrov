@@ -26,19 +26,23 @@ export interface World {
   own: [number, number][][]
   /** kinds of land on a COVER.size square over COVER.reach metres each way */
   cover: Uint8Array
+  /** the same past the modelled ground, on a COVER.size square over COUNTRY metres each way */
+  country: Uint8Array
   /** the real colour of the open ground, rgb on a SOIL.size square; empty where the satellite picture is no good */
   soil: Uint8Array
   axis: number[]
-  /** metres above the ground right outside the stadium */
+  /** metres above the ground right outside the stadium, out to COUNTRY */
   ground: (x: number, z: number) => number
 }
 export const COVER = { size: 256, reach: 3000 }
+/** how far the real land goes on, metres each way */
+export const COUNTRY = 17000
 export const SOIL = { size: 100, reach: 600 }
 
 /** what scripts/world.py writes */
 export interface RawWorld {
   axis: number[]; land: string; buildings: [number, number, number, number, [number, number, number], string | 0, number[]][]; trees: string; roads: [number, number, number, number[]][]
-  areas: [number, number[]][]; lamps: string; cars: string; masts: [number, number, number, string][]; landmarks: [number, number, number | null, number, number, LandmarkPart[]][]; own: number[][]; cover: string; soil: string; far: string
+  areas: [number, number[]][]; lamps: string; cars: string; masts: [number, number, number, string][]; landmarks: [number, number, number | null, number, number, LandmarkPart[]][]; own: number[][]; cover: string; country: { land: string; cover: string }; soil: string; far: string
 }
 
 const bytes = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0))
@@ -73,10 +77,31 @@ export function groundOf(axis: number[], land: ArrayLike<number>) {
   }
 }
 
+/** the fine heights round the stadium, running into the coarse ones of the country past their edge */
+function wholeGround(raw: RawWorld) {
+  const fine = groundOf(raw.axis, shorts(raw.land))
+  const coarse = groundOf(Array.from({ length: 129 }, (_, i) => (i / 64 - 1) * COUNTRY), shorts(raw.country.land))
+  const edge = raw.axis[raw.axis.length - 1]
+  return (x: number, z: number) => {
+    const past = Math.max(Math.abs(x), Math.abs(z)) / edge - 1
+    if (past <= 0) return fine(x, z)
+    const k = Math.min(1, past / 0.15)
+    return fine(x, z) * (1 - k) + coarse(x, z) * k
+  }
+}
+
+/** the close land cover is empty in its corners: the coarse one knows what lies there */
+function wholeCover(cover: Uint8Array, country: Uint8Array) {
+  const { size, reach } = COVER
+  const coarse = (i: number) => Math.floor((((i + 0.5) / size * 2 - 1) * reach / COUNTRY + 1) / 2 * size)
+  return cover.map((kind, i) => kind || country[coarse(Math.floor(i / size)) * size + coarse(i % size)])
+}
+
 export function decodeWorld(raw: RawWorld): World {
+  const country = bytes(raw.country.cover)
   return {
     axis: raw.axis,
-    ground: groundOf(raw.axis, shorts(raw.land)),
+    ground: wholeGround(raw),
     buildings: raw.buildings.map(([kind, height, levels, roof, tone, wall, ring]) => ({ kind: BUILDING_KINDS[kind], height: height / 10, levels, roof: ROOFS[roof], tone, wall: wall || undefined, ring: points(ring) })),
     trees: rows(raw.trees, 3).map(([x, z, h]) => ({ x: x / 10, z: z / 10, height: (h >> 1) / 10, conifer: !!(h & 1) })),
     roads: raw.roads.map(([kind, width, main, line]) => ({ kind: ROAD_KINDS[kind], width, main: !!main, line: points(line) })),
@@ -86,7 +111,8 @@ export function decodeWorld(raw: RawWorld): World {
     masts: raw.masts.map(([x, z, height, kind]) => ({ x, z, height, kind })),
     landmarks: raw.landmarks.map(([x, z, foot, scale, turn, parts]) => ({ x, z, foot, scale, turn, parts })),
     own: raw.own.map(points),
-    cover: bytes(raw.cover),
+    cover: wholeCover(bytes(raw.cover), country),
+    country,
     soil: bytes(raw.soil),
     far: rows(raw.far, 6).map(([x, z, long, short, turn, height]) => ({ x: x / 10, z: z / 10, long: long / 10, short: short / 10, turn: turn * Math.PI / 180, height: height / 10 })),
   }

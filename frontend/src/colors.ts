@@ -5,7 +5,10 @@ export const COLORS = {
   skyPink: '#a96e7d',
   skyHorizon: '#d98a64',
   skyGlow: '#f2a470',
-  /** the evening haze: the fog fades to it, and the mountains rise out of it */
+  /** the evening air far away, and the same towards the sunset */
+  haze: '#8a7480',
+  hazeGlow: '#a9806f',
+  /** the dark country that glass and metal mirror */
   land: '#383a50',
   concrete: '#b9bdc2',
   nosing: '#c4202a',

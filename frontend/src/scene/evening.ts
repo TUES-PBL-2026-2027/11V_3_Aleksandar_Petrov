@@ -6,6 +6,13 @@ export const SUNSET = 'normalize(vec3(-0.82, 0.12, -0.57))'
 /** glsl: the whole evening sky lights a wall that the sunset does not reach */
 export const SKYLIGHT = 'vec3(0.18, 0.18, 0.24)'
 
+/** glsl: paint in the last light: warm on the side towards the sunset, blue and darker on the side away from it */
+export const EVENING_SIDE = /* glsl */ `
+vec3 eveningSide(vec3 normal) {
+  return mix(vec3(0.56, 0.61, 0.74), vec3(1.16, 0.94, 0.74), smoothstep(-0.45, 0.6, dot(normalize(normal), ${SUNSET})));
+}
+`
+
 const linear = (hex: string) => `vec3(${new Color(hex).toArray().map((v) => v.toFixed(4)).join(', ')})`
 /** glsl: the colour of the evening sky in a direction */
 export const SKY = /* glsl */ `
@@ -20,6 +27,13 @@ vec3 skyAt(vec3 dir) {
   float glow = pow(toward, 2.2) * exp(-h / 0.15) * 0.52;
   return mix(colour, ${linear(COLORS.skyGlow)}, clamp(glow, 0.0, 0.6));
 }`
+
+/** glsl: what open water mirrors from far off, where its waves are too small to see: a rough surface gives back the sky higher up */
+export const FAR_WATER = /* glsl */ `
+vec3 farRay(vec3 dir) { return normalize(vec3(dir.x, abs(dir.y) + 0.12, dir.z)); }
+// silt and ripples take most of the colour out of it
+vec3 farWater(vec3 sky) { return mix(vec3(dot(sky, vec3(0.2126, 0.7152, 0.0722))), sky, 0.45); }
+`
 
 /** window glass: spread into a standard material, it mirrors the evening sky, most at a slant and least where a lamp is lit behind it */
 export const MIRROR = {

@@ -7,7 +7,7 @@ from PIL import Image
 
 CITIES = {'sofia': (23.346, 42.692), 'plovdiv': (24.7645, 42.13996), 'razgrad': (26.52761, 43.53462), 'varna': (27.92, 43.217), 'pernik': (23.02337, 42.60659), 'burgas': (27.4704, 42.5124), 'staraZagora': (25.6153, 42.4327), 'ruse': (25.9630, 43.8480), 'dobrich': (27.8268, 43.5560), 'kardzhali': (25.3780, 41.6412), 'velikoTarnovo': (25.620268, 43.0772107), 'vratsa': (23.5687, 43.2008), 'montana': (23.2254, 43.3984), 'lovech': (24.7248, 43.1431), 'gabrovo': (25.3197, 42.8602), 'blagoevgrad': (23.1002, 42.0267), 'pazardzhik': (24.3227, 42.2108), 'dupnitsa': (23.1357, 42.2754), 'gornaOryahovitsa': (25.6805, 43.1236)}
 Z, SAMPLES, STEP = 10, 1440, 150
-LAYERS = {'near': (3000, 17000), 'far': (17000, 75000)}
+LAYERS = {'far': (17000, 75000)}  # nearer than that the real land is modelled
 MAX_DEG = 13
 EARTH = 6371000 * 7 / 6  # refraction bends sight a little past the curve
 

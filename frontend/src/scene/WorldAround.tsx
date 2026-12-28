@@ -2,19 +2,19 @@ import { useEffect, useMemo } from 'react'
 import { useTexture } from '@react-three/drei'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import {
-  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, Matrix4, MeshBasicMaterial, MeshLambertMaterial,
+  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, InstancedBufferAttribute, InstancedBufferGeometry, InstancedMesh, Matrix4, MeshLambertMaterial,
   PlaneGeometry, PointsMaterial, Quaternion, SphereGeometry, RepeatWrapping, ShaderMaterial, SRGBColorSpace, UniformsLib, UniformsUtils, Vector3, type Texture, type WebGLProgramParametersWithUniforms,
 } from 'three'
 import { preloadTextures } from './assets'
 import { COLORS } from '../colors'
-import { SKYLIGHT, SUNSET } from './evening'
+import { EVENING_SIDE, SKYLIGHT, SUNSET } from './evening'
 import { desktop } from './quality'
-import { ridgeAngle } from './ridge'
 import { SUN } from './Sun'
 import { Cars } from './WorldCars'
 import { WorldRoads } from './WorldRoads'
 import { WorldWater } from './WorldWater'
-import { COVER, chance, once, type World } from './worldData'
+import { WorldCountry } from './WorldCountry'
+import { COUNTRY, COVER, chance, once, type FarBuilding, type Tree, type World } from './worldData'
 import { FACADES, buildingGeometry, type Facade } from './worldBuildings'
 
 const noCast = () => {}
@@ -28,6 +28,7 @@ varying float vSeed;
 varying vec3 vWorld;
 varying vec3 vWorldNormal;
 float hash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+${EVENING_SIDE}
 `
 const vertexPars = 'attribute float seed;\nvarying vec2 vWall;\nvarying float vSeed;\nvarying vec3 vWorld;\nvarying vec3 vWorldNormal;\n'
 const vertexMain = '#include <begin_vertex>\nvWall = uv;\nvSeed = seed;\nvWorld = (modelMatrix * vec4(position, 1.0)).xyz;\nvWorldNormal = normal;'
@@ -88,7 +89,7 @@ function facadeMaterial(kind: Facade, map: Texture, mask: Texture) {
         }
         // dirt and shade gather near the street
         float foot = vWall.y;
-        diffuseColor.rgb *= 0.62 + 0.38 * smoothstep(-0.2, 1.6, foot);
+        diffuseColor.rgb *= (0.62 + 0.38 * smoothstep(-0.2, 1.6, foot)) * eveningSide(vWorldNormal);
       `)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += facadeGlow + diffuseColor.rgb * SKYLIGHT;')
   }
@@ -101,7 +102,7 @@ function roofMaterial() {
   const material = new MeshLambertMaterial({ vertexColors: true })
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.vertexShader = vertexPars + shader.vertexShader.replace('#include <begin_vertex>', vertexMain)
-    shader.fragmentShader = 'varying vec2 vWall;\nvarying float vSeed;\n' + shader.fragmentShader.replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+    shader.fragmentShader = `varying vec2 vWall;\nvarying float vSeed;\nvarying vec3 vWorldNormal;\n${EVENING_SIDE}\n` + shader.fragmentShader.replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
       float fine = 1.0 - smoothstep(0.1, 0.45, length(fwidth(vWall)));
       vec2 cell = floor(vWall / vec2(0.3, 0.36));
       float grit = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
@@ -110,7 +111,7 @@ function roofMaterial() {
       // bitumen in strips a metre wide, patched here and there
       float strip = fract(sin(floor(vWall.x) * 91.7 + floor(vWall.y / 7.0) * 13.1) * 4375.5);
       float bitumen = 0.86 + 0.2 * strip;
-      diffuseColor.rgb *= vSeed > 0.5 ? tiles : bitumen;`)
+      diffuseColor.rgb *= (vSeed > 0.5 ? tiles : bitumen) * eveningSide(vWorldNormal);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * ${SKYLIGHT} * 0.7;`)
   }
   material.customProgramCacheKey = () => 'world-roof'
@@ -168,6 +169,7 @@ varying vec2 vCard;
 varying float vTone;
 varying float vDeep;
 varying vec3 vClip;
+varying vec2 vSunny;
 #include <common>
 #include <fog_pars_vertex>
 void main() {
@@ -186,6 +188,8 @@ void main() {
   gl_Position = projectionMatrix * mvPosition;
   vClip = vec3(mvPosition.z, projectionMatrix[2][2], projectionMatrix[3][2]);
   vDeep = place.w * 0.2;
+  // the crown is round: how far its side and its front turn to the sunset
+  vSunny = vec2(dot(right, ${SUNSET}), dot(toEye, ${SUNSET}));
   #include <fog_vertex>
 }`
 const treeFragment = /* glsl */ `
@@ -195,6 +199,7 @@ varying vec2 vCard;
 varying float vTone;
 varying float vDeep;
 varying vec3 vClip;
+varying vec2 vSunny;
 #include <common>
 #include <fog_pars_fragment>
 void main() {
@@ -208,8 +213,9 @@ void main() {
   float crown = smoothstep(0.12, 0.94, vCard.y);
   vec3 sky = mix(vec3(0.107, 0.082, 0.066), vec3(0.314, 0.361, 0.539), crown) * 0.75 + ${SKYLIGHT};
   vec3 sun = vec3(0.17, 0.14, 0.105) * crown;
-  vec3 tone = mix(vec3(0.86, 0.95, 0.82), vec3(1.12, 1.02, 0.8), vTone);
-  vec3 colour = leaf.rgb * tone * (sky + sun) * mix(0.55, 1.0, smoothstep(0.0, 0.5, vCard.y));
+  vec3 tone = mix(vec3(0.72, 0.92, 0.8), vec3(1.2, 1.06, 0.72), vTone);
+  float sunny = smoothstep(-0.7, 0.8, (vCard.x - 0.5) * 2.0 * vSunny.x + 0.55 * vSunny.y + 0.5 * (crown - 0.5));
+  vec3 colour = leaf.rgb * tone * mix(vec3(0.62, 0.74, 0.9), vec3(1.5, 1.2, 0.84), sunny) * (sky + sun) * mix(0.55, 1.0, smoothstep(0.0, 0.5, vCard.y));
   gl_FragColor = vec4(colour, alpha);
   // light clumps of leaves reach forward and dark ones lie deeper, so crowns next to each other mix
   float clump = dot(textureLod(uTrees, vUv, 4.0).rgb, vec3(1.6)) + 0.5 * (vCard.y - 0.5);
@@ -225,31 +231,47 @@ const treeShade = new ShaderMaterial({
   fragmentShader: 'uniform sampler2D uTrees;\nvarying vec2 vUv;\nvoid main() {\n  if (texture2D(uTrees, vUv).a < 0.45) discard;\n  gl_FragColor = vec4(1.0);\n}',
 })
 
-/** crowns past the last measured tree, where the land cover says wood */
-function farWoods(world: World, limit: number) {
-  const out: World['trees'] = []
-  const step = 2 * COVER.reach / COVER.size
-  world.cover.forEach((kind, i) => {
-    if (kind !== 1) return
-    const x = (i % COVER.size + chance(i, 1)) * step - COVER.reach
-    const z = (Math.floor(i / COVER.size) + chance(i, 2)) * step - COVER.reach
-    const r = Math.hypot(x, z)
-    if (r > 890 && r < 2300) out.push({ x, z, height: 13 + 7 * chance(i, 3), conifer: chance(i, 4) < 0.15 })
+/** places from one ring to another where the land cover says this kind, `each` to a cell, thinned out evenly to the limit */
+function spots(cover: Uint8Array, reach: number, kind: number, from: number, to: number, each: number, limit: number) {
+  const out: { x: number; z: number; i: number }[] = []
+  const step = 2 * reach / COVER.size
+  cover.forEach((is, cell) => {
+    if (is !== kind) return
+    for (let n = 0; n < each; n++) {
+      const i = cell * each + n
+      const x = (cell % COVER.size + chance(i, 1)) * step - reach
+      const z = (Math.floor(cell / COVER.size) + chance(i, 2)) * step - reach
+      const r = Math.hypot(x, z)
+      if (r > from && r < to) out.push({ x, z, i })
+    }
   })
   return out.filter((_, i) => i % Math.ceil(out.length / limit) === 0)
 }
 
+/** crowns past the last measured tree, where the land cover says wood: closed at first, then fewer and fewer until the paint of the country carries on alone */
+const farWoods = (world: World) => [
+  ...spots(world.cover, COVER.reach, 1, 890, 2300, 1, desktop ? 24000 : 6000),
+  ...spots(world.country, COUNTRY, 1, 2300, 4600, 16, desktop ? 24000 : 5000).filter(({ x, z, i }) => chance(i, 8) > (Math.hypot(x, z) - 2600) / 2000),
+].map(({ x, z, i }) => ({ x, z, height: 13 + 7 * chance(i, 3), conifer: chance(i, 4) < 0.15, wide: desktop ? 1.7 : 2.2 }))
+
+/** houses and blocks past the last measured building, where the land cover says town. further in a town they stand taller */
+const farStreets = (world: World): FarBuilding[] => spots(world.country, COUNTRY, 4, 2500, 9500, 4, desktop ? 14000 : 3000).map(({ x, z, i }) => {
+  const block = chance(Math.floor(x / 420), Math.floor(z / 420)) > 0.62
+  const long = block ? 28 + 44 * chance(i, 3) : 11 + 14 * chance(i, 3)
+  return { x, z, long, short: block ? 12 + 4 * chance(i, 4) : 9 + 5 * chance(i, 4), turn: Math.floor(chance(Math.floor(x / 300), Math.floor(z / 300), 5) * 6) * Math.PI / 12 + (chance(i, 6) > 0.6 ? Math.PI / 2 : 0), height: block ? 15 + 12 * chance(i, 7) : 5 + 5 * chance(i, 7) }
+})
+
 function Trees({ world }: { world: World }) {
   const map = useTexture(TREES, (t) => { t.colorSpace = SRGBColorSpace; t.anisotropy = 4 })
   const [geometry, material] = useMemo(() => {
-    const trees = [...world.trees, ...farWoods(world, desktop ? 5000 : 2000)]
+    const trees: (Tree & { wide?: number })[] = [...world.trees, ...farWoods(world)]
     const place = new Float32Array(trees.length * 4)
     const look = new Float32Array(trees.length * 3)
-    trees.forEach(({ x, z, height, conifer }, i) => {
+    trees.forEach(({ x, z, height, conifer, wide = 1 }, i) => {
       const pick = chance(x, z)
       const cell = conifer ? (pick < 0.2 ? PINE : FIR + (pick > 0.6 ? 1 : 0)) : height < 4 ? SHRUB : height > 17 && pick < 0.3 ? POPLAR + (pick > 0.15 ? 1 : 0) : LEAFY[Math.floor(pick * LEAFY.length)]
       place.set([x, world.ground(x, z) - 0.15, z, height], i * 4)
-      look.set([cell, TREE_SHAPE[cell] * (0.9 + 0.25 * chance(z, x)), chance(x, z, 4)], i * 3)
+      look.set([cell, TREE_SHAPE[cell] * wide * (0.9 + 0.25 * chance(z, x)), chance(x, z, 4)], i * 3)
     })
     const plane = new PlaneGeometry(1, 1)
     const cards = new InstancedBufferGeometry()
@@ -306,26 +328,27 @@ function Lamps({ world }: { world: World }) {
   </>
 }
 
-/** the rest of the town, 1-2.6 km out: every real building as a plain box */
+/** the rest of the town as plain boxes: every real building up to 2.6 km, and then as many as the land cover makes likely */
 function FarTown({ world }: { world: World }) {
   const boxes = useCopies(() => {
-    const list = desktop ? world.far : world.far.filter((b) => b.height > 9 || b.long * b.short > 260)
+    const list = [...desktop ? world.far : world.far.filter((b) => b.height > 9 || b.long * b.short > 260), ...farStreets(world)]
     const unit = new BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
     const meta = new Float32Array(list.length * 2)
     unit.setAttribute('aMeta', new InstancedBufferAttribute(meta, 2))
     const material = new MeshLambertMaterial()
     material.customProgramCacheKey = () => 'far-town'
     material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-      shader.vertexShader = 'attribute vec2 aMeta;\nvarying vec3 vBox;\nvarying vec3 vSide;\nvarying vec2 vMeta;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBox = (instanceMatrix * vec4(position, 1.0)).xyz;\nvSide = normal;\nvMeta = aMeta;')
-      shader.fragmentShader = 'varying vec3 vBox;\nvarying vec3 vSide;\nvarying vec2 vMeta;\n' + shader.fragmentShader
+      shader.vertexShader = 'attribute vec2 aMeta;\nvarying vec3 vBox;\nvarying vec3 vSide;\nvarying vec2 vMeta;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBox = (instanceMatrix * vec4(position, 1.0)).xyz;\nvSide = normalize(mat3(instanceMatrix) * normal);\nvMeta = aMeta;')
+      shader.fragmentShader = 'varying vec3 vBox;\nvarying vec3 vSide;\nvarying vec2 vMeta;\n' + EVENING_SIDE + shader.fragmentShader
         .replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
           vec3 lampCell = floor(vBox / vec3(3.0, 2.9, 3.0));
           float above = step(vMeta.x, vBox.y);
-          float lampOn = above * step(0.9, fract(sin(dot(lampCell, vec3(127.1, 311.7, 74.7))) * 43758.5453)) * step(abs(vSide.y), 0.5);
+          float lampOn = above * step(0.93, fract(sin(dot(lampCell, vec3(127.1, 311.7, 74.7))) * 43758.5453)) * step(abs(vSide.y), 0.5);
           if (vSide.y > 0.5) diffuseColor.rgb = vMeta.y < 9.0 ? vec3(0.2, 0.085, 0.055) : vec3(0.15, 0.145, 0.14);
           else if (above < 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.4, 0.38), 0.55) * 0.62;
-          else diffuseColor.rgb *= 0.72;`)
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.68, 0.36) * lampOn * 0.4 + diffuseColor.rgb * ' + SKYLIGHT + ';')
+          else diffuseColor.rgb *= 0.72;
+          diffuseColor.rgb *= eveningSide(vSide);`)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.56, 0.24) * lampOn * 0.5 + diffuseColor.rgb * ' + SKYLIGHT + ';')
     }
     const mesh = new InstancedMesh(unit, material, list.length)
     const turn = new Quaternion()
@@ -365,65 +388,32 @@ function Masts({ world }: { world: World }) {
 }
 
 const AVIATION = '#ff4a36'
-/** locks far landmarks to the camera's horizon just like Mountains in SkyDome, so they never drift off the ridge */
-function skyAnchored<T extends MeshBasicMaterial | PointsMaterial>(material: T, key: string): T {
-  material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-    shader.vertexShader = shader.vertexShader.replace(
-      '#include <project_vertex>',
-      'vec4 mvPosition = vec4( mat3( viewMatrix ) * transformed, 1.0 );\ngl_Position = projectionMatrix * mvPosition;',
-    )
-  }
-  material.customProgramCacheKey = () => key
-  return material
-}
-
 /** television towers and domes that people know the town by */
 function Landmarks({ world }: { world: World }) {
-  const [solid, faint, nearLights, farLights, faintMat, farLightMat] = useMemo(() => {
-    const nearTips: number[] = []
-    const farTips: number[] = []
-    const haze = new Color(COLORS.skyMid).lerp(new Color(COLORS.skyPink), 0.5)
-    const build = (far: boolean) => {
-      const parts = world.landmarks.filter((l) => (l.scale < 1) === far).flatMap(({ x, z, foot, scale, turn, parts }) => {
-        const r = Math.hypot(x, z)
-        const base = far
-          ? r * Math.tan(Math.min(Math.atan2(foot ?? 0, r), ridgeAngle(x, z) - 0.0007))
-          : (foot ?? world.ground(x, z))
-        const top = Math.max(...parts.map((p) => p[1]))
-        const tips = far ? farTips : nearTips
-        if (top > 80) for (const share of [1, 0.62]) tips.push(x, base + top * share * scale, z)
-        return parts.map(([y0, y1, r0, r1, sides, colour, dx, dz]) => {
-          const g = sides ? new CylinderGeometry(r1, r0, y1 - y0, sides, 1).translate(0, (y0 + y1) / 2, 0) : new SphereGeometry(1, 20, 8, 0, 2 * Math.PI, 0, Math.PI / 2).scale(r0, y1 - y0, r0).translate(0, y0, 0)
-          if (sides === 4) g.rotateY(Math.PI / 4).scale(Math.SQRT2, 1, Math.SQRT2)
-          g.rotateY(-turn * Math.PI / 180).translate(dx, 0, dz).scale(scale, scale, scale).translate(x, base, z)
-          const tone = new Color(colour)
-          // the air between takes the colour of the sky
-          if (far) tone.multiplyScalar(0.3).lerp(haze, 0.4)
-          g.setAttribute('color', new BufferAttribute(new Float32Array(Array.from({ length: g.attributes.position.count }, () => tone.toArray()).flat()), 3))
-          return g
-        })
+  const [solid, lights] = useMemo(() => {
+    const tips: number[] = []
+    const parts = world.landmarks.flatMap(({ scale, turn, parts, ...at }) => {
+      const x = at.x / scale
+      const z = at.z / scale
+      const base = at.foot === null || scale < 1 ? world.ground(x, z) : at.foot
+      const top = Math.max(...parts.map((p) => p[1]))
+      if (top > 80) for (const share of [1, 0.62]) tips.push(x, base + top * share, z)
+      return parts.map(([y0, y1, r0, r1, sides, colour, dx, dz]) => {
+        const g = sides ? new CylinderGeometry(r1, r0, y1 - y0, sides, 1).translate(0, (y0 + y1) / 2, 0) : new SphereGeometry(1, 20, 8, 0, 2 * Math.PI, 0, Math.PI / 2).scale(r0, y1 - y0, r0).translate(0, y0, 0)
+        if (sides === 4) g.rotateY(Math.PI / 4).scale(Math.SQRT2, 1, Math.SQRT2)
+        g.rotateY(-turn * Math.PI / 180).translate(x + dx, base, z + dz)
+        const tone = new Color(colour)
+        g.setAttribute('color', new BufferAttribute(new Float32Array(Array.from({ length: g.attributes.position.count }, () => tone.toArray()).flat()), 3))
+        return g
       })
-      return parts.length ? mergeGeometries(parts) : null
-    }
-    const pair = [build(false), build(true)] as const
-    const makePoints = (coords: number[]) => {
-      const g = new BufferGeometry()
-      g.setAttribute('position', new BufferAttribute(new Float32Array(coords), 3))
-      return g
-    }
-    return [
-      pair[0], pair[1],
-      makePoints(nearTips), makePoints(farTips),
-      skyAnchored(new MeshBasicMaterial({ vertexColors: true, fog: false }), 'sky-landmark'),
-      skyAnchored(new PointsMaterial({ color: AVIATION, size: 3, sizeAttenuation: false, fog: false }), 'sky-landmark-dot'),
-    ] as const
+    })
+    const lights = new BufferGeometry()
+    lights.setAttribute('position', new BufferAttribute(new Float32Array(tips), 3))
+    return [parts.length ? mergeGeometries(parts) : null, lights] as const
   }, [world])
-  useEffect(() => () => { faintMat.dispose(); farLightMat.dispose() }, [faintMat, farLightMat])
   return <>
     {solid && <mesh geometry={solid} raycast={noCast}><meshLambertMaterial vertexColors emissive="#2e2e3d" /></mesh>}
-    {faint && <mesh geometry={faint} material={faintMat} frustumCulled={false} raycast={noCast} />}
-    <points geometry={nearLights} raycast={noCast}><pointsMaterial color={AVIATION} size={3} sizeAttenuation={false} fog={false} /></points>
-    <points geometry={farLights} material={farLightMat} frustumCulled={false} raycast={noCast} />
+    <points geometry={lights} raycast={noCast}><pointsMaterial color={AVIATION} size={3} sizeAttenuation={false} fog={false} /></points>
   </>
 }
 
@@ -431,6 +421,7 @@ function Landmarks({ world }: { world: World }) {
 export function WorldAround({ world, level }: { world: World; level: number }) {
   return (
     <group userData={{ world: true }}>
+      <WorldCountry world={world} />
       <Buildings world={world} />
       <WorldWater world={world} />
       <WorldRoads world={world} />

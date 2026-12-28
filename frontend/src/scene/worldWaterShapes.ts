@@ -88,13 +88,16 @@ export const waterGeometry = once((world: World) => {
   const open = openWater(world.cover)
   const n = COVER.size
   const step = 2 * COVER.reach / n
+  // the land cover ends a little before the ground does, so its last squares reach out to the edge
+  const edge = world.axis[world.axis.length - 1]
+  const line = (i: number) => i === 0 ? -edge : i === n ? edge : i * step - COVER.reach
   const at = (i: number, j: number) => i >= 0 && j >= 0 && i < n && j < n && open[j * n + i] > 0
   for (let j = 0; j < n; j++) {
     for (let i = 0; i < n; i++) {
       // one square further than the water, the shore is cut out of it in the shader
       if (![-1, 0, 1].some((u) => [-1, 0, 1].some((v) => at(i + u, j + v)))) continue
-      const [x, z] = [i * step - COVER.reach, j * step - COVER.reach]
-      own.clear(water)([[x, z, 0, 0, 1], [x + step, z, 0, 0, 1], [x + step, z + step, 0, 0, 1], [x, z + step, 0, 0, 1]])
+      const [x0, z0, x1, z1] = [i, j, i + 1, j + 1].map(line)
+      own.clear(water)([[x0, z0, 0, 0, 1], [x1, z0, 0, 0, 1], [x1, z1, 0, 0, 1], [x0, z1, 0, 0, 1]])
     }
   }
   return { water: water.build(), banks: banks.build(), open }
